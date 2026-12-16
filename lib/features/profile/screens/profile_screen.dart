@@ -16,14 +16,14 @@ import 'package:flutter/widgets.dart' as ui;
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_setting.dart';
-import '../../../core/widgets/app_cached_image.dart';
 import '../../auth/screens/change_password.dart';
 import '../../root/root_screen.dart';
 import '../widgets/logout_dialog.dart';
 import 'edit_profile_screen.dart';
 
-
 import 'package:reservation_chat_univercity_project/core/localization/locale_initializer.dart';
+import 'package:reservation_chat_univercity_project/features/support/bloc/support_bloc.dart';
+import 'package:reservation_chat_univercity_project/features/support/screens/ticket_list_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -39,9 +39,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final bloc = BlocProvider.of<ProfileBloc>(context);
     bloc.add(GetCurrentUserEvent());
     bloc.add(NotificationDataEvent(page: 1, limit: 2, callSeen: false));
+    context.read<SupportBloc>().add(LoadUnreadCountEvent());
   }
 
-  bool? answeredTicket = false;
+  int _unreadTicketCount = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -160,9 +161,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     height: 82.r,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Theme.of(context).colorScheme.primary.withOpacity(0.12),
+                      color: Theme.of(context).colorScheme.primary
+                          .withOpacity(0.12),
                       border: Border.all(
-                        color: Theme.of(context).colorScheme.primary.withOpacity(0.25),
+                        color: Theme.of(context).colorScheme.primary
+                            .withOpacity(0.25),
                         width: 2,
                       ),
                     ),
@@ -180,18 +183,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   );
 
                   String displayName = '';
-                  if (user.fullName != null && user.fullName!.trim().isNotEmpty) {
+                  if (user.fullName != null &&
+                      user.fullName!.trim().isNotEmpty) {
                     displayName = user.fullName!.trim();
-                  } else if (user.firstName != null && user.firstName!.trim().isNotEmpty) {
-                    displayName = '${user.firstName} ${user.lastName ?? ''}'.trim();
-                  } else if (user.email != null && user.email!.trim().isNotEmpty) {
+                  } else if (user.firstName != null &&
+                      user.firstName!.trim().isNotEmpty) {
+                    displayName = '${user.firstName} ${user.lastName ?? ''}'
+                        .trim();
+                  } else if (user.email != null &&
+                      user.email!.trim().isNotEmpty) {
                     displayName = user.email!.trim();
                   }
 
                   String subInfo = '';
-                  if (user.phoneNumber != null && user.phoneNumber!.trim().isNotEmpty) {
+                  if (user.phoneNumber != null &&
+                      user.phoneNumber!.trim().isNotEmpty) {
                     subInfo = user.phoneNumber!.trim();
-                  } else if (user.email != null && user.email!.trim().isNotEmpty && displayName != user.email) {
+                  } else if (user.email != null &&
+                      user.email!.trim().isNotEmpty &&
+                      displayName != user.email) {
                     subInfo = user.email!.trim();
                   }
 
@@ -201,15 +211,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       SizedBox(
                         height: 82.r,
                         width: 82.r,
-                        child: ClipOval(
-                          child: hasAvatar
-                              ? AppCachedImage(
-                                  url: "${AppConstants.appImgBaseUrl}$avatarUrl",
-                                  placeholder: defaultAvatar,
-                                  error: defaultAvatar,
-                                )
-                              : defaultAvatar,
-                        ),
+                        child: ClipOval(child: defaultAvatar),
                       ),
                       if (displayName.isNotEmpty) ...[
                         SizedBox(height: 10.h),
@@ -222,8 +224,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         SizedBox(height: 4.h),
                         Text(
                           subInfo,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: Theme.of(context).colorScheme.onSecondary,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSecondary,
                               ),
                         ),
                       ],
@@ -284,7 +289,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               );
                             },
                           ),
-
                         ],
                       ),
                     ),
@@ -425,14 +429,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               );
                             },
                           ),
-                          BlocListener<ProfileBloc, ProfileState>(
-                            listener: (context, state) {},
-                            child: ProfileHomeItem(
-                              onTap: () {},
-                              showRedDot: answeredTicket!,
-                              iconPath: "assets/icons/headphones.svg",
-                              title: "support".tr(),
-                            ),
+                          BlocConsumer<SupportBloc, SupportState>(
+                            listener: (context, state) {
+                              if (state is UnreadCountLoadedState) {
+                                setState(() {
+                                  _unreadTicketCount = state.unreadCount;
+                                });
+                              }
+                            },
+                            builder: (context, state) {
+                              return ProfileHomeItem(
+                                onTap: () async {
+                                  await goScreen(
+                                    context: context,
+                                    screen: const TicketListScreen(),
+                                  );
+                                  if (context.mounted) {
+                                    context.read<SupportBloc>().add(
+                                      LoadUnreadCountEvent(),
+                                    );
+                                  }
+                                },
+                                showRedDot: _unreadTicketCount > 0,
+                                iconPath: "assets/icons/headphones.svg",
+                                title: "support".tr(),
+                              );
+                            },
                           ),
                           GestureDetector(
                             onTap: () {

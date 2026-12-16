@@ -249,7 +249,7 @@ class _DoctorProfileBookingScreenState
                                   if (state.offerings.isEmpty)
                                     _buildNoOfferingsBox(context)
                                   else ...[
-                                    if (state.hasBothVisitModes) ...[
+                                    if (state.offerings.length > 1) ...[
                                       _buildVisitModeSection(context, state),
                                       SizedBox(height: 16.h),
                                     ] else if (state.selectedOffering !=
@@ -601,9 +601,6 @@ class _DoctorProfileBookingScreenState
     DoctorBookingLoadedState state,
   ) {
     final textTheme = Theme.of(context).textTheme;
-    final inPerson = state.inPersonOffering;
-    final onlineChat = state.onlineChatOffering;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -619,7 +616,7 @@ class _DoctorProfileBookingScreenState
                 ),
                 SizedBox(width: 6.w),
                 Text(
-                  'شیوه ویزیت را انتخاب کنید',
+                  'شیوه و نوع ویزیت را انتخاب کنید',
                   style: textTheme.headlineMedium?.copyWith(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w700,
@@ -628,7 +625,7 @@ class _DoctorProfileBookingScreenState
               ],
             ),
             Text(
-              '۲ شیوه نوبت‌دهی فعال',
+              '${toPersianDigits(state.offerings.length.toString())} خدمت فعال',
               style: textTheme.titleSmall?.copyWith(
                 color: AppColors.onSurfaceVariant,
               ),
@@ -636,30 +633,33 @@ class _DoctorProfileBookingScreenState
           ],
         ),
         SizedBox(height: 10.h),
-        if (inPerson != null) ...[
-          _buildVisitModeCard(
-            context,
-            offering: inPerson,
-            isSelected: state.selectedOffering?.id == inPerson.id,
-            icon: Icons.apartment_rounded,
-            activeColor: AppColors.primary500,
-            activeBgTint: AppColors.primary50,
-            badgeBgColor: AppColors.primary500.withOpacity(0.12),
-            badgeTextColor: AppColors.primary500,
-          ),
-          SizedBox(height: 10.h),
-        ],
-        if (onlineChat != null)
-          _buildVisitModeCard(
-            context,
-            offering: onlineChat,
-            isSelected: state.selectedOffering?.id == onlineChat.id,
-            icon: Icons.forum_rounded,
-            activeColor: AppColors.secondary,
-            activeBgTint: AppColors.surfaceContainer,
-            badgeBgColor: AppColors.statusPendingPaymentBg,
-            badgeTextColor: AppColors.statusPendingPaymentFg,
-          ),
+        ...List.generate(state.offerings.length, (index) {
+          final offering = state.offerings[index];
+          final isOnline = offering.visitMode == VisitModeType.onlineChat;
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: index < state.offerings.length - 1 ? 10.h : 0,
+            ),
+            child: _buildVisitModeCard(
+              context,
+              offering: offering,
+              isSelected: state.selectedOffering?.id == offering.id,
+              icon: isOnline ? Icons.forum_rounded : Icons.apartment_rounded,
+              activeColor: isOnline
+                  ? AppColors.secondary
+                  : AppColors.primary500,
+              activeBgTint: isOnline
+                  ? AppColors.surfaceContainer
+                  : AppColors.primary50,
+              badgeBgColor: isOnline
+                  ? AppColors.statusPendingPaymentBg
+                  : AppColors.primary500.withOpacity(0.12),
+              badgeTextColor: isOnline
+                  ? AppColors.statusPendingPaymentFg
+                  : AppColors.primary500,
+            ),
+          );
+        }),
       ],
     );
   }

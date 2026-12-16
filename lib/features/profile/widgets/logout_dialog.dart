@@ -9,6 +9,9 @@ import '../../../core/widgets/main_button.dart';
 import '../../auth/models/user_model.dart';
 
 import 'package:reservation_chat_univercity_project/core/widgets/reminders_appbar_widget.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:reservation_chat_univercity_project/core/notifications/messaging_service.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/bloc/chat_bloc.dart';
 
 import '../../auth/service/auth_service.dart';
 import '../../splash/screens/splash_screen.dart';
@@ -78,6 +81,11 @@ class LogoutDialog extends StatelessWidget {
                       ),
                   buttonColor: Theme.of(context).colorScheme.tertiaryFixedDim,
                   onTap: () async {
+                    final oldUserId = currentUserModel.id;
+                    if (oldUserId != null && oldUserId.isNotEmpty) {
+                      MessagingService.instance.onLogout(oldUserId);
+                    }
+                    context.read<ChatBloc>().add(const ResetChatStateEvent());
                     try {
                       await AuthServices().logout();
                     } catch (_) {}

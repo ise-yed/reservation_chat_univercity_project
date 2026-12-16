@@ -47,16 +47,17 @@ class ChatSocketService {
   }
 
   /// ساخت آدرس استاندارد وب‌سوکت Django Channels:
-  /// ws(s)://<host>/ws/chat/<conversation_id>/
+  /// ws(s)://<host>[:port]/ws/chat/<conversation_id>/
   String _buildWebSocketUrl(String conversationId, String token) {
     final rawBase = AppConstants.appBaseUrl.trim();
     final baseUri = Uri.tryParse(rawBase);
-
     final scheme = (baseUri?.scheme == 'https') ? 'wss' : 'ws';
-    final host = baseUri?.host ?? '192.168.1.101';
-    final port = baseUri?.hasPort == true ? ':${baseUri!.port}' : '8000';
-
-    // در وب به دلیل محدودیت ارسال هدر سفارشی در مرورگر از query param استفاده می‌شود
+    final host = (baseUri != null && baseUri.host.isNotEmpty)
+        ? baseUri.host
+        : '192.168.1.101';
+    final port = baseUri != null
+        ? (baseUri.hasPort ? ':${baseUri.port}' : '')
+        : ':8000';
     if (kIsWeb) {
       return '$scheme://$host$port/ws/chat/$conversationId/?token=${Uri.encodeComponent(token)}';
     }

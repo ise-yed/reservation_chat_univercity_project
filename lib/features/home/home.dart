@@ -203,23 +203,23 @@ class _HomeScreenState extends State<HomeScreen>
                                 ),
                               ),
                               SizedBox(width: 6.w),
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 6.w,
-                                  vertical: 2.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.surfaceContainerLow,
-                                  borderRadius: BorderRadius.circular(4.r),
-                                ),
-                                child: Text(
-                                  'Home',
-                                  style: textTheme.titleSmall?.copyWith(
-                                    fontSize: 10.sp,
-                                    color: AppColors.outline,
-                                  ),
-                                ),
-                              ),
+                              // Container(
+                              //   padding: EdgeInsets.symmetric(
+                              //     horizontal: 6.w,
+                              //     vertical: 2.h,
+                              //   ),
+                              //   decoration: BoxDecoration(
+                              //     color: AppColors.surfaceContainerLow,
+                              //     borderRadius: BorderRadius.circular(4.r),
+                              //   ),
+                              //   child: Text(
+                              //     'Home',
+                              //     style: textTheme.titleSmall?.copyWith(
+                              //       fontSize: 10.sp,
+                              //       color: AppColors.outline,
+                              //     ),
+                              //   ),
+                              // ),
                             ],
                           ),
                           SizedBox(height: 2.h),

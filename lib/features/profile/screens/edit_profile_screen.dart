@@ -13,6 +13,8 @@ import '../../../core/constants/app_setting.dart';
 import '../../../core/utils/snakbar.dart';
 import '../../auth/models/user_model.dart';
 import '../../auth/widgets/back_button.dart';
+import '../../../core/utils/navigator.dart';
+import '../../root/root_screen.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key, required this.isEdit, this.initial});
@@ -64,6 +66,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         title: 'success'.tr(),
                         content: 'snack_success'.tr(),
                         status: ToastificationType.success,
+                      );
+                    } else {
+                      goScreen(
+                        context: context,
+                        screen: const RootScreen(),
+                        closeAllScreen: true,
                       );
                     }
                   }
@@ -195,12 +203,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   onTap: () async {
                                     if (formKey.currentState!.validate()) {
                                       UserModel user = UserModel(
-                                        firstName:
-                                            _firstNameController.text.trim(),
-                                        lastName:
-                                            _lastNameController.text.trim(),
-                                        phoneNumber:
-                                            _phoneNumberController.text.trim(),
+                                        firstName: _firstNameController.text
+                                            .trim(),
+                                        lastName: _lastNameController.text
+                                            .trim(),
+                                        phoneNumber: _phoneNumberController.text
+                                            .trim(),
                                       );
                                       BlocProvider.of<ProfileBloc>(context)
                                           .add(EditProfileEvent(user: user));

@@ -11,6 +11,9 @@ import 'package:reservation_chat_univercity_project/features/appointments/bloc/a
 import 'package:reservation_chat_univercity_project/features/appointments/screens/payment_gateway_screen.dart';
 import 'package:reservation_chat_univercity_project/features/appointments/service/model/appointment_models.dart';
 import 'package:reservation_chat_univercity_project/features/profile/screens/notification_screen.dart';
+import 'package:reservation_chat_univercity_project/features/appointments/screens/doctor_profile_booking_screen.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/screens/messaging_chat_screen.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/service/chat_service.dart';
 
 enum AppointmentFilterTab { upcoming, completed, cancelled }
 
@@ -31,6 +34,61 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
   String? _loadingTargetId;
 
   bool get _isDoctorView => currentUserModel.role == 'provider';
+
+  Future<void> _openAppointmentChat(
+    BuildContext context,
+    AppointmentModel item,
+  ) async {
+    String? conversationId = item.conversationId;
+
+    if (conversationId == null || conversationId.isEmpty) {
+      try {
+        final access = await ChatServices().getAppointmentChatAccess(
+          appointmentId: item.id,
+        );
+        conversationId = access.conversationId;
+      } catch (_) {}
+    }
+
+    if (!context.mounted) return;
+
+    if (conversationId == null || conversationId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.statusPendingPaymentFg,
+          content: Text(
+            'اتاق چت پس از تکمیل پرداخت و تأیید نهایی نوبت آنلاین فعال می‌شود.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    await goScreen(
+      context: context,
+      screen: MessagingChatScreen(
+        conversationId: conversationId,
+        appointmentId: item.id,
+        onBookNewAppointmentTap: _isDoctorView
+            ? null
+            : () {
+                goScreen(
+                  context: context,
+                  screen: DoctorProfileBookingScreen(
+                    providerId: item.provider.id,
+                    initialDoctorName: item.provider.displayName,
+                    initialSpecialty: item.provider.specialtiesTitle,
+                  ),
+                );
+              },
+      ),
+    );
+
+    if (mounted) {
+      _bloc.add(FetchAppointmentsListEvent(isProviderRole: _isDoctorView));
+    }
+  }
 
   @override
   void initState() {
@@ -974,9 +1032,9 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
                 child: SizedBox(
                   height: 46.h,
                   child: ElevatedButton.icon(
-                    onPressed: () {
-                      // طبق دستور شما فعلاً دکمه ورود به اتاق چت کاری انجام نمی‌دهد
-                    },
+                    onPressed: isBusy
+                        ? null
+                        : () => _openAppointmentChat(context, item),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary500,
                       foregroundColor: Colors.white,

@@ -217,19 +217,15 @@ class _LoginScreenState extends State<LoginScreen> {
                               if (state is LoginSuccess) {
                                 currentUserModel = state.user;
                                 prefs.setBool(AppConstants.isAppStarted, true);
-
                                 final uid = currentUserModel.id;
                                 if (uid != null && uid.isNotEmpty) {
                                   MessagingService.instance.onLogin(uid);
                                 }
-
-                                final hasSub = true;
-                                if (hasSub) {
-                                  goScreen(
-                                    context: context,
-                                    screen: RootScreen(),
-                                  );
-                                }
+                                goScreen(
+                                  context: context,
+                                  screen: const RootScreen(),
+                                  closeAllScreen: true,
+                                );
                               }
 
                               if (state is LoginError) {

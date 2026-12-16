@@ -11,6 +11,7 @@ import 'package:reservation_chat_univercity_project/features/messaging/service/c
 import 'package:reservation_chat_univercity_project/features/messaging/service/chat_socket_service.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/service/models/conversation_model.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/service/models/message_model.dart';
+import 'package:reservation_chat_univercity_project/features/auth/service/auth_service.dart';
 
 part 'chat_event.dart';
 part 'chat_state.dart';
@@ -32,7 +33,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     on<_SocketPacketReceivedEvent>(_onSocketPacketReceived);
     on<_SocketDisconnectedInternalEvent>(_onSocketDisconnectedInternal);
     on<_RetrySocketConnectEvent>(_onRetrySocketConnect);
-
+    on<ResetChatStateEvent>(_onResetChatState);
     _socketEventsSub = chatSocketService.eventsStream.listen((packet) {
       add(_SocketPacketReceivedEvent(packet));
     });
@@ -50,6 +51,8 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       _onInternetStatusChanged,
     );
   }
+
+  bool _hasAttemptedAuthRefresh = false;
 
   static const int maxReconnectRetries = 5;
   static const Duration baseRetryDelay = Duration(seconds: 2);
@@ -477,6 +480,34 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   // WebSocket & Network Handlers
   // --------------------
 
+  Future<void> _handleSocketAuthExpired(Emitter<ChatState> emit) async {
+    final convId = state.activeConversationId;
+    await chatSocketService.disconnect();
+
+    if (!_hasAttemptedAuthRefresh && convId != null && _hasInternet) {
+      _hasAttemptedAuthRefresh = true;
+      emit(
+        state.copyWith(
+          socketStatus: ChatSocketConnectionStatus.reconnecting,
+          isPeerTyping: false,
+        ),
+      );
+      final refreshed = await AuthServices().refreshTokenOnStartup();
+      if (refreshed && state.activeConversationId == convId) {
+        _refreshHistoryOnReconnect = true;
+        await _connectSocket(convId, emit, attempt: 0);
+        return;
+      }
+    }
+
+    emit(
+      state.copyWith(
+        socketStatus: ChatSocketConnectionStatus.authExpired,
+        isPeerTyping: false,
+      ),
+    );
+  }
+
   Future<void> _connectSocket(
     String conversationId,
     Emitter<ChatState> emit, {
@@ -486,6 +517,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     if (emit.isDone) return;
 
     if (ok) {
+      _hasAttemptedAuthRefresh = false;
       emit(state.copyWith(socketStatus: ChatSocketConnectionStatus.connected));
 
       if (_refreshHistoryOnReconnect) {
@@ -546,12 +578,8 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     if (state.activeConversationId == null) return;
 
     if (event.closeCode == 4001) {
-      emit(
-        state.copyWith(
-          socketStatus: ChatSocketConnectionStatus.authExpired,
-          isPeerTyping: false,
-        ),
-      );
+      await _handleSocketAuthExpired(emit);
+
       return;
     }
 
@@ -666,13 +694,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         break;
 
       case 'auth.expired':
-        emit(
-          state.copyWith(
-            socketStatus: ChatSocketConnectionStatus.authExpired,
-            isPeerTyping: false,
-          ),
-        );
-        await chatSocketService.disconnect();
+        await _handleSocketAuthExpired(emit);
         break;
     }
   }
@@ -735,6 +757,18 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       return e.i18nKey.tr();
     }
     return e.toString();
+  }
+
+  Future<void> _onResetChatState(
+    ResetChatStateEvent event,
+    Emitter<ChatState> emit,
+  ) async {
+    _reconnectTimer?.cancel();
+    _lastSentSeenMessageId = null;
+    _pendingOfflineSeenMessageId = null;
+    _hasAttemptedAuthRefresh = false;
+    await chatSocketService.disconnect();
+    emit(const ChatState());
   }
 
   @override

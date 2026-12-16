@@ -93,14 +93,12 @@ class MessageModel {
     if (raw.startsWith('http://') || raw.startsWith('https://')) {
       return raw;
     }
-    final base = AppConstants.appBaseUrl.endsWith('/')
-        ? AppConstants.appBaseUrl.substring(
-            0,
-            AppConstants.appBaseUrl.length - 1,
-          )
-        : AppConstants.appBaseUrl;
+    final baseUri = Uri.tryParse(AppConstants.appBaseUrl.trim());
+    final origin = (baseUri != null && baseUri.hasAuthority)
+        ? '${baseUri.scheme}://${baseUri.host}${baseUri.hasPort ? ':${baseUri.port}' : ''}'
+        : '';
     final path = raw.startsWith('/') ? raw : '/$raw';
-    return '$base$path';
+    return '$origin$path';
   }
 
   /// متن پیش‌نمایش برای نمایش در لیست مکالمات (Inbox)

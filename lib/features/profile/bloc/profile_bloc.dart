@@ -1,12 +1,10 @@
 import 'package:bloc/bloc.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:meta/meta.dart';
 import 'package:reservation_chat_univercity_project/features/profile/model/notification_model.dart';
 
 import '../../../core/constants/app_setting.dart';
 import '../../../core/utils/app_error.dart';
 import '../../auth/models/user_model.dart';
-import '../model/app_const_setting_model.dart';
 import '../service/profile_service.dart';
 
 part 'profile_event.dart';
@@ -19,8 +17,6 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   ProfileBloc(this.profileServices) : super(ProfileInitial()) {
     on<GetCurrentUserEvent>(_onGetCurrentUser);
     on<EditProfileEvent>(_onEditProfile);
-
-    on<UploadFileEvent>(_onUploadFile);
 
     on<NotificationDataEvent>(_onNotificationData);
     on<MarkNotificationAsReadEvent>(_onMarkNotificationAsRead);
@@ -56,26 +52,6 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       emit(EditProfileSuccess(user));
     } catch (e) {
       emit(EditProfileError(_errMsg(e)));
-    }
-  }
-
-  /// -------------------- Upload File --------------------
-  Future<void> _onUploadFile(
-    UploadFileEvent event,
-    Emitter<ProfileState> emit,
-  ) async {
-    try {
-      final fileName = await profileServices.uploadFile(
-        event.file,
-        onProgress: (sent, total) {
-          final p = total > 0 ? (sent / total).clamp(0.0, 1.0) : 0.0;
-          emit(UploadFileLoading(event.tempId, p));
-        },
-      );
-
-      emit(UploadFileSuccess(tempId: event.tempId, fileName: fileName));
-    } catch (e) {
-      emit(UploadFileError(tempId: event.tempId, message: _errMsg(e)));
     }
   }
 
@@ -124,7 +100,6 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       emit(NotificationDataFailedState(_errMsg(e)));
     }
   }
-
 
   String _errMsg(Object e) => getAppErrorMessage(e);
 }

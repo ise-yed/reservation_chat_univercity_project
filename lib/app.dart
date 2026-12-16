@@ -60,7 +60,7 @@ class MyApp extends StatelessWidget {
             : ['Roboto'];
 
         return MaterialApp(
-          title: 'reservation_chat_univercity_project',
+          title: 'darmanyar',
           debugShowCheckedModeBanner: false,
           navigatorKey: navigatorKey,
           navigatorObservers: [unfocusObserver],

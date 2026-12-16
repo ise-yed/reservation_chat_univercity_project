@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+
 import '../../features/auth/models/user_model.dart';
 import '../../features/auth/screens/login.dart';
 import '../constants/app_constants.dart';
@@ -58,8 +59,15 @@ class LoggingInterceptor extends Interceptor {
 
     // Send Accept-Language header so the backend returns messages
     // in the user's current language (fa or en)
-    final locale = EasyLocalization.of(navigatorKey.currentContext!)?.locale;
-    final langCode = locale?.languageCode ?? 'fa';
+    // Send Accept-Language header safely even before MaterialApp mounts
+    final navContext = navigatorKey.currentContext;
+    final locale = navContext != null
+        ? EasyLocalization.of(navContext)?.locale
+        : null;
+    final savedCode = prefs.getInt(AppConstants.selectedLanguageCode);
+    final langCode =
+        locale?.languageCode ??
+        (savedCode == AppLanguages.codeEn ? 'en' : 'fa');
     options.headers['Accept-Language'] = langCode;
 
     super.onRequest(options, handler);

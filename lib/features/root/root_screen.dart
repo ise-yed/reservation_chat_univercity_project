@@ -1,18 +1,20 @@
+import 'dart:ui' as ui;
+
+import 'package:badges/badges.dart' as badges;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:reservation_chat_univercity_project/core/constants/app_setting.dart';
+import 'package:reservation_chat_univercity_project/features/appointments/screens/appointments_screen.dart';
 import 'package:reservation_chat_univercity_project/features/home/home.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/bloc/chat_bloc.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/screens/messaging_home_screen.dart';
 import 'package:reservation_chat_univercity_project/features/profile/screens/profile_screen.dart';
 import 'package:reservation_chat_univercity_project/features/provider_services/screens/my_services_screen.dart';
-import 'package:reservation_chat_univercity_project/features/appointments/screens/appointments_screen.dart';
 
-import 'dart:ui' as ui;
-
-// Role constants — match Django UserRoles choices.
 const _kRoleProvider = 'provider';
 
 class RootScreen extends StatefulWidget {
@@ -70,12 +72,24 @@ class _RootScreenState extends State<RootScreen> {
     _screens = _screensFor(_role);
     _items = _itemsFor(_role);
     currentIndex.value = 0;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<ChatBloc>().add(
+        const LoadConversationsEvent(page: 1, refresh: true),
+      );
+    });
   }
 
   void _onTap(int i) {
     if (currentIndex.value == i) return;
     HapticFeedback.selectionClick();
     currentIndex.value = i;
+    if (_items[i].hasBadge) {
+      context.read<ChatBloc>().add(
+        const LoadConversationsEvent(page: 1, refresh: true),
+      );
+    }
   }
 
   @override
@@ -84,19 +98,19 @@ class _RootScreenState extends State<RootScreen> {
     final isRtl = Directionality.of(context) == ui.TextDirection.rtl;
     final navH = 88.h;
 
-    return PopScope(
-      canPop: currentIndex.value == 0,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && currentIndex.value != 0) {
-          currentIndex.value = 0;
-        }
-      },
-      child: Scaffold(
-        extendBody: true,
-        body: ValueListenableBuilder<int>(
-          valueListenable: currentIndex,
-          builder: (context, value, _) {
-            return Stack(
+    return ValueListenableBuilder<int>(
+      valueListenable: currentIndex,
+      builder: (context, value, _) {
+        return PopScope(
+          canPop: value == 0,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && currentIndex.value != 0) {
+              currentIndex.value = 0;
+            }
+          },
+          child: Scaffold(
+            extendBody: true,
+            body: Stack(
               children: [
                 IndexedStack(index: value, children: _screens),
                 Positioned(
@@ -127,10 +141,10 @@ class _RootScreenState extends State<RootScreen> {
                   ),
                 ),
               ],
-            );
-          },
-        ),
-      ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -152,6 +166,16 @@ class _NavButton extends StatelessWidget {
     final primary = cs.primary;
     final inactive = cs.tertiary;
     final iconSize = Size(24.w, 24.h);
+
+    final iconWidget = SvgPicture.asset(
+      'assets/icons/${item.icon}.svg',
+      width: iconSize.width,
+      height: iconSize.height,
+      colorFilter: ColorFilter.mode(
+        selected ? primary : inactive,
+        BlendMode.srcIn,
+      ),
+    );
 
     return Expanded(
       child: Stack(
@@ -184,15 +208,36 @@ class _NavButton extends StatelessWidget {
                     SizedBox(
                       height: 30.h,
                       child: Center(
-                        child: SvgPicture.asset(
-                          'assets/icons/${item.icon}.svg',
-                          width: iconSize.width,
-                          height: iconSize.height,
-                          colorFilter: ColorFilter.mode(
-                            selected ? primary : inactive,
-                            BlendMode.srcIn,
-                          ),
-                        ),
+                        child: item.hasBadge
+                            ? BlocSelector<ChatBloc, ChatState, int>(
+                                selector: (state) => state.totalUnreadCount,
+                                builder: (context, unreadCount) {
+                                  if (unreadCount <= 0) return iconWidget;
+                                  return badges.Badge(
+                                    position: badges.BadgePosition.topEnd(
+                                      top: -8.h,
+                                      end: -10.w,
+                                    ),
+                                    badgeStyle: badges.BadgeStyle(
+                                      badgeColor: cs.error,
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 5.w,
+                                        vertical: 2.h,
+                                      ),
+                                    ),
+                                    badgeContent: Text(
+                                      unreadCount > 99 ? '99+' : '$unreadCount',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 9.5.sp,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    child: iconWidget,
+                                  );
+                                },
+                              )
+                            : iconWidget,
                       ),
                     ),
                     SizedBox(height: 8.h),

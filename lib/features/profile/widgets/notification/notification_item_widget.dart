@@ -76,11 +76,6 @@ class NotificationsItemWidget extends StatelessWidget {
         iconPath = 'assets/icons/description.svg';
         break;
 
-      case 'handover':
-        bgColor = Colors.blue;
-        iconPath = 'assets/icons/heart_fill.svg';
-        break;
-
       default:
         bgColor = Theme.of(context).colorScheme.primary;
         iconPath = 'assets/icons/notification.svg';
@@ -113,8 +108,9 @@ class NotificationsItemWidget extends StatelessWidget {
     );
     final dateStr = dateInfo['date'] ?? '';
     final timeStr = dateInfo['time'] ?? '';
-    final formattedTime =
-        timeStr.isNotEmpty ? '$dateStr  •  $timeStr' : dateStr;
+    final formattedTime = timeStr.isNotEmpty
+        ? '$dateStr  •  $timeStr'
+        : dateStr;
 
     final theme = Theme.of(context);
     final cardBg = isUnread

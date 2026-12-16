@@ -108,3 +108,7 @@ class _RetrySocketConnectEvent extends ChatEvent {
     required this.attempt,
   });
 }
+
+class ResetChatStateEvent extends ChatEvent {
+  const ResetChatStateEvent();
+}

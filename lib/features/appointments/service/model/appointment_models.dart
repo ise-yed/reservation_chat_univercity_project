@@ -306,6 +306,7 @@ class AppointmentModel {
   final String cancelReason;
   final String? cancelledAt;
   final String? payUrl;
+  final String? conversationId;
 
   AppointmentModel({
     required this.id,
@@ -327,6 +328,7 @@ class AppointmentModel {
     required this.cancelReason,
     this.cancelledAt,
     this.payUrl,
+    this.conversationId,
   });
 
   factory AppointmentModel.fromJson(Map<String, dynamic> json) {
@@ -377,6 +379,8 @@ class AppointmentModel {
       cancelReason: json['cancel_reason']?.toString() ?? '',
       cancelledAt: json['cancelled_at']?.toString(),
       payUrl: json['pay_url']?.toString(),
+      conversationId: (json['conversation_id'] ?? json['conversation'])
+          ?.toString(),
     );
   }
 

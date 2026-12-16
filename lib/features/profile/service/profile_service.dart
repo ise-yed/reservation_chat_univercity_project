@@ -1,14 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:http_parser/http_parser.dart';
+
 import 'package:reservation_chat_univercity_project/features/profile/model/notification_model.dart';
 
 import '../../../core/constants/app_setting.dart';
 import '../../../core/utils/api_provider.dart';
 import '../../../core/utils/app_error.dart';
 import '../../auth/models/user_model.dart';
-import '../model/app_const_setting_model.dart';
 
 class ProfileService {
   Future<UserModel> editProfile({required UserModel user}) async {
@@ -18,42 +16,6 @@ class ProfileService {
     } on DioException catch (e) {
       if (e.error is AppException) throw e.error as AppException;
       throw AppException(AppErrorCode.unknown, serverMessage: e.message);
-    }
-  }
-
-  Future<String> uploadFile(
-    XFile file, {
-    void Function(int sent, int total)? onProgress,
-  }) async {
-    try {
-      final fileName = file.name.isNotEmpty ? file.name : 'upload.jpg';
-
-      MultipartFile part;
-      if (kIsWeb) {
-        final bytes = await file.readAsBytes();
-        part = MultipartFile.fromBytes(
-          bytes,
-          filename: fileName,
-          contentType: MediaType('image', 'jpeg'),
-        );
-      } else {
-        part = await MultipartFile.fromFile(file.path, filename: fileName);
-      }
-
-      final formData = FormData.fromMap({'file': part});
-
-      final response = await apiProvider.post(
-        'upload/',
-        data: formData,
-        onSendProgress: onProgress,
-      );
-
-      return response.data['file'] as String;
-    } on DioException catch (e) {
-      if (e.error is AppException) throw e.error as AppException;
-      throw AppException(AppErrorCode.unknown, serverMessage: e.message);
-    } catch (e) {
-      throw AppException(AppErrorCode.unknown, serverMessage: e.toString());
     }
   }
 
@@ -97,28 +59,13 @@ class ProfileService {
     }
   }
 
-  Future<AppConstSettingModel> getAppConstSetting() async {
-    try {
-      final response = await apiProvider.get('setting/text-plains');
-      return AppConstSettingModel.fromJson(response.data);
-    } on DioException catch (e) {
-      if (e.error is AppException) throw e.error as AppException;
-      throw AppException(AppErrorCode.unknown, serverMessage: e.message);
-    } catch (e) {
-      throw AppException(AppErrorCode.unknown, serverMessage: e.toString());
-    }
-  }
-
   Future<NotificationModel> getNotificationData({int? page, int? limit}) async {
     try {
       final p = page ?? 1;
       final l = limit ?? 20;
       final response = await apiProvider.get(
         'notifications/',
-        queryParameters: {
-          'page': p,
-          'page_size': l,
-        },
+        queryParameters: {'page': p, 'page_size': l},
       );
 
       return NotificationModel.fromJson(
@@ -175,4 +122,3 @@ class ProfileService {
     return markAllNotificationsAsRead();
   }
 }
-
