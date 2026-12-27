@@ -17,11 +17,12 @@ class WorkingWeekSummaryStrip extends StatelessWidget {
         .where((w) => w.isActive)
         .map((w) => w.weekday)
         .toSet();
+    final cs = Theme.of(context).colorScheme;
 
     return Container(
       padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
+        color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(color: AppColors.text200Light),
       ),
@@ -43,13 +44,13 @@ class WorkingWeekSummaryStrip extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: hasShift
                       ? AppColors.primary500
-                      : AppColors.surfaceContainerLow,
+                      : cs.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Text(
                   PersianWeekdays.nameOf(code),
                   style: textTheme.labelMedium?.copyWith(
-                    color: hasShift ? Colors.white : AppColors.onSurfaceVariant,
+                    color: hasShift ? Colors.white : cs.onSurfaceVariant,
                     fontWeight: FontWeight.w700,
                     fontSize: 11.sp,
                   ),
@@ -82,13 +83,12 @@ class WorkingHourCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final active = workingHour.isActive;
+    final cs = Theme.of(context).colorScheme;
 
     return Container(
       padding: EdgeInsets.all(14.r),
       decoration: BoxDecoration(
-        color: active
-            ? AppColors.surfaceContainerLowest
-            : AppColors.surfaceContainerLow,
+        color: active ? cs.surfaceContainerLowest : cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
           color: active ? AppColors.text200Light : AppColors.outlineVariant,
@@ -100,7 +100,7 @@ class WorkingHourCard extends StatelessWidget {
             width: 72.w,
             padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 6.w),
             decoration: BoxDecoration(
-              color: active ? AppColors.primary50 : AppColors.surfaceContainer,
+              color: active ? AppColors.primary50 : cs.surfaceContainer,
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: Column(
@@ -108,10 +108,8 @@ class WorkingHourCard extends StatelessWidget {
                 Text(
                   workingHour.persianWeekdayName,
                   textAlign: TextAlign.center,
-                  style: textTheme.labelLarge?.copyWith(
-                    color: active
-                        ? AppColors.primary500
-                        : AppColors.onSurfaceVariant,
+                  style: textTheme.labelMedium?.copyWith(
+                    color: active ? AppColors.primary500 : cs.onSurfaceVariant,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -121,8 +119,8 @@ class WorkingHourCard extends StatelessWidget {
                   style: textTheme.labelSmall?.copyWith(
                     color: active
                         ? AppColors.statusConfirmedFg
-                        : AppColors.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
+                        : cs.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
@@ -137,18 +135,14 @@ class WorkingHourCard extends StatelessWidget {
                   workingHour.timeRangeLabel,
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: active
-                        ? AppColors.onSurface
-                        : AppColors.onSurfaceVariant,
+                    color: active ? cs.onSurface : cs.onSurfaceVariant,
                   ),
                 ),
                 SizedBox(height: 6.h),
                 ProviderStatusChip(
                   label: workingHour.durationLabel,
-                  fgColor: AppColors.onSurfaceVariant,
-                  bgColor: active
-                      ? AppColors.surface
-                      : AppColors.surfaceContainerLowest,
+                  fgColor: cs.onSurfaceVariant,
+                  bgColor: active ? cs.surface : cs.surfaceContainerLowest,
                   icon: Icons.schedule_rounded,
                 ),
               ],
@@ -191,4 +185,3 @@ class WorkingHourCard extends StatelessWidget {
     );
   }
 }
-

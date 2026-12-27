@@ -34,7 +34,8 @@ class ConnectivityAndErrorInterceptor extends Interceptor {
     RequestInterceptorHandler handler,
   ) async {
     final statusList = await _connectivity.checkConnectivity();
-    final isNone = statusList.isEmpty ||
+    final isNone =
+        statusList.isEmpty ||
         (statusList.length == 1 &&
             statusList.contains(ConnectivityResult.none));
     if (isNone) {
@@ -99,6 +100,7 @@ class ConnectivityAndErrorInterceptor extends Interceptor {
         ),
         type: DioExceptionType.badResponse,
       ),
+      true,
     );
   }
 
@@ -317,7 +319,9 @@ class TokenRefreshInterceptor extends Interceptor {
     final statusCode = err.response?.statusCode;
     final path = err.requestOptions.path;
 
-    debugPrint('🔄 [TokenRefresh] onError called: path=$path status=$statusCode errorType=${err.type}');
+    debugPrint(
+      '🔄 [TokenRefresh] onError called: path=$path status=$statusCode errorType=${err.type}',
+    );
 
     // Skip public auth endpoints — 401 there means bad credentials.
     if (isPublicAuthPath(path)) {
@@ -330,12 +334,16 @@ class TokenRefreshInterceptor extends Interceptor {
       return handler.next(err);
     }
 
-    debugPrint('🔄 [TokenRefresh] 401 on protected path. Attempting refresh...');
+    debugPrint(
+      '🔄 [TokenRefresh] 401 on protected path. Attempting refresh...',
+    );
 
     // ── Check internet connectivity ──────────────────────────────────────
     final isOnline = await NetworkManager.hasInternetConnection();
     if (!isOnline) {
-      debugPrint('🔄 [TokenRefresh] No internet. Returning noInternet error (NO logout).');
+      debugPrint(
+        '🔄 [TokenRefresh] No internet. Returning noInternet error (NO logout).',
+      );
       return handler.reject(
         DioException(
           requestOptions: err.requestOptions,
@@ -347,7 +355,9 @@ class TokenRefreshInterceptor extends Interceptor {
 
     // ── Refresh flow ─────────────────────────────────────────────────────
     final refreshToken = prefs.getString(AppConstants.userRefreshToken);
-    debugPrint('🔄 [TokenRefresh] refreshToken present: ${refreshToken != null && refreshToken.isNotEmpty}');
+    debugPrint(
+      '🔄 [TokenRefresh] refreshToken present: ${refreshToken != null && refreshToken.isNotEmpty}',
+    );
 
     if (refreshToken == null || refreshToken.isEmpty) {
       debugPrint('🔄 [TokenRefresh] No refresh token → session expired.');
@@ -361,9 +371,18 @@ class TokenRefreshInterceptor extends Interceptor {
         ),
       );
     }
-
+    final sentAuth = err.requestOptions.headers['Authorization']?.toString();
+    final latestToken = prefs.getString(AppConstants.userToken);
+    if (latestToken != null &&
+        latestToken.isNotEmpty &&
+        sentAuth != 'Bearer $latestToken') {
+      final retried = await _retry(err.requestOptions, latestToken);
+      return handler.resolve(retried);
+    }
     if (_isRefreshing) {
-      debugPrint('🔄 [TokenRefresh] Refresh already in progress — queuing request.');
+      debugPrint(
+        '🔄 [TokenRefresh] Refresh already in progress — queuing request.',
+      );
       final completer = Completer<Response>();
       _pendingQueue.add(_PendingRequest(err.requestOptions, completer));
       try {
@@ -371,8 +390,12 @@ class TokenRefreshInterceptor extends Interceptor {
         debugPrint('🔄 [TokenRefresh] Queued request resolved after refresh.');
         return handler.resolve(response);
       } catch (e) {
-        debugPrint('🔄 [TokenRefresh] Queued request rejected after failed refresh.');
-        final error = e is AppException ? e : AppException(AppErrorCode.unauthorized);
+        debugPrint(
+          '🔄 [TokenRefresh] Queued request rejected after failed refresh.',
+        );
+        final error = e is AppException
+            ? e
+            : AppException(AppErrorCode.unauthorized);
         return handler.reject(
           DioException(
             requestOptions: err.requestOptions,
@@ -403,7 +426,9 @@ class TokenRefreshInterceptor extends Interceptor {
         }
 
         // Server rejected refresh token → session truly expired
-        debugPrint('🔄 [TokenRefresh] Refresh token rejected by server → session expired.');
+        debugPrint(
+          '🔄 [TokenRefresh] Refresh token rejected by server → session expired.',
+        );
         _rejectPending(AppException(AppErrorCode.unauthorized));
         await onSessionExpired();
         return handler.reject(
@@ -416,9 +441,13 @@ class TokenRefreshInterceptor extends Interceptor {
         );
       }
 
-      debugPrint('🔄 [TokenRefresh] Got new tokens. Retrying original request.');
+      debugPrint(
+        '🔄 [TokenRefresh] Got new tokens. Retrying original request.',
+      );
       final retried = await _retry(err.requestOptions, newAccess);
-      debugPrint('🔄 [TokenRefresh] Retry response status: ${retried.statusCode}');
+      debugPrint(
+        '🔄 [TokenRefresh] Retry response status: ${retried.statusCode}',
+      );
       _resolvePending(newAccess);
       return handler.resolve(retried);
     } catch (e) {
@@ -461,24 +490,28 @@ class TokenRefreshInterceptor extends Interceptor {
         data: {'refresh': refreshToken},
         options: Options(contentType: 'application/json'),
       );
-      debugPrint('🔄 [TokenRefresh] Refresh response status: ${response.statusCode}');
+      debugPrint(
+        '🔄 [TokenRefresh] Refresh response status: ${response.statusCode}',
+      );
       debugPrint('🔄 [TokenRefresh] Refresh response data: ${response.data}');
 
       if (response.statusCode == 200) {
-        final newAccess = response.data?['access']?.toString();
-        final newRefresh = response.data?['refresh']?.toString();
-
+        final data = response.data;
+        final newAccess = (data?['access'] ?? data?['tokens']?['access'])
+            ?.toString();
+        final newRefresh = (data?['refresh'] ?? data?['tokens']?['refresh'])
+            ?.toString();
         if (newAccess != null && newAccess.isNotEmpty) {
           await prefs.setString(AppConstants.userToken, newAccess);
           if (newRefresh != null && newRefresh.isNotEmpty) {
             await prefs.setString(AppConstants.userRefreshToken, newRefresh);
-            debugPrint('🔄 [TokenRefresh] New rotated refresh token saved ✅');
           }
-          debugPrint('🔄 [TokenRefresh] New access token saved ✅');
           return newAccess;
         }
       }
-      debugPrint('🔄 [TokenRefresh] Refresh failed with status ${response.statusCode}');
+      debugPrint(
+        '🔄 [TokenRefresh] Refresh failed with status ${response.statusCode}',
+      );
       return null;
     } catch (e) {
       debugPrint('🔄 [TokenRefresh] _doRefresh exception: $e');

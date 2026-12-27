@@ -23,14 +23,13 @@ class TimeOffCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final active = timeOff.isActive;
-    final (statusLabel, fgColor, bgColor) = _resolveStatusBadge();
+    final (statusLabel, fgColor, bgColor) = _resolveStatusBadge(context);
+    final cs = Theme.of(context).colorScheme;
 
     return Container(
       padding: EdgeInsets.all(14.r),
       decoration: BoxDecoration(
-        color: active
-            ? AppColors.surfaceContainerLowest
-            : AppColors.surfaceContainerLow,
+        color: active ? cs.surfaceContainerLowest : cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
           color: timeOff.isOngoing
@@ -62,9 +61,7 @@ class TimeOffCard extends StatelessWidget {
                   timeOff.jalaliRangeSummary,
                   style: textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: active
-                        ? AppColors.onSurface
-                        : AppColors.onSurfaceVariant,
+                    color: active ? cs.onSurface : cs.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -81,9 +78,7 @@ class TimeOffCard extends StatelessWidget {
             timeOff.reason.trim().isNotEmpty
                 ? 'علت: ${timeOff.reason.trim()}'
                 : 'بدون توضیح ثبت‌شده',
-            style: textTheme.bodyMedium?.copyWith(
-              color: AppColors.onSurfaceVariant,
-            ),
+            style: textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
           SizedBox(height: 10.h),
           Row(
@@ -112,7 +107,7 @@ class TimeOffCard extends StatelessWidget {
                     Text(
                       active ? 'بازه مسدود است' : 'لغو شده',
                       style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: cs.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -142,7 +137,9 @@ class TimeOffCard extends StatelessWidget {
     );
   }
 
-  (String, Color, Color) _resolveStatusBadge() {
+  (String, Color, Color) _resolveStatusBadge(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     if (!timeOff.isActive) {
       return (
         'لغوشده',
@@ -154,17 +151,8 @@ class TimeOffCard extends StatelessWidget {
       return ('در جریان', AppColors.primary500, AppColors.primary50);
     }
     if (timeOff.isEnded) {
-      return (
-        'پایان‌یافته',
-        AppColors.onSurfaceVariant,
-        AppColors.surfaceContainer,
-      );
+      return ('پایان‌یافته', cs.onSurfaceVariant, cs.surfaceContainer);
     }
-    return (
-      'پیش‌رو',
-      AppColors.statusConfirmedFg,
-      AppColors.statusConfirmedBg,
-    );
+    return ('پیش‌رو', AppColors.statusConfirmedFg, AppColors.statusConfirmedBg);
   }
 }
-

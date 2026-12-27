@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:reservation_chat_univercity_project/core/constants/app_setting.dart';
 import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart';
 import 'package:reservation_chat_univercity_project/core/utils/navigator.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/global_error_section.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/global_loading_section.dart';
+import 'package:reservation_chat_univercity_project/core/widgets/reminders_appbar_widget.dart';
 import 'package:reservation_chat_univercity_project/features/appointments/screens/doctor_profile_booking_screen.dart';
 import 'package:reservation_chat_univercity_project/features/home/bloc/home_bloc.dart';
 import 'package:reservation_chat_univercity_project/features/home/services/model/home_models.dart';
 import 'package:reservation_chat_univercity_project/features/home/specialty_doctors_screen.dart';
+import 'package:reservation_chat_univercity_project/features/profile/bloc/profile_bloc.dart';
 import 'package:reservation_chat_univercity_project/features/profile/screens/notification_screen.dart';
 import 'package:reservation_chat_univercity_project/features/profile/screens/profile_screen.dart';
 
@@ -44,15 +47,15 @@ class _HomeScreenState extends State<HomeScreen>
     super.dispose();
   }
 
-  String _toPersianDigits(String input) {
-    const english = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-    const persian = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-    String output = input;
-    for (int i = 0; i < english.length; i++) {
-      output = output.replaceAll(english[i], persian[i]);
-    }
-    return output;
-  }
+  // String _toPersianDigits(String input) {
+  //   const english = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  //   const persian = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+  //   String output = input;
+  //   for (int i = 0; i < english.length; i++) {
+  //     output = output.replaceAll(english[i], persian[i]);
+  //   }
+  //   return output;
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +94,8 @@ class _HomeScreenState extends State<HomeScreen>
                       final totalProvidersCount = state.providersResponse.count;
 
                       return RefreshIndicator(
+                        backgroundColor: Theme.of(context).colorScheme.primary,
+                        color: Colors.white,
                         onRefresh: () async {
                           _homeBloc.add(GetHomeDataEvent(pageSize: 10));
                         },
@@ -146,159 +151,177 @@ class _HomeScreenState extends State<HomeScreen>
         ? userName.substring(0, 1)
         : 'ک';
 
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest.withOpacity(0.95),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.text700Light.withOpacity(0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 1),
+    return SafeArea(
+      bottom: false,
+      child: RemindersAppbarWidget(
+        title: 'روزبخیر، $userName',
+        leadingIcon: Container(
+          width: 34.r,
+          height: 34.r,
+          decoration: BoxDecoration(
+            color: AppColors.primary50,
+            borderRadius: BorderRadius.circular(10.r),
           ),
-        ],
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Container(
-          height: 64.h,
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          alignment: Alignment.center,
+          child: Icon(
+            Icons.local_hospital_rounded,
+            color: AppColors.primary500,
+            size: 22.r,
+          ),
+        ),
+        trailingIcon: GestureDetector(
+          onTap: () {
+            goScreen(context: context, screen: NotificationScreen());
+          },
+          child: Stack(
             children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Container(
-                      width: 34.r,
-                      height: 34.r,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary50,
-                        borderRadius: BorderRadius.circular(10.r),
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        Icons.local_hospital_rounded,
-                        color: AppColors.primary500,
-                        size: 22.r,
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  'درمانیار',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: textTheme.headlineMedium?.copyWith(
-                                    color: AppColors.primary500,
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.2,
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 6.w),
-                              // Container(
-                              //   padding: EdgeInsets.symmetric(
-                              //     horizontal: 6.w,
-                              //     vertical: 2.h,
-                              //   ),
-                              //   decoration: BoxDecoration(
-                              //     color: AppColors.surfaceContainerLow,
-                              //     borderRadius: BorderRadius.circular(4.r),
-                              //   ),
-                              //   child: Text(
-                              //     'Home',
-                              //     style: textTheme.titleSmall?.copyWith(
-                              //       fontSize: 10.sp,
-                              //       color: AppColors.outline,
-                              //     ),
-                              //   ),
-                              // ),
-                            ],
-                          ),
-                          SizedBox(height: 2.h),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.location_on,
-                                size: 14.r,
-                                color: AppColors.primary500,
-                              ),
-                              SizedBox(width: 3.w),
-                              Expanded(
-                                child: Text(
-                                  'روزبخیر، $userName',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: AppColors.outline,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+              SizedBox(
+                height: 28.h,
+                child: SvgPicture.asset(
+                  "assets/icons/notification.svg",
+                  width: 24.w,
+                  height: 24.h,
+                  colorFilter: ColorFilter.mode(
+                    Theme.of(context).colorScheme.onSurface,
+                    BlendMode.srcIn,
+                  ),
                 ),
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  InkWell(
-                    borderRadius: BorderRadius.circular(50.r),
-                    onTap: () {
-                      goScreen(context: context, screen: NotificationScreen());
-                    },
-                    child: SizedBox(
-                      width: 42.r,
-                      height: 42.r,
-                      child: Icon(
-                        Icons.notifications_none_rounded,
-                        size: 24.r,
-                        color: AppColors.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 4.w),
-                  GestureDetector(
-                    onTap: () {
-                      goScreen(context: context, screen: const ProfileScreen());
-                    },
-                    child: Container(
-                      width: 34.r,
-                      height: 34.r,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary50,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppColors.primary500.withOpacity(0.25),
-                          width: 2,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        userInitial,
-                        style: textTheme.titleMedium?.copyWith(
-                          color: AppColors.primary500,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              // if (hasBadge)
+              BlocBuilder<ProfileBloc, ProfileState>(
+                buildWhen: (previous, current) =>
+                    current is NotificationDataSuccessState ||
+                    current is NotificationDataLoadingState ||
+                    current is NotificationDataFailedState,
+                builder: (context, state) {
+                  if (state is NotificationDataSuccessState) {
+                    bool hasBadge =
+                        (state.notificationModel != null &&
+                        state.notificationModel!.unseen != 0);
+                    return hasBadge
+                        ? Positioned(
+                            right: 1.w,
+                            top: 0.h,
+                            child: Container(
+                              width: 11.w,
+                              height: 11.h,
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).colorScheme.primary,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Theme.of(context).colorScheme.shadow,
+                                  width: 1.5,
+                                ),
+                              ),
+                            ),
+                          )
+                        : SizedBox.shrink();
+                  } else {
+                    return SizedBox.shrink();
+                  }
+                },
               ),
             ],
           ),
         ),
       ),
+      //  Container(
+      //   height: 64.h,
+      //   padding: EdgeInsets.symmetric(horizontal: 16.w),
+      //   child: Row(
+      //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      //     children: [
+      //       Expanded(
+      //         child: Row(
+      //           children: [
+      //             Container(
+      //               width: 34.r,
+      //               height: 34.r,
+      //               decoration: BoxDecoration(
+      //                 color: AppColors.primary50,
+      //                 borderRadius: BorderRadius.circular(10.r),
+      //               ),
+      //               alignment: Alignment.center,
+      //               child: Icon(
+      //                 Icons.local_hospital_rounded,
+      //                 color: AppColors.primary500,
+      //                 size: 22.r,
+      //               ),
+      //             ),
+      //             SizedBox(width: 5.w),
+      //             Text(
+      //               'روزبخیر، $userName',
+      //               maxLines: 1,
+      //               overflow: TextOverflow.ellipsis,
+      //               style: textTheme.bodySmall?.copyWith(
+      //                 color: AppColors.outline,
+      //               ),
+      //             ),
+      //           ],
+      //         ),
+      //       ),
+      //       GestureDetector(
+      //         onTap: () {
+      //           goScreen(context: context, screen: NotificationScreen());
+      //         },
+      //         child: Stack(
+      //           children: [
+      //             SizedBox(
+      //               height: 28.h,
+      //               child: SvgPicture.asset(
+      //                 "assets/icons/notification.svg",
+      //                 width: 24.w,
+      //                 height: 24.h,
+      //                 colorFilter: ColorFilter.mode(
+      //                   Theme.of(context).colorScheme.onSurface,
+      //                   BlendMode.srcIn,
+      //                 ),
+      //               ),
+      //             ),
+      //             // if (hasBadge)
+      //             BlocBuilder<ProfileBloc, ProfileState>(
+      //               buildWhen: (previous, current) =>
+      //                   current is NotificationDataSuccessState ||
+      //                   current is NotificationDataLoadingState ||
+      //                   current is NotificationDataFailedState,
+      //               builder: (context, state) {
+      //                 if (state is NotificationDataSuccessState) {
+      //                   bool hasBadge =
+      //                       (state.notificationModel != null &&
+      //                       state.notificationModel!.unseen != 0);
+      //                   return hasBadge
+      //                       ? Positioned(
+      //                           right: 1.w,
+      //                           top: 0.h,
+      //                           child: Container(
+      //                             width: 11.w,
+      //                             height: 11.h,
+      //                             decoration: BoxDecoration(
+      //                               color: Theme.of(context)
+      //                                   .colorScheme
+      //                                   .primary,
+      //                               shape: BoxShape.circle,
+      //                               border: Border.all(
+      //                                 color: Theme.of(context)
+      //                                     .colorScheme
+      //                                     .shadow,
+      //                                 width: 1.5,
+      //                               ),
+      //                             ),
+      //                           ),
+      //                         )
+      //                       : SizedBox.shrink();
+      //                 } else {
+      //                   return SizedBox.shrink();
+      //                 }
+      //               },
+      //             ),
+      //           ],
+      //         ),
+      //       ),
+      //     ],
+      //   ),
+      // ),
     );
   }
 
@@ -310,6 +333,7 @@ class _HomeScreenState extends State<HomeScreen>
     List<CategoryModel> categories,
   ) {
     final textTheme = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
 
     return Padding(
       padding: EdgeInsets.only(top: 16.h),
@@ -318,67 +342,26 @@ class _HomeScreenState extends State<HomeScreen>
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 6.w,
-                      height: 18.h,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary500,
-                        borderRadius: BorderRadius.circular(50.r),
-                      ),
-                    ),
-                    SizedBox(width: 6.w),
-                    Text(
-                      'دسته‌بندی تخصص‌ها',
-                      style: textTheme.headlineMedium?.copyWith(
-                        fontSize: 16.5.sp,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
+                Container(
+                  width: 6.w,
+                  height: 18.h,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary500,
+                    borderRadius: BorderRadius.circular(50.r),
+                  ),
                 ),
-                InkWell(
-                  borderRadius: BorderRadius.circular(8.r),
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const SpecialtyDoctorsScreen(
-                          specialtyId: "",
-                          specialtyTitle: 'همه پزشکان و متخصصان',
-                        ),
-                      ),
-                    );
-                  },
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 4.w,
-                      vertical: 4.h,
-                    ),
-                    child: Row(
-                      children: [
-                        Text(
-                          'مشاهده همه',
-                          style: textTheme.labelMedium?.copyWith(
-                            color: AppColors.primary500,
-                          ),
-                        ),
-                        SizedBox(width: 3.w),
-                        Icon(
-                          Icons.arrow_back_rounded,
-                          size: 14.r,
-                          color: AppColors.primary500,
-                        ),
-                      ],
-                    ),
+                SizedBox(width: 6.w),
+                Text(
+                  'دسته‌بندی تخصص‌ها',
+                  style: textTheme.headlineMedium?.copyWith(
+                    fontSize: 16.5.sp,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(height: 10.h),
           if (categories.isEmpty)
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
@@ -395,9 +378,9 @@ class _HomeScreenState extends State<HomeScreen>
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: categories.length,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 4,
+                  crossAxisCount: 3,
                   crossAxisSpacing: 10.w,
-                  mainAxisSpacing: 10.h,
+                  mainAxisSpacing: 20.h,
                   childAspectRatio: 0.88,
                 ),
                 itemBuilder: (context, index) {
@@ -406,9 +389,10 @@ class _HomeScreenState extends State<HomeScreen>
                   final Color accentColor = usePrimary
                       ? AppColors.primary500
                       : AppColors.secondary;
+                  final cs = Theme.of(context).colorScheme;
 
                   return Material(
-                    color: AppColors.surfaceContainerLowest,
+                    color: cs.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(16.r),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(16.r),
@@ -427,12 +411,12 @@ class _HomeScreenState extends State<HomeScreen>
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(16.r),
                           border: Border.all(
-                            color: AppColors.surfaceContainerLow,
+                            color: cs.outlineVariant,
                             width: 1,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.text700Light.withOpacity(0.03),
+                              color: cs.shadow.withOpacity(0.06),
                               blurRadius: 6,
                               offset: const Offset(0, 2),
                             ),
@@ -462,7 +446,7 @@ class _HomeScreenState extends State<HomeScreen>
                               overflow: TextOverflow.ellipsis,
                               textAlign: TextAlign.center,
                               style: textTheme.labelMedium?.copyWith(
-                                color: AppColors.onSurface,
+                                color: cs.onSurface,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -484,9 +468,10 @@ class _HomeScreenState extends State<HomeScreen>
   // ---------------------------------------------------------------------------
   Widget _buildUrgentConsultationBanner(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
+      padding: EdgeInsets.fromLTRB(16.w, 26.h, 16.w, 16.h),
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
@@ -583,7 +568,7 @@ class _HomeScreenState extends State<HomeScreen>
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.bodySmall?.copyWith(
-                            color: AppColors.surfaceContainerHigh,
+                            color: cs.surfaceContainerHigh,
                           ),
                         ),
                       ],
@@ -622,6 +607,7 @@ class _HomeScreenState extends State<HomeScreen>
     required int totalCount,
   }) {
     final textTheme = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 16.h),
@@ -642,7 +628,7 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                   SizedBox(width: 6.w),
                   Text(
-                    'پزشکان برتر و متخصصان در دسترس',
+                    'پزشکان برتر ',
                     style: textTheme.headlineMedium?.copyWith(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w700,
@@ -650,9 +636,40 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                 ],
               ),
-              Text(
-                '${_toPersianDigits(totalCount.toString())} متخصص فعال',
-                style: textTheme.titleSmall?.copyWith(color: AppColors.outline),
+              InkWell(
+                borderRadius: BorderRadius.circular(8.r),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const SpecialtyDoctorsScreen(
+                        specialtyId: "",
+                        specialtyTitle: 'همه پزشکان و متخصصان',
+                      ),
+                    ),
+                  );
+                },
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
+                  child: Row(
+                    children: [
+                      Text(
+                        'مشاهده همه',
+                        style: textTheme.labelMedium?.copyWith(
+                          color: AppColors.primary500,
+                        ),
+                      ),
+                      SizedBox(width: 3.w),
+                      RotatedBox(
+                        quarterTurns: 2,
+                        child: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 14.r,
+                          color: AppColors.primary500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
@@ -661,7 +678,7 @@ class _HomeScreenState extends State<HomeScreen>
             Container(
               padding: EdgeInsets.symmetric(vertical: 36.h, horizontal: 16.w),
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLowest,
+                color: cs.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(16.r),
                 border: Border.all(color: AppColors.text200Light),
               ),
@@ -669,7 +686,7 @@ class _HomeScreenState extends State<HomeScreen>
               child: Text(
                 'در حال حاضر پزشک فعالی یافت نشد.',
                 style: textTheme.bodyMedium?.copyWith(
-                  color: AppColors.onSurfaceVariant,
+                  color: cs.onSurfaceVariant,
                 ),
               ),
             )
@@ -677,13 +694,16 @@ class _HomeScreenState extends State<HomeScreen>
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: providers.length,
-              separatorBuilder: (_, __) => SizedBox(height: 14.h),
+              itemCount: 2,
+              separatorBuilder: (_, _) => SizedBox(height: 14.h),
               itemBuilder: (context, index) {
                 final provider = providers[index];
                 return _buildDoctorCard(context, provider);
               },
             ),
+
+          SizedBox(height: 20.h),
+          _buildSupportAssuranceCard(context),
         ],
       ),
     );
@@ -695,16 +715,17 @@ class _HomeScreenState extends State<HomeScreen>
     final String initial = doc.user.fullName.trim().isNotEmpty
         ? doc.user.fullName.trim().substring(0, 1)
         : 'پ';
+    final cs = Theme.of(context).colorScheme;
 
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
+        color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.text200Light, width: 1),
+        border: Border.all(color: cs.outlineVariant, width: 1),
         boxShadow: [
           BoxShadow(
-            color: AppColors.text700Light.withOpacity(0.04),
+            color: cs.shadow.withOpacity(0.04),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -762,7 +783,7 @@ class _HomeScreenState extends State<HomeScreen>
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: textTheme.bodySmall?.copyWith(
-                                  color: AppColors.onSurfaceVariant,
+                                  color: cs.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -839,11 +860,11 @@ class _HomeScreenState extends State<HomeScreen>
                     SizedBox(width: 6.w),
                     Expanded(
                       child: Text(
-                        'مدت زمان پایه ویزیت: ${_toPersianDigits(doc.defaultSlotDurationMinutes.toString())} دقیقه',
+                        'مدت زمان پایه ویزیت: ${doc.defaultSlotDurationMinutes.toString()} دقیقه',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.bodySmall?.copyWith(
-                          color: AppColors.onSurfaceVariant,
+                          color: cs.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -891,6 +912,60 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSupportAssuranceCard(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: EdgeInsets.all(14.r),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16.r),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40.r,
+            height: 40.r,
+            decoration: BoxDecoration(
+              color: cs.surfaceContainerLow,
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              Icons.security_rounded,
+              size: 20.r,
+              color: AppColors.primary500,
+            ),
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'پشتیبانی ۲۴ ساعته درمان‌یار',
+                  style: textTheme.labelMedium?.copyWith(
+                    color: cs.onSurface,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  'امکان لغو نوبت تا پیش از ساعت شروع ویزیت و بازگشت کامل وجه طبق قوانین کلینیک فراهم است.',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

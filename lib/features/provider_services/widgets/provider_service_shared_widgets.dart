@@ -74,7 +74,7 @@ class ProviderSectionHeaderRow extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: textTheme.titleLarge?.copyWith(
+                style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -104,11 +104,13 @@ class ProviderSectionHeaderRow extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primary500,
               foregroundColor: Colors.white,
-              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 0.h),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12.r),
               ),
-              textStyle: textTheme.labelLarge?.copyWith(
+              textStyle: textTheme.titleMedium?.copyWith(
+                fontSize: 13.sp,
+                color: Colors.white,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -138,11 +140,13 @@ class ProviderSectionEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 28.h),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
+        color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: AppColors.text200Light),
       ),
@@ -167,9 +171,7 @@ class ProviderSectionEmptyState extends StatelessWidget {
           Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(
-              color: AppColors.onSurfaceVariant,
-            ),
+            style: textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
           if (actionLabel != null && onAction != null) ...[
             SizedBox(height: 16.h),
@@ -208,10 +210,12 @@ class ProviderProfileHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+
     return Container(
       padding: EdgeInsets.all(14.r),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
+        color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: AppColors.text200Light),
         boxShadow: [
@@ -257,7 +261,7 @@ class ProviderProfileHeaderCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: cs.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -268,7 +272,7 @@ class ProviderProfileHeaderCard extends StatelessWidget {
                 tooltip: 'تنظیمات پایه زمان‌بندی',
                 icon: Icon(
                   Icons.tune_rounded,
-                  color: AppColors.primary500,
+                  color: Theme.of(context).canvasColor,
                   size: 22.r,
                 ),
                 style: IconButton.styleFrom(
@@ -298,10 +302,10 @@ class ProviderProfileHeaderCard extends StatelessWidget {
                     : 'مدیریت زمان‌بندی و مرخصی',
                 fgColor: canManageOfferings
                     ? AppColors.statusConfirmedFg
-                    : AppColors.onSurfaceVariant,
+                    : cs.onSurfaceVariant,
                 bgColor: canManageOfferings
                     ? AppColors.statusConfirmedBg
-                    : AppColors.surfaceContainerLow,
+                    : cs.surfaceContainerLow,
                 icon: canManageOfferings
                     ? Icons.verified_user_rounded
                     : Icons.event_available_rounded,
@@ -330,6 +334,8 @@ class ProviderProfileSwitcherBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+
     return SizedBox(
       height: 40.h,
       child: ListView.separated(
@@ -344,11 +350,11 @@ class ProviderProfileSwitcherBar extends StatelessWidget {
             onSelected: (_) => onSelect(item.id),
             label: Text(item.clinicDisplayTitle),
             labelStyle: textTheme.labelMedium?.copyWith(
-              color: selected ? Colors.white : AppColors.onSurface,
+              color: selected ? Colors.white : cs.onSurface,
               fontWeight: FontWeight.w700,
             ),
             selectedColor: AppColors.primary500,
-            backgroundColor: AppColors.surfaceContainerLowest,
+            backgroundColor: cs.surfaceContainerLowest,
             side: BorderSide(
               color: selected ? AppColors.primary500 : AppColors.text200Light,
             ),
@@ -368,15 +374,13 @@ class ProviderSheetHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
 
-  const ProviderSheetHeader({
-    super.key,
-    required this.title,
-    this.subtitle,
-  });
+  const ProviderSheetHeader({super.key, required this.title, this.subtitle});
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -399,16 +403,17 @@ class ProviderSheetHeader extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
+                    style: textTheme.titleLarge?.copyWith(
+                      fontSize: 18.sp,
+                      // fontWeight: FontWeight.w,
                     ),
                   ),
                   if (subtitle != null && subtitle!.isNotEmpty) ...[
-                    SizedBox(height: 4.h),
+                    SizedBox(height: 6.h),
                     Text(
                       subtitle!,
                       style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: cs.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -418,7 +423,7 @@ class ProviderSheetHeader extends StatelessWidget {
             IconButton(
               onPressed: () => Navigator.of(context).pop(),
               icon: const Icon(Icons.close_rounded),
-              color: AppColors.onSurfaceVariant,
+              color: cs.onSurfaceVariant,
             ),
           ],
         ),
@@ -503,10 +508,7 @@ class ProviderPrimaryButton extends StatelessWidget {
                 color: Colors.white,
               ),
             )
-          : Text(
-              label,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
+          : Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
     );
   }
 }
@@ -516,17 +518,16 @@ Future<T?> showProviderModalSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
 }) {
+  final cs = Theme.of(context).colorScheme;
+
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surfaceContainerLowest,
+    backgroundColor: cs.surfaceContainerLowest,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
     ),
-    builder: (ctx) => Directionality(
-      textDirection: TextDirection.rtl,
-      child: builder(ctx),
-    ),
+    builder: (ctx) =>
+        Directionality(textDirection: TextDirection.rtl, child: builder(ctx)),
   );
 }
-

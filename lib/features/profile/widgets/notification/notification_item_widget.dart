@@ -159,7 +159,7 @@ class NotificationsItemWidget extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              notificationdata.title,
+                              notificationdata.typeDisplay,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.titleMedium?.copyWith(

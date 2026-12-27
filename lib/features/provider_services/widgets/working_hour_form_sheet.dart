@@ -130,6 +130,8 @@ class _WorkingHourFormSheetState extends State<WorkingHourFormSheet> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+
     return BlocProvider.value(
       value: widget.bloc,
       child: BlocConsumer<ProviderServicesBloc, ProviderServicesState>(
@@ -182,9 +184,9 @@ class _WorkingHourFormSheetState extends State<WorkingHourFormSheet> {
                       }),
                       label: Text(PersianWeekdays.nameOf(code)),
                       selectedColor: AppColors.primary500,
-                      backgroundColor: AppColors.surfaceContainerLow,
+                      backgroundColor: cs.surfaceContainerLow,
                       labelStyle: textTheme.labelMedium?.copyWith(
-                        color: selected ? Colors.white : AppColors.onSurface,
+                        color: selected ? Colors.white : cs.onSurface,
                         fontWeight: FontWeight.w700,
                       ),
                       showCheckmark: false,
@@ -257,6 +259,8 @@ class _TimePickerBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     final textTheme = Theme.of(context).textTheme;
     return InkWell(
       onTap: onTap,
@@ -264,7 +268,7 @@ class _TimePickerBox extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: cs.surface,
           borderRadius: BorderRadius.circular(12.r),
           border: Border.all(color: AppColors.text200Light),
         ),
@@ -273,9 +277,7 @@ class _TimePickerBox extends StatelessWidget {
           children: [
             Text(
               label,
-              style: textTheme.labelSmall?.copyWith(
-                color: AppColors.onSurfaceVariant,
-              ),
+              style: textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
             ),
             SizedBox(height: 4.h),
             Row(
@@ -290,7 +292,7 @@ class _TimePickerBox extends StatelessWidget {
                   value,
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: AppColors.onSurface,
+                    color: cs.onSurface,
                   ),
                 ),
               ],
@@ -301,4 +303,3 @@ class _TimePickerBox extends StatelessWidget {
     );
   }
 }
-

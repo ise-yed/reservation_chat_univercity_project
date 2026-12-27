@@ -35,21 +35,21 @@ class MessagingAppbarWidget extends StatelessWidget {
     final bool isRTL = Directionality.of(context) == ui.TextDirection.rtl;
     return Container(
       decoration: BoxDecoration(
-        image: DecorationImage(
-          fit: BoxFit.fill,
-          image: isThemeLight.value
-              ? const AssetImage('assets/images/appbar_chat2.png')
-              : const AssetImage('assets/images/appbar_chat1.png'),
-        ),
+        // image: DecorationImage(
+        //   fit: BoxFit.fill,
+        //   image: isThemeLight.value
+        //       ? const AssetImage('assets/images/appbar_chat2.png')
+        //       : const AssetImage('assets/images/appbar_chat1.png'),
+        // ),
       ),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(24.w, kIsWeb ? 0 : 24.w, 24.w, 0.w),
+        padding: EdgeInsets.fromLTRB(24.w, kIsWeb ? 10.h : 24.w, 24.w, 0.w),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             RemindersAppbarWidget(
               titleAppbar: Theme.of(context).textTheme.headlineMedium!
-                  .copyWith(fontSize: 17.5.sp, color: AppColors.text700Dark),
+                  .copyWith(fontSize: 17.5.sp),
               horizontalPadding: 0,
               title: appbarTitle.tr(),
               leadingIcon: haveBackButton
@@ -74,6 +74,7 @@ class MessagingAppbarWidget extends StatelessWidget {
                   : null,
             ),
             SizedBox(height: 6.h),
+
             SearchBoxWidget(
               haveFilter: haveFilter,
               onChanged: onChangedSearch,

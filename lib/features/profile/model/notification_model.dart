@@ -107,6 +107,8 @@ class NotificationModel {
 class NotificationDoc {
   final String id;
   final String type;
+  final String typeDisplay;
+
   final String title;
   final String message;
   final bool isRead;
@@ -119,6 +121,8 @@ class NotificationDoc {
   NotificationDoc({
     required this.id,
     required this.type,
+    required this.typeDisplay,
+
     required this.title,
     required this.message,
     required this.isRead,
@@ -141,6 +145,8 @@ class NotificationDoc {
     String? title,
     String? message,
     bool? isRead,
+    String? typeDisplay,
+
     DateTime? readAt,
     String? relatedObjectType,
     String? relatedObjectId,
@@ -150,6 +156,8 @@ class NotificationDoc {
     return NotificationDoc(
       id: id ?? this.id,
       type: type ?? this.type,
+      typeDisplay: typeDisplay ?? this.typeDisplay,
+
       title: title ?? this.title,
       message: message ?? this.message,
       isRead: isRead ?? this.isRead,
@@ -177,6 +185,8 @@ class NotificationDoc {
       type: (json['type'] ?? 'default').toString(),
       title: (json['title'] ?? '').toString(),
       message: (json['message'] ?? json['content'] ?? '').toString(),
+      typeDisplay: json['type_display'] ?? '',
+
       isRead: json['is_read'] == true || json['seen'] == true,
       readAt: json['read_at'] != null ? parseDate(json['read_at']) : null,
       relatedObjectType: json['related_object_type']?.toString(),

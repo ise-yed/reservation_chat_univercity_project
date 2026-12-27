@@ -141,6 +141,30 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.bg1Dark,
       dividerColor: AppColors.text200Dark,
       colorScheme: const ColorScheme.dark(
+        outline: AppColors.text200Dark, // #243142 ✅ (بوردر)
+        outlineVariant: AppColors.text300Dark, // #64748B ✅
+        surfaceContainerLowest:
+            AppColors.bg1Dark, // #0F1C2C (تیره‌ترین = پایه کارت)
+        surfaceContainerLow: AppColors.text50Dark, // #162230
+        surfaceContainer: AppColors.text100Dark, // #1D2A3A
+        surfaceContainerHigh: AppColors.text200Dark, // #243142
+        surfaceContainerHighest: AppColors.text300Dark, // #64748B
+        secondaryContainer: AppColors.text200Dark, // ✅ اضافه شد
+        onSecondaryContainer: AppColors.text600Dark, // ✅ اضافه شد
+
+        tertiary: AppColors.text400Dark,
+        onTertiary: AppColors.text300Dark,
+        tertiaryContainer: AppColors.text200Dark, // ✅
+        onTertiaryContainer: AppColors.text600Dark, // ✅
+
+        error: AppColors.lightRed,
+        onError: Colors.white,
+        errorContainer: AppColors.red, // ✅
+        onErrorContainer: AppColors.white50, // ✅
+
+        surface: AppColors.bg2Dark, // #1D2A3A
+        onSurface: AppColors.text700Dark, // #FFFFFF
+        onSurfaceVariant: AppColors.text500Dark, // #BCC9CB ✅
         onSecondaryFixed: AppColors.black2050,
         secondaryFixed: AppColors.blueDark,
         onPrimaryContainer: AppColors.bg2Dark,
@@ -151,18 +175,15 @@ class AppTheme {
         onPrimaryFixed: AppColors.primary700,
         primary: AppColors.primary300,
         onPrimary: Colors.white,
-        surface: AppColors.bg2Dark,
-        onSurface: AppColors.text700Dark,
+
         secondary: AppColors.text600Dark,
         onSecondary: AppColors.text500Dark,
-        tertiary: AppColors.text400Dark,
-        onTertiary: AppColors.text300Dark,
-        error: AppColors.lightRed,
+
         surfaceDim: AppColors.text200Dark,
         surfaceTint: AppColors.text100Dark,
         surfaceBright: AppColors.text50Dark,
         shadow: AppColors.black100,
-        outline: AppColors.text200Dark,
+
         scrim: AppColors.text200Dark,
       ),
       visualDensity: VisualDensity.adaptivePlatformDensity,

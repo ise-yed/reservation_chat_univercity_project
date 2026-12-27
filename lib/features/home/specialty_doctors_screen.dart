@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart';
 import 'package:reservation_chat_univercity_project/core/utils/search_box_widget.dart';
@@ -12,6 +13,7 @@ import 'package:reservation_chat_univercity_project/core/widgets/reminders_appba
 import 'package:reservation_chat_univercity_project/features/appointments/screens/doctor_profile_booking_screen.dart';
 import 'package:reservation_chat_univercity_project/features/home/bloc/home_bloc.dart';
 import 'package:reservation_chat_univercity_project/features/home/services/model/home_models.dart';
+import 'package:flutter/widgets.dart' as ui;
 
 class SpecialtyDoctorsScreen extends StatefulWidget {
   final String? specialtyId;
@@ -78,6 +80,8 @@ class _SpecialtyDoctorsScreenState extends State<SpecialtyDoctorsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isRTL = Directionality.of(context) == ui.TextDirection.rtl;
+    final theme = Theme.of(context);
     return BlocProvider<HomeBloc>.value(
       value: _bloc,
       child: Directionality(
@@ -122,12 +126,22 @@ class _SpecialtyDoctorsScreenState extends State<SpecialtyDoctorsScreen> {
                   children: [
                     RemindersAppbarWidget(
                       title: widget.specialtyTitle,
-                      leadingIcon: IconButton(
-                        tooltip: 'بازگشت',
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        icon: Icon(
-                          Icons.arrow_back_rounded,
-                          color: Theme.of(context).colorScheme.onSurface,
+                      leadingIcon: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {
+                          Navigator.pop(context);
+                        },
+                        child: RotatedBox(
+                          quarterTurns: isRTL ? 0 : 2,
+                          child: SvgPicture.asset(
+                            'assets/icons/arrow-right.svg',
+                            width: 24.w,
+                            height: 24.h,
+                            colorFilter: ColorFilter.mode(
+                              theme.colorScheme.onSurface,
+                              BlendMode.srcIn,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -262,9 +276,10 @@ class _DoctorCard extends StatelessWidget {
     final String initial = doctor.user.fullName.trim().isNotEmpty
         ? doctor.user.fullName.trim().substring(0, 1)
         : 'پ';
+    final cs = Theme.of(context).colorScheme;
 
     return Material(
-      color: AppColors.surfaceContainerLowest,
+      color: cs.surfaceContainerLowest,
       borderRadius: BorderRadius.circular(16.r),
       child: InkWell(
         onTap: onTap,
@@ -322,7 +337,7 @@ class _DoctorCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: cs.onSurfaceVariant,
                       ),
                     ),
                     if (doctor.organization.name.isNotEmpty) ...[
@@ -341,7 +356,7 @@ class _DoctorCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: textTheme.titleSmall?.copyWith(
-                                color: AppColors.onSurfaceVariant,
+                                color: cs.onSurfaceVariant,
                               ),
                             ),
                           ),

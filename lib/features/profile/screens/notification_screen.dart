@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
+import 'package:reservation_chat_univercity_project/core/utils/snakbar.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/format_reminder_date.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/global_error_section.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/global_loading_section.dart';
@@ -14,6 +15,7 @@ import 'package:reservation_chat_univercity_project/core/widgets/reminders_appba
 import 'package:reservation_chat_univercity_project/features/profile/bloc/profile_bloc.dart';
 import 'package:reservation_chat_univercity_project/features/profile/model/notification_model.dart';
 import 'package:reservation_chat_univercity_project/features/profile/widgets/notification/notification_item_widget.dart';
+import 'package:toastification/toastification.dart';
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
@@ -34,12 +36,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
     final bloc = BlocProvider.of<ProfileBloc>(context);
 
     _pagingController.addPageRequestListener((pageKey) {
-      bloc.add(
-        NotificationDataEvent(
-          page: pageKey,
-          limit: listLimit,
-        ),
-      );
+      bloc.add(NotificationDataEvent(page: pageKey, limit: listLimit));
     });
   }
 
@@ -52,9 +49,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
   void _onNotificationTap(NotificationDoc item) {
     if (!item.isRead) {
       // Mark as read in backend
-      context.read<ProfileBloc>().add(
-            MarkNotificationAsReadEvent(id: item.id),
-          );
+      context.read<ProfileBloc>().add(MarkNotificationAsReadEvent(id: item.id));
 
       // Optimistically update locally
       final currentList = _pagingController.itemList;
@@ -71,12 +66,16 @@ class _NotificationScreenState extends State<NotificationScreen> {
     _showNotificationDetailsModal(context, item);
   }
 
-  void _showNotificationDetailsModal(BuildContext context, NotificationDoc item) {
+  void _showNotificationDetailsModal(
+    BuildContext context,
+    NotificationDoc item,
+  ) {
     final dateInfo = formatReminderDateTime(item.createdAt.toIso8601String());
     final dateStr = dateInfo['date'] ?? '';
     final timeStr = dateInfo['time'] ?? '';
-    final formattedTime =
-        timeStr.isNotEmpty ? '$dateStr  •  $timeStr' : dateStr;
+    final formattedTime = timeStr.isNotEmpty
+        ? '$dateStr  •  $timeStr'
+        : dateStr;
 
     showModalBottomSheet(
       context: context,
@@ -157,9 +156,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     borderRadius: BorderRadius.circular(16.r),
                   ),
                   child: SelectableText(
-                    item.message.isNotEmpty
-                        ? item.message
-                        : item.content,
+                    item.message.isNotEmpty ? item.message : item.content,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontSize: 13.5.sp,
                       height: 1.6,
@@ -195,7 +192,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
     // Optimistically mark all currently loaded items as read
     final currentList = _pagingController.itemList;
     if (currentList != null && currentList.isNotEmpty) {
-      final updatedList = currentList.map((e) => e.copyWith(isRead: true)).toList();
+      final updatedList = currentList
+          .map((e) => e.copyWith(isRead: true))
+          .toList();
       _pagingController.itemList = updatedList;
       setState(() {});
     }
@@ -240,9 +239,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     padding: EdgeInsets.all(6.r),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary
+                      color: Theme.of(context).colorScheme.primary
                           .withValues(alpha: 0.1),
                     ),
                     child: SvgPicture.asset(
@@ -306,11 +303,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
                         .toList();
                     setState(() {});
                   }
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text("all_read_success".tr()),
-                      duration: const Duration(seconds: 2),
-                    ),
+                  showCustomSnackBar(
+                    context: context,
+                    title: 'موفق',
+                    content: "all_read_success".tr(),
+                    status: ToastificationType.success,
                   );
                 }
               },
@@ -333,6 +330,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 } else {
                   return Expanded(
                     child: RefreshIndicator(
+                      backgroundColor: Theme.of(context).colorScheme.primary,
                       onRefresh: () async {
                         _pagingController.refresh();
                       },
@@ -341,88 +339,92 @@ class _NotificationScreenState extends State<NotificationScreen> {
                         padding: EdgeInsets.only(top: 8.h, bottom: 80.h),
                         builderDelegate:
                             PagedChildBuilderDelegate<NotificationDoc>(
-                          itemBuilder: (context, item, index) =>
-                              NotificationsItemWidget(
-                            isActive: true,
-                            notificationdata: item,
-                            onTap: () => _onNotificationTap(item),
-                          ),
-                          firstPageProgressIndicatorBuilder: (_) =>
-                              GlobalLoadingSection(),
-                          firstPageErrorIndicatorBuilder: (context) =>
-                              GlobalErrorSection(
-                            message: _pagingController.error
-                                .toString()
-                                .replaceFirst('Exception: ', ''),
-                            onRetry: _pagingController.retryLastFailedRequest,
-                          ),
-                          noItemsFoundIndicatorBuilder: (context) {
-                            return Center(
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 32.w),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Container(
-                                      width: 80.r,
-                                      height: 80.r,
-                                      decoration: BoxDecoration(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .surfaceContainerHighest
-                                            .withValues(alpha: 0.5),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Center(
-                                        child: SvgPicture.asset(
-                                          "assets/icons/notification.svg",
-                                          width: 36.r,
-                                          height: 36.r,
-                                          colorFilter: ColorFilter.mode(
-                                            Theme.of(context)
+                              itemBuilder: (context, item, index) =>
+                                  NotificationsItemWidget(
+                                    isActive: true,
+                                    notificationdata: item,
+                                    onTap: () => _onNotificationTap(item),
+                                  ),
+                              firstPageProgressIndicatorBuilder: (_) =>
+                                  GlobalLoadingSection(),
+                              firstPageErrorIndicatorBuilder: (context) =>
+                                  GlobalErrorSection(
+                                    message: _pagingController.error
+                                        .toString()
+                                        .replaceFirst('Exception: ', ''),
+                                    onRetry: _pagingController
+                                        .retryLastFailedRequest,
+                                  ),
+                              noItemsFoundIndicatorBuilder: (context) {
+                                return Center(
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 32.w,
+                                    ),
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Container(
+                                          width: 80.r,
+                                          height: 80.r,
+                                          decoration: BoxDecoration(
+                                            color: Theme.of(context)
                                                 .colorScheme
-                                                .onSurfaceVariant
+                                                .surfaceContainerHighest
                                                 .withValues(alpha: 0.5),
-                                            BlendMode.srcIn,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Center(
+                                            child: SvgPicture.asset(
+                                              "assets/icons/notification.svg",
+                                              width: 36.r,
+                                              height: 36.r,
+                                              colorFilter: ColorFilter.mode(
+                                                Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurfaceVariant
+                                                    .withValues(alpha: 0.5),
+                                                BlendMode.srcIn,
+                                              ),
+                                            ),
                                           ),
                                         ),
-                                      ),
+                                        SizedBox(height: 18.h),
+                                        Text(
+                                          "notif_empty".tr(),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleMedium
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ],
                                     ),
-                                    SizedBox(height: 18.h),
-                                    Text(
-                                      "notif_empty".tr(),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                          newPageProgressIndicatorBuilder: (_) =>
-                              GlobalPaginationLoadingSection(),
-                          newPageErrorIndicatorBuilder: (context) =>
-                              GlobalPaginationErrorSection(
-                            message: _pagingController.error
-                                .toString()
-                                .replaceFirst('Exception: ', ''),
-                            onRetry: () {
-                              final failedPageKey =
-                                  _pagingController.nextPageKey ?? 1;
-                              bloc.add(
-                                NotificationDataEvent(
-                                  page: failedPageKey,
-                                  limit: listLimit,
-                                ),
-                              );
-                            },
-                          ),
-                        ),
+                                  ),
+                                );
+                              },
+                              newPageProgressIndicatorBuilder: (_) =>
+                                  GlobalPaginationLoadingSection(),
+                              newPageErrorIndicatorBuilder: (context) =>
+                                  GlobalPaginationErrorSection(
+                                    message: _pagingController.error
+                                        .toString()
+                                        .replaceFirst('Exception: ', ''),
+                                    onRetry: () {
+                                      final failedPageKey =
+                                          _pagingController.nextPageKey ?? 1;
+                                      bloc.add(
+                                        NotificationDataEvent(
+                                          page: failedPageKey,
+                                          limit: listLimit,
+                                        ),
+                                      );
+                                    },
+                                  ),
+                            ),
                       ),
                     ),
                   );

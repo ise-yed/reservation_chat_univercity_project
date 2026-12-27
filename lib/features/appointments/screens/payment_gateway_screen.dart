@@ -98,24 +98,25 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
 
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
-          backgroundColor: AppColors.surfaceContainerLowest,
+          backgroundColor: cs.surfaceContainerLowest,
           elevation: 0,
           title: Text(
             'درگاه پرداخت اینترنتی',
             style: textTheme.headlineMedium?.copyWith(
               fontSize: 16.5.sp,
               fontWeight: FontWeight.w700,
-              color: AppColors.onSurface,
+              color: cs.onSurface,
             ),
           ),
           leading: IconButton(
-            icon: const Icon(Icons.close_rounded, color: AppColors.onSurface),
+            icon: Icon(Icons.close_rounded, color: cs.onSurface),
             onPressed: () => Navigator.of(context).pop(_resultStatus == 'paid'),
           ),
         ),
@@ -129,7 +130,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                 Container(
                   padding: EdgeInsets.all(18.r),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerLowest,
+                    color: cs.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(16.r),
                     border: Border.all(color: AppColors.text200Light),
                   ),
@@ -168,7 +169,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                                 Text(
                                   'درگاه پرداخت آزمایشی (آماده اتصال به زرین‌پال)',
                                   style: textTheme.bodySmall?.copyWith(
-                                    color: AppColors.onSurfaceVariant,
+                                    color: cs.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -247,13 +248,13 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                   Container(
                     padding: EdgeInsets.all(14.r),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceContainerLow,
+                      color: cs.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(12.r),
                     ),
                     child: Text(
                       'از آنجایی که درگاه زرین‌پال هنوز احراز هویت نشده، بک‌اند روی MockGateway تنظیم شده است. می‌توانید پرداخت موفق یا ناموفق را مستقیماً تست کنید یا لینک درگاه را در مرورگر باز نمایید.',
                       style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: cs.onSurfaceVariant,
                         height: 1.6,
                       ),
                     ),
@@ -388,14 +389,14 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
     bool isBold = false,
   }) {
     final textTheme = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           label,
-          style: textTheme.bodySmall?.copyWith(
-            color: AppColors.onSurfaceVariant,
-          ),
+          style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
         ),
         Flexible(
           child: Text(
@@ -403,7 +404,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
             textAlign: TextAlign.left,
             style: textTheme.titleMedium?.copyWith(
               fontWeight: isBold ? FontWeight.w700 : FontWeight.w600,
-              color: isBold ? AppColors.primary500 : AppColors.onSurface,
+              color: isBold ? AppColors.primary500 : cs.onSurface,
             ),
           ),
         ),
@@ -424,6 +425,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
     final fgColor = isSuccess
         ? AppColors.statusConfirmedFg
         : AppColors.statusCancelledFg;
+    final cs = Theme.of(context).colorScheme;
 
     return Container(
       padding: EdgeInsets.all(18.r),
@@ -452,7 +454,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
             subtitle,
             textAlign: TextAlign.center,
             style: textTheme.bodySmall?.copyWith(
-              color: AppColors.onSurface,
+              color: cs.onSurface,
               height: 1.6,
             ),
           ),

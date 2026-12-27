@@ -12,11 +12,7 @@ class TimeOffFormSheet extends StatefulWidget {
   final ProviderServicesBloc bloc;
   final TimeOffModel? existing;
 
-  const TimeOffFormSheet({
-    super.key,
-    required this.bloc,
-    this.existing,
-  });
+  const TimeOffFormSheet({super.key, required this.bloc, this.existing});
 
   @override
   State<TimeOffFormSheet> createState() => _TimeOffFormSheetState();
@@ -199,7 +195,8 @@ class _TimeOffFormSheetState extends State<TimeOffFormSheet> {
               children: [
                 ProviderSheetHeader(
                   title: _isEditing ? 'ویرایش مرخصی' : 'ثبت مرخصی یا عدم حضور',
-                  subtitle: 'در بازه مرخصی فعال، نوبت جدیدی برای شما ثبت نخواهد شد.',
+                  subtitle:
+                      'در بازه مرخصی فعال، نوبت جدیدی برای شما ثبت نخواهد شد.',
                 ),
                 if (_errorMessage != null) ...[
                   SizedBox(height: 10.h),
@@ -321,13 +318,15 @@ class _PickerTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12.r),
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: cs.surface,
           borderRadius: BorderRadius.circular(12.r),
           border: Border.all(color: AppColors.text200Light),
         ),
@@ -351,4 +350,3 @@ class _PickerTile extends StatelessWidget {
     );
   }
 }
-

@@ -59,7 +59,6 @@ class _MessagingHomeScreenState extends State<MessagingHomeScreen> {
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
-      backgroundColor: cs.surface,
       body: BlocBuilder<ChatBloc, ChatState>(
         builder: (context, state) {
           final filteredList = _filterConversations(state.conversations);
@@ -97,6 +96,8 @@ class _MessagingHomeScreenState extends State<MessagingHomeScreen> {
               else
                 Expanded(
                   child: RefreshIndicator(
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    color: Colors.white,
                     onRefresh: () async {
                       context.read<ChatBloc>().add(
                         const LoadConversationsEvent(page: 1, refresh: true),
@@ -139,8 +140,23 @@ class _MessagingHomeScreenState extends State<MessagingHomeScreen> {
                             }
                           },
                           child: Container(
+                            decoration: BoxDecoration(
+                              // boxShadow: [
+                              // BoxShadow(
+                              //   color: Theme.of(context).colorScheme.primary
+                              //       .withOpacity(0.1),
+                              //   offset: Offset(1, 1),
+                              //   blurRadius: 4.r,
+                              // ),
+                              // ],
+                              color: Theme.of(context).colorScheme.shadow,
+                              borderRadius: BorderRadius.circular(20.r),
+                            ),
                             height: 92.h,
-                            padding: EdgeInsets.symmetric(vertical: 12.h),
+                            padding: EdgeInsets.symmetric(
+                              vertical: 12.h,
+                              horizontal: 6.w,
+                            ),
                             child: Row(
                               children: [
                                 CircleAvatar(

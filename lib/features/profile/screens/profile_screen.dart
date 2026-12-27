@@ -59,7 +59,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ? 'language_fa'.tr()
         : 'language_en'.tr();
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      // backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
@@ -259,6 +259,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         horizontal: 20.w,
                       ),
                       decoration: BoxDecoration(
+                        // boxShadow: [
+                        //   BoxShadow(
+                        //     color: Theme.of(context).colorScheme.primary
+                        //         .withOpacity(0.2),
+                        //     offset: Offset(1, 1),
+                        //     blurRadius: 4.r,
+                        //   ),
+                        // ],
+
                         color: Theme.of(context).colorScheme.shadow,
                         borderRadius: BorderRadius.circular(25.r),
                       ),
@@ -320,6 +329,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         horizontal: 20.w,
                       ),
                       decoration: BoxDecoration(
+                        // boxShadow: [
+                        //   BoxShadow(
+                        //     color: Theme.of(context).colorScheme.primary
+                        //         .withOpacity(0.2),
+                        //     offset: Offset(1, 1),
+                        //     blurRadius: 4.r,
+                        //   ),
+                        // ],
                         color: Theme.of(context).colorScheme.shadow,
                         borderRadius: BorderRadius.circular(25.r),
                       ),
@@ -477,7 +494,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ),
               ),
-              SizedBox(height: 43.h),
+              SizedBox(height: 100.h),
             ],
           ),
         ),

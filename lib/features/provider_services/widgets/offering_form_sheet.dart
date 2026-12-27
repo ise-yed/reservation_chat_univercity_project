@@ -68,8 +68,7 @@ class _OfferingFormSheetState extends State<OfferingFormSheet> {
 
     _visitMode = item?.visitMode ?? VisitModeType.inPerson;
     final existingSpecId = item?.specialty?.id;
-    _selectedSpecialtyId =
-        widget.categories.any((c) => c.id == existingSpecId)
+    _selectedSpecialtyId = widget.categories.any((c) => c.id == existingSpecId)
         ? existingSpecId
         : null;
     _requiresApproval = item?.requiresApproval ?? false;
@@ -99,8 +98,7 @@ class _OfferingFormSheetState extends State<OfferingFormSheet> {
       durationMinutes: int.parse(_durationController.text.trim()),
       bufferBeforeMinutes:
           int.tryParse(_bufferBeforeController.text.trim()) ?? 0,
-      bufferAfterMinutes:
-          int.tryParse(_bufferAfterController.text.trim()) ?? 0,
+      bufferAfterMinutes: int.tryParse(_bufferAfterController.text.trim()) ?? 0,
       price: int.tryParse(_priceController.text.trim()) ?? 0,
       requiresApproval: _requiresApproval,
       isActive: _isActive,
@@ -130,6 +128,8 @@ class _OfferingFormSheetState extends State<OfferingFormSheet> {
         },
         builder: (context, state) {
           final isSubmitting = state is ProviderServiceActionLoading;
+          final cs = Theme.of(context).colorScheme;
+
           return SingleChildScrollView(
             padding: EdgeInsets.only(
               left: 20.w,
@@ -145,7 +145,8 @@ class _OfferingFormSheetState extends State<OfferingFormSheet> {
                 children: [
                   ProviderSheetHeader(
                     title: _isEditing ? 'ویرایش خدمت' : 'تعریف خدمت جدید',
-                    subtitle: 'عنوان، نوع ویزیت، مدت و تعرفه خدمت را مشخص کنید.',
+                    subtitle:
+                        'عنوان، نوع ویزیت، مدت و تعرفه خدمت را مشخص کنید.',
                   ),
                   if (_errorMessage != null) ...[
                     SizedBox(height: 10.h),
@@ -312,7 +313,7 @@ class _OfferingFormSheetState extends State<OfferingFormSheet> {
                     subtitle: Text(
                       'پیش از نهایی شدن نوبت، درخواست برای تأیید به شما ارسال شود.',
                       style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: cs.onSurfaceVariant,
                       ),
                     ),
                     value: _requiresApproval,
@@ -351,4 +352,3 @@ class _OfferingFormSheetState extends State<OfferingFormSheet> {
     return null;
   }
 }
-

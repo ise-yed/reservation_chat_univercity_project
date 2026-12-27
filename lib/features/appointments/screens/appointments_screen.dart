@@ -5,8 +5,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:reservation_chat_univercity_project/core/constants/app_setting.dart';
 import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart';
 import 'package:reservation_chat_univercity_project/core/utils/navigator.dart';
+import 'package:reservation_chat_univercity_project/core/utils/snakbar.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/global_error_section.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/global_loading_section.dart';
+import 'package:reservation_chat_univercity_project/core/widgets/reminders_appbar_widget.dart';
 import 'package:reservation_chat_univercity_project/features/appointments/bloc/appointments_bloc.dart';
 import 'package:reservation_chat_univercity_project/features/appointments/screens/payment_gateway_screen.dart';
 import 'package:reservation_chat_univercity_project/features/appointments/service/model/appointment_models.dart';
@@ -14,6 +16,7 @@ import 'package:reservation_chat_univercity_project/features/profile/screens/not
 import 'package:reservation_chat_univercity_project/features/appointments/screens/doctor_profile_booking_screen.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/screens/messaging_chat_screen.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/service/chat_service.dart';
+import 'package:toastification/toastification.dart';
 
 enum AppointmentFilterTab { upcoming, completed, cancelled }
 
@@ -53,14 +56,12 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
     if (!context.mounted) return;
 
     if (conversationId == null || conversationId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.statusPendingPaymentFg,
-          content: Text(
+      showCustomSnackBar(
+        context: context,
+        title: 'توجه',
+        content:
             'اتاق چت پس از تکمیل پرداخت و تأیید نهایی نوبت آنلاین فعال می‌شود.',
-          ),
-        ),
+        status: ToastificationType.warning,
       );
       return;
     }
@@ -133,128 +134,150 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
         textDirection: TextDirection.rtl,
         child: Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          body: Column(
-            children: [
-              _buildTopHeader(context),
-              Expanded(
-                child: BlocConsumer<AppointmentsBloc, AppointmentsState>(
-                  listener: (context, state) async {
-                    if (state is AppointmentsListSuccessState) {
-                      setState(() {
-                        _appointments = state.appointments;
-                        _loadingTargetId = null;
-                      });
-                    } else if (state is AppointmentActionLoadingState) {
-                      setState(() {
-                        _loadingTargetId = state.targetId;
-                      });
-                    } else if (state is AppointmentActionSuccessState) {
-                      setState(() {
-                        _loadingTargetId = null;
-                      });
-                      if (state.payUrl != null && state.payUrl!.isNotEmpty) {
-                        final paid = await Navigator.of(context).push<bool>(
-                          MaterialPageRoute(
-                            builder: (_) => PaymentGatewayScreen(
-                              payUrl: state.payUrl!,
-                              paymentId: state.paymentId,
-                            ),
-                          ),
-                        );
-                        if (paid == true && context.mounted) {
-                          _bloc.add(
-                            FetchAppointmentsListEvent(
-                              isProviderRole: _isDoctorView,
+          body: SafeArea(
+            child: Column(
+              children: [
+                RemindersAppbarWidget(
+                  title: _isDoctorView
+                      ? 'مدیریت نوبت‌های بیماران'
+                      : 'نوبت‌های من',
+                  leadingIcon: Container(
+                    width: 34.r,
+                    height: 34.r,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary50,
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.calendar_month_rounded,
+                      size: 20.r,
+                      color: AppColors.primary500,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: BlocConsumer<AppointmentsBloc, AppointmentsState>(
+                    listener: (context, state) async {
+                      if (state is AppointmentsListSuccessState) {
+                        setState(() {
+                          _appointments = state.appointments;
+                          _loadingTargetId = null;
+                        });
+                      } else if (state is AppointmentActionLoadingState) {
+                        setState(() {
+                          _loadingTargetId = state.targetId;
+                        });
+                      } else if (state is AppointmentActionSuccessState) {
+                        setState(() {
+                          _loadingTargetId = null;
+                        });
+                        if (state.payUrl != null && state.payUrl!.isNotEmpty) {
+                          final paid = await Navigator.of(context).push<bool>(
+                            MaterialPageRoute(
+                              builder: (_) => PaymentGatewayScreen(
+                                payUrl: state.payUrl!,
+                                paymentId: state.paymentId,
+                              ),
                             ),
                           );
+                          if (paid == true && context.mounted) {
+                            _bloc.add(
+                              FetchAppointmentsListEvent(
+                                isProviderRole: _isDoctorView,
+                              ),
+                            );
+                          }
+                        } else {
+                          showCustomSnackBar(
+                            context: context,
+                            title: 'موفق',
+                            content: state.message,
+                            status: ToastificationType.success,
+                          );
                         }
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            behavior: SnackBarBehavior.floating,
-                            backgroundColor: AppColors.green,
-                            content: Text(state.message),
-                          ),
+                      } else if (state is AppointmentActionFailedState) {
+                        setState(() {
+                          _loadingTargetId = null;
+                        });
+                        showCustomSnackBar(
+                          context: context,
+                          title: 'خطا',
+                          content: state.message,
+                          status: ToastificationType.error,
                         );
                       }
-                    } else if (state is AppointmentActionFailedState) {
-                      setState(() {
-                        _loadingTargetId = null;
-                      });
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          behavior: SnackBarBehavior.floating,
-                          backgroundColor: AppColors.statusCancelledFg,
-                          content: Text(state.message),
-                        ),
-                      );
-                    }
-                  },
-                  builder: (context, state) {
-                    if (state is AppointmentsListLoadingState &&
-                        _appointments.isEmpty) {
-                      return GlobalLoadingSection();
-                    }
+                    },
+                    builder: (context, state) {
+                      if (state is AppointmentsListLoadingState &&
+                          _appointments.isEmpty) {
+                        return GlobalLoadingSection();
+                      }
 
-                    if (state is AppointmentsListFailedState &&
-                        _appointments.isEmpty) {
-                      return GlobalErrorSection(
-                        message: state.message,
-                        onRetry: () {
+                      if (state is AppointmentsListFailedState &&
+                          _appointments.isEmpty) {
+                        return GlobalErrorSection(
+                          message: state.message,
+                          onRetry: () {
+                            _bloc.add(
+                              FetchAppointmentsListEvent(
+                                isProviderRole: _isDoctorView,
+                              ),
+                            );
+                          },
+                        );
+                      }
+
+                      final filteredList = _getFilteredAppointments(
+                        _currentTab,
+                      );
+
+                      return RefreshIndicator(
+                        backgroundColor: Theme.of(context).colorScheme.primary,
+                        color: Colors.white,
+                        onRefresh: () async {
                           _bloc.add(
                             FetchAppointmentsListEvent(
                               isProviderRole: _isDoctorView,
                             ),
                           );
                         },
-                      );
-                    }
-
-                    final filteredList = _getFilteredAppointments(_currentTab);
-
-                    return RefreshIndicator(
-                      onRefresh: () async {
-                        _bloc.add(
-                          FetchAppointmentsListEvent(
-                            isProviderRole: _isDoctorView,
+                        child: SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(
+                            parent: BouncingScrollPhysics(),
                           ),
-                        );
-                      },
-                      child: SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(
-                          parent: BouncingScrollPhysics(),
-                        ),
-                        padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 100.h),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // ۱. تب‌بندی وضعیت نوبت‌ها (بدون سوییچر نقش؛ هر کاربر فقط نقش خودش را می‌بیند)
-                            _buildStatusTabs(context),
-                            SizedBox(height: 18.h),
+                          padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 100.h),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // ۱. تب‌بندی وضعیت نوبت‌ها (بدون سوییچر نقش؛ هر کاربر فقط نقش خودش را می‌بیند)
+                              _buildStatusTabs(context),
+                              SizedBox(height: 18.h),
 
-                            // ۲. لیست کارت‌های نوبت
-                            if (filteredList.isEmpty)
-                              _buildEmptyState(context)
-                            else
-                              ListView.separated(
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemCount: filteredList.length,
-                                separatorBuilder: (_, __) =>
-                                    SizedBox(height: 14.h),
-                                itemBuilder: (context, index) {
-                                  final item = filteredList[index];
-                                  return _buildAppointmentCard(context, item);
-                                },
-                              ),
-                          ],
+                              // ۲. لیست کارت‌های نوبت
+                              if (filteredList.isEmpty)
+                                _buildEmptyState(context)
+                              else
+                                ListView.separated(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: filteredList.length,
+                                  separatorBuilder: (_, __) =>
+                                      SizedBox(height: 14.h),
+                                  itemBuilder: (context, index) {
+                                    final item = filteredList[index];
+                                    return _buildAppointmentCard(context, item);
+                                  },
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -266,10 +289,11 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
   // ---------------------------------------------------------------------------
   Widget _buildTopHeader(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest.withOpacity(0.95),
+        color: cs.surfaceContainerLowest.withOpacity(0.95),
         boxShadow: [
           BoxShadow(
             color: AppColors.text700Light.withOpacity(0.04),
@@ -288,43 +312,14 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 34.r,
-                    height: 34.r,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary50,
-                      borderRadius: BorderRadius.circular(10.r),
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.calendar_month_rounded,
-                      size: 20.r,
-                      color: AppColors.primary500,
-                    ),
-                  ),
                   SizedBox(width: 10.w),
                   Text(
                     _isDoctorView ? 'مدیریت نوبت‌های بیماران' : 'نوبت‌های من',
                     style: textTheme.headlineMedium?.copyWith(
                       fontSize: 17.sp,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.onSurface,
+                      color: cs.onSurface,
                     ),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      goScreen(context: context, screen: NotificationScreen());
-                    },
-                    icon: Icon(
-                      Icons.notifications_none_rounded,
-                      size: 23.r,
-                      color: AppColors.onSurfaceVariant,
-                    ),
-                    tooltip: 'اعلان‌ها',
                   ),
                 ],
               ),
@@ -339,6 +334,8 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
   // ۱. تب‌بندی وضعیت نوبت‌ها (پیش‌رو، تکمیل‌شده، لغوشده)
   // ---------------------------------------------------------------------------
   Widget _buildStatusTabs(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     final upcomingCount = _getFilteredAppointments(
       AppointmentFilterTab.upcoming,
     ).length;
@@ -352,7 +349,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
     return Container(
       padding: EdgeInsets.all(6.r),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16.r),
       ),
       child: Row(
@@ -390,6 +387,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
   }) {
     final textTheme = Theme.of(context).textTheme;
     final bool isSelected = _currentTab == tab;
+    final cs = Theme.of(context).colorScheme;
 
     return Expanded(
       child: GestureDetector(
@@ -404,9 +402,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
           duration: const Duration(milliseconds: 200),
           padding: EdgeInsets.symmetric(vertical: 9.h, horizontal: 6.w),
           decoration: BoxDecoration(
-            color: isSelected
-                ? AppColors.surfaceContainerLowest
-                : Colors.transparent,
+            color: isSelected ? cs.surfaceContainerLowest : Colors.transparent,
             borderRadius: BorderRadius.circular(12.r),
             boxShadow: isSelected
                 ? [
@@ -429,7 +425,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
                   style: textTheme.labelMedium?.copyWith(
                     color: isSelected
                         ? AppColors.primary500
-                        : AppColors.onSurfaceVariant,
+                        : cs.onSurfaceVariant,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
@@ -444,7 +440,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
                   decoration: BoxDecoration(
                     color: isSelected
                         ? AppColors.primary500
-                        : AppColors.surfaceContainerHighest,
+                        : cs.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(50.r),
                   ),
                   child: Text(
@@ -452,9 +448,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
                     style: TextStyle(
                       fontSize: 10.sp,
                       fontWeight: FontWeight.w700,
-                      color: isSelected
-                          ? Colors.white
-                          : AppColors.onSurfaceVariant,
+                      color: isSelected ? Colors.white : cs.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -472,6 +466,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
   Widget _buildAppointmentCard(BuildContext context, AppointmentModel item) {
     final textTheme = Theme.of(context).textTheme;
     final bool isOnline = item.visitMode == VisitModeType.onlineChat;
+    final cs = Theme.of(context).colorScheme;
 
     final String counterpartName = _isDoctorView
         ? item.customer.fullName
@@ -499,7 +494,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
+        color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
           color: isLiveOnlineSession
@@ -560,7 +555,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
                       vertical: 2.h,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceContainerLowest,
+                      color: cs.surfaceContainerLowest,
                       borderRadius: BorderRadius.circular(6.r),
                     ),
                     child: Text(
@@ -597,7 +592,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
                             style: textTheme.headlineMedium?.copyWith(
                               fontSize: 15.5.sp,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.onSurface,
+                              color: cs.onSurface,
                             ),
                           ),
                           SizedBox(height: 2.h),
@@ -606,7 +601,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.bodySmall?.copyWith(
-                              color: AppColors.onSurfaceVariant,
+                              color: cs.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -624,7 +619,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
           Container(
             padding: EdgeInsets.all(12.r),
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLow,
+              color: cs.surfaceContainerLow,
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: Column(
@@ -646,7 +641,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
                         Text(
                           item.jalaliDateText,
                           style: textTheme.bodySmall?.copyWith(
-                            color: AppColors.onSurfaceVariant,
+                            color: cs.onSurfaceVariant,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -655,7 +650,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
                     Text(
                       item.timeRangeText,
                       style: textTheme.labelMedium?.copyWith(
-                        color: AppColors.onSurface,
+                        color: cs.onSurface,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -677,7 +672,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
                         Text(
                           'شناسه نوبت: ',
                           style: textTheme.bodySmall?.copyWith(
-                            color: AppColors.onSurfaceVariant,
+                            color: cs.onSurfaceVariant,
                           ),
                         ),
                         Container(
@@ -686,13 +681,13 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
                             vertical: 1.5.h,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceContainer,
+                            color: cs.surfaceContainer,
                             borderRadius: BorderRadius.circular(6.r),
                           ),
                           child: Text(
                             '#${item.shortId}',
                             style: textTheme.titleSmall?.copyWith(
-                              color: AppColors.onSurfaceVariant,
+                              color: cs.onSurfaceVariant,
                             ),
                           ),
                         ),
@@ -701,7 +696,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
                     Text(
                       item.priceFormatted,
                       style: textTheme.titleSmall?.copyWith(
-                        color: AppColors.onSurface,
+                        color: cs.onSurface,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -727,7 +722,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.bodySmall?.copyWith(
-                            color: AppColors.onSurfaceVariant,
+                            color: cs.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -753,7 +748,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
                         child: Text(
                           item.notes,
                           style: textTheme.bodySmall?.copyWith(
-                            color: AppColors.onSurface,
+                            color: cs.onSurface,
                             height: 1.45,
                           ),
                         ),
@@ -870,6 +865,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
 
   Widget _buildStatusBanner(BuildContext context, AppointmentModel item) {
     final textTheme = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
 
     late final Color bgColor;
     late final Color fgColor;
@@ -892,8 +888,8 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
             : 'در انتظار تأیید پزشک';
         break;
       case AppointmentStatusType.confirmed:
-        bgColor = AppColors.surfaceContainer;
-        fgColor = AppColors.primary500;
+        bgColor = cs.surfaceContainer;
+        fgColor = Theme.of(context).canvasColor;
         icon = Icons.verified_rounded;
         statusText = item.visitMode == VisitModeType.onlineChat
             ? (item.isCurrentlyInProgress
@@ -1088,7 +1084,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
                     label: Text(
                       'تأیید نوبت بیمار',
                       style: textTheme.labelMedium?.copyWith(
-                        color: AppColors.secondary,
+                        color: Theme.of(context).canvasColor,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -1152,7 +1148,13 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
                 ),
               ),
               icon: Icon(Icons.payments_outlined, size: 18.r),
-              label: const Text('تأیید دریافت هزینه حضوری در مطب'),
+              label: Text(
+                'تأیید دریافت هزینه حضوری در مطب',
+                style: textTheme.labelMedium?.copyWith(
+                  // color: Theme.of(context).canvasColor,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ),
         ],
@@ -1193,11 +1195,12 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
 
   Widget _buildEmptyState(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
 
     return Container(
       padding: EdgeInsets.symmetric(vertical: 48.h, horizontal: 24.w),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
+        color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: AppColors.text200Light),
       ),
@@ -1206,8 +1209,8 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
           Container(
             width: 64.r,
             height: 64.r,
-            decoration: const BoxDecoration(
-              color: AppColors.surfaceContainerLow,
+            decoration: BoxDecoration(
+              color: cs.surfaceContainerLow,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
@@ -1223,16 +1226,14 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
             style: textTheme.headlineMedium?.copyWith(
               fontSize: 15.5.sp,
               fontWeight: FontWeight.w700,
-              color: AppColors.onSurface,
+              color: cs.onSurface,
             ),
           ),
           SizedBox(height: 4.h),
           Text(
             'لیست نوبت‌های شما در این وضعیت خالی است.',
             textAlign: TextAlign.center,
-            style: textTheme.bodySmall?.copyWith(
-              color: AppColors.onSurfaceVariant,
-            ),
+            style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
           ),
         ],
       ),
@@ -1245,11 +1246,12 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
     String counterpartName,
   ) {
     final TextEditingController reasonController = TextEditingController();
+    final cs = Theme.of(context).colorScheme;
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surfaceContainerLowest,
+      backgroundColor: cs.surfaceContainerLowest,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
       ),
@@ -1276,7 +1278,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
                 Text(
                   'آیا از لغو نوبت «$counterpartName» در تاریخ ${item.jalaliDateText} اطمینان دارید؟',
                   style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: AppColors.onSurfaceVariant),
+                      ?.copyWith(color: cs.onSurfaceVariant),
                 ),
                 SizedBox(height: 12.h),
                 TextField(
@@ -1340,6 +1342,8 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
     AppointmentModel item,
     String counterpartName,
   ) {
+    final cs = Theme.of(context).colorScheme;
+
     showDialog(
       context: context,
       builder: (ctx) {
@@ -1357,7 +1361,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen>
             content: Text(
               'با ثبت پایان ویزیت، وضعیت نوبت «$counterpartName» به تکمیل‌شده تغییر می‌یابد و ارسال پیام برای بیمار قفل می‌شود.\n\nشما همچنان در هر زمان می‌توانید کد رهگیری نسخه یا دستور آزمایش را در چت برای بیمار ارسال کنید.',
               style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: AppColors.onSurfaceVariant, height: 1.6),
+                  ?.copyWith(color: cs.onSurfaceVariant, height: 1.6),
             ),
             actions: [
               TextButton(

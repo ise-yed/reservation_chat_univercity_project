@@ -33,20 +33,19 @@ class _TicketListScreenState extends State<TicketListScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    context
-        .read<SupportBloc>()
-        .add(LoadTicketsEvent(statusFilter: _selectedStatus));
+    context.read<SupportBloc>().add(
+      LoadTicketsEvent(statusFilter: _selectedStatus),
+    );
     _startPolling();
   }
 
   void _startPolling() {
     _pollingTimer?.cancel();
-    // Poll ticket list every 20 seconds while visible
-    _pollingTimer = Timer.periodic(const Duration(seconds: 20), (_) {
+    _pollingTimer = Timer.periodic(const Duration(minutes: 15), (_) {
       if (mounted) {
-        context
-            .read<SupportBloc>()
-            .add(RefreshTicketsEvent(statusFilter: _selectedStatus));
+        context.read<SupportBloc>().add(
+          RefreshTicketsEvent(statusFilter: _selectedStatus),
+        );
       }
     });
   }
@@ -75,9 +74,9 @@ class _TicketListScreenState extends State<TicketListScreen>
 
   void _onFilterChanged(String? status) {
     setState(() => _selectedStatus = status);
-    context
-        .read<SupportBloc>()
-        .add(LoadTicketsEvent(statusFilter: _selectedStatus));
+    context.read<SupportBloc>().add(
+      LoadTicketsEvent(statusFilter: _selectedStatus),
+    );
   }
 
   @override
@@ -116,25 +115,6 @@ class _TicketListScreenState extends State<TicketListScreen>
                   ),
                 ),
               ),
-              trailingIcon: GestureDetector(
-                onTap: () {
-                  goScreen(
-                      context: context, screen: const CreateTicketScreen());
-                },
-                child: Container(
-                  width: 36.r,
-                  height: 36.r,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary400.withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.add_rounded,
-                    color: AppColors.primary400,
-                    size: 22.r,
-                  ),
-                ),
-              ),
             ),
 
             // Status filter chips
@@ -156,9 +136,8 @@ class _TicketListScreenState extends State<TicketListScreen>
                         message: state.message,
                         onRetry: () {
                           context.read<SupportBloc>().add(
-                                LoadTicketsEvent(
-                                    statusFilter: _selectedStatus),
-                              );
+                            LoadTicketsEvent(statusFilter: _selectedStatus),
+                          );
                         },
                       ),
                     );
@@ -178,14 +157,17 @@ class _TicketListScreenState extends State<TicketListScreen>
                   }
 
                   return RefreshIndicator(
+                    backgroundColor: Theme.of(context).colorScheme.primary,
                     onRefresh: () async {
                       context.read<SupportBloc>().add(
-                            LoadTicketsEvent(statusFilter: _selectedStatus),
-                          );
+                        LoadTicketsEvent(statusFilter: _selectedStatus),
+                      );
                     },
                     child: ListView.separated(
                       padding: EdgeInsets.symmetric(
-                          horizontal: 20.w, vertical: 12.h),
+                        horizontal: 20.w,
+                        vertical: 12.h,
+                      ),
                       itemCount: page.results.length,
                       separatorBuilder: (_, _) => SizedBox(height: 12.h),
                       itemBuilder: (context, index) {
@@ -211,48 +193,49 @@ class _TicketListScreenState extends State<TicketListScreen>
       {'key': 'closed', 'label': 'ticket.status_closed'.tr()},
     ];
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: EdgeInsets.symmetric(horizontal: 20.w),
-      child: Row(
-        children: filters.map((f) {
-          final isSelected = _selectedStatus == f['key'];
-          return Padding(
-            padding: EdgeInsets.symmetric(horizontal: 4.w),
-            child: ChoiceChip(
-              label: Text(
-                f['label'] as String,
-                style: TextStyle(
-                  fontSize: 12.5.sp,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected
-                      ? Colors.white
-                      : theme.colorScheme.onSecondary,
+    return SizedBox(
+      width: double.infinity,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: 20.w),
+        child: Row(
+          children: filters.map((f) {
+            final isSelected = _selectedStatus == f['key'];
+            return Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4.w),
+              child: ChoiceChip(
+                label: Text(
+                  f['label'] as String,
+                  style: TextStyle(
+                    fontSize: 12.5.sp,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: isSelected
+                        ? Colors.white
+                        : theme.colorScheme.onSecondary,
+                  ),
                 ),
+                selected: isSelected,
+                selectedColor: AppColors.primary400,
+                backgroundColor: theme.colorScheme.shadow,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+                side: BorderSide.none,
+                showCheckmark: false,
+                onSelected: (_) => _onFilterChanged(f['key']),
               ),
-              selected: isSelected,
-              selectedColor: AppColors.primary400,
-              backgroundColor: theme.colorScheme.shadow,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20.r),
-              ),
-              side: BorderSide.none,
-              showCheckmark: false,
-              onSelected: (_) => _onFilterChanged(f['key']),
-            ),
-          );
-        }).toList(),
+            );
+          }).toList(),
+        ),
       ),
     );
   }
 
   Widget _buildTicketCard(SupportTicket ticket, ThemeData theme) {
-    final dateInfo =
-        formatReminderDateTime(ticket.updatedAt.toIso8601String());
+    final dateInfo = formatReminderDateTime(ticket.updatedAt.toIso8601String());
     final dateStr = dateInfo['date'] ?? '';
     final timeStr = dateInfo['time'] ?? '';
-    final formattedTime =
-        timeStr.isNotEmpty ? '$dateStr  $timeStr' : dateStr;
+    final formattedTime = timeStr.isNotEmpty ? '$dateStr  $timeStr' : dateStr;
 
     Color badgeBg;
     Color badgeFg;
@@ -285,14 +268,21 @@ class _TicketListScreenState extends State<TicketListScreen>
         );
         // Refresh when coming back
         if (mounted) {
-          context
-              .read<SupportBloc>()
-              .add(LoadTicketsEvent(statusFilter: _selectedStatus));
+          context.read<SupportBloc>().add(
+            LoadTicketsEvent(statusFilter: _selectedStatus),
+          );
         }
       },
       child: Container(
         padding: EdgeInsets.all(16.r),
         decoration: BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+              offset: Offset(1, 1),
+              blurRadius: 4.r,
+            ),
+          ],
           color: theme.colorScheme.shadow,
           borderRadius: BorderRadius.circular(20.r),
           border: ticket.unread
@@ -321,14 +311,17 @@ class _TicketListScreenState extends State<TicketListScreen>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight:
-                          ticket.unread ? FontWeight.w700 : FontWeight.w600,
+                      fontWeight: ticket.unread
+                          ? FontWeight.w700
+                          : FontWeight.w600,
                     ),
                   ),
                 ),
                 Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 4.h,
+                  ),
                   decoration: BoxDecoration(
                     color: badgeBg,
                     borderRadius: BorderRadius.circular(12.r),

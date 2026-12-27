@@ -26,21 +26,18 @@ class OfferingCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final bool active = offering.isActive;
     final bool isOnline = offering.isOnline;
+    final cs = Theme.of(context).colorScheme;
 
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: active
-            ? AppColors.surfaceContainerLowest
-            : AppColors.surfaceContainerLow,
+        color: active ? cs.surfaceContainerLowest : cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: active ? AppColors.text200Light : AppColors.outlineVariant,
-        ),
+        border: Border.all(color: active ? cs.outlineVariant : cs.outline),
         boxShadow: active
             ? [
                 BoxShadow(
-                  color: AppColors.text700Light.withValues(alpha: 0.04),
+                  color: cs.shadow.withValues(alpha: 0.04),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -85,8 +82,8 @@ class OfferingCard extends StatelessWidget {
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: active
-                                  ? AppColors.onSurface
-                                  : AppColors.onSurfaceVariant,
+                                  ? cs.onSurface
+                                  : cs.onSurfaceVariant,
                             ),
                           ),
                         ),
@@ -95,10 +92,12 @@ class OfferingCard extends StatelessWidget {
                           label: active ? 'فعال' : 'غیرفعال',
                           fgColor: active
                               ? AppColors.statusConfirmedFg
-                              : AppColors.onSurfaceVariant,
+                              : cs.onSurfaceVariant,
                           bgColor: active
-                              ? AppColors.statusConfirmedBg
-                              : AppColors.surfaceContainer,
+                              ? AppColors.statusConfirmedFg.withValues(
+                                  alpha: 0.18,
+                                )
+                              : cs.surfaceContainer,
                         ),
                       ],
                     ),
@@ -143,16 +142,14 @@ class OfferingCard extends StatelessWidget {
             SizedBox(height: 10.h),
             Text(
               offering.description.trim(),
-              style: textTheme.bodyMedium?.copyWith(
-                color: AppColors.onSurfaceVariant,
-              ),
+              style: textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
           ],
           SizedBox(height: 12.h),
           Container(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
             decoration: BoxDecoration(
-              color: active ? AppColors.surface : AppColors.surfaceContainerLowest,
+              color: active ? cs.surface : cs.surfaceContainerLowest,
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: Row(
@@ -160,7 +157,7 @@ class OfferingCard extends StatelessWidget {
                 Icon(
                   Icons.timer_outlined,
                   size: 16.r,
-                  color: AppColors.onSurfaceVariant,
+                  color: cs.onSurfaceVariant,
                 ),
                 SizedBox(width: 6.w),
                 Expanded(
@@ -169,7 +166,7 @@ class OfferingCard extends StatelessWidget {
                         ? '${offering.durationLabel} • ${offering.bufferSummaryText}'
                         : 'مدت ویزیت: ${offering.durationLabel}',
                     style: textTheme.bodySmall?.copyWith(
-                      color: AppColors.onSurfaceVariant,
+                      color: cs.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -178,7 +175,7 @@ class OfferingCard extends StatelessWidget {
                 Text(
                   offering.priceLabel,
                   style: textTheme.titleSmall?.copyWith(
-                    color: AppColors.primary500,
+                    color: cs.primary,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -213,7 +210,7 @@ class OfferingCard extends StatelessWidget {
                       Text(
                         active ? 'قابل رزرو' : 'متوقف‌شده',
                         style: textTheme.bodySmall?.copyWith(
-                          color: AppColors.onSurfaceVariant,
+                          color: cs.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -244,4 +241,3 @@ class OfferingCard extends StatelessWidget {
     );
   }
 }
-

@@ -27,7 +27,7 @@ class LogoutDialog extends StatelessWidget {
         color: Theme.of(context).scaffoldBackgroundColor,
         borderRadius: BorderRadius.vertical(top: Radius.circular(35)),
       ),
-      height: 269.h,
+      height: 279.h,
       padding: EdgeInsets.only(bottom: 23.h, right: 24.w, left: 24.w),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,

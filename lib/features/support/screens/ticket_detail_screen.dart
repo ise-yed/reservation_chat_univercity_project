@@ -42,10 +42,11 @@ class _TicketDetailScreenState extends State<TicketDetailScreen>
 
   void _startPolling() {
     _pollingTimer?.cancel();
-    // Poll ticket detail every 6 seconds while screen is visible
-    _pollingTimer = Timer.periodic(const Duration(seconds: 6), (_) {
+    _pollingTimer = Timer.periodic(const Duration(minutes: 15), (_) {
       if (mounted) {
-        context.read<SupportBloc>().add(RefreshTicketDetailEvent(widget.ticketId));
+        context.read<SupportBloc>().add(
+          RefreshTicketDetailEvent(widget.ticketId),
+        );
       }
     });
   }
@@ -92,8 +93,8 @@ class _TicketDetailScreenState extends State<TicketDetailScreen>
 
     setState(() => _isSending = true);
     context.read<SupportBloc>().add(
-          SendReplyEvent(ticketId: widget.ticketId, body: text),
-        );
+      SendReplyEvent(ticketId: widget.ticketId, body: text),
+    );
     _replyController.clear();
   }
 
@@ -134,9 +135,16 @@ class _TicketDetailScreenState extends State<TicketDetailScreen>
             ),
             onPressed: () {
               Navigator.of(ctx).pop();
-              context.read<SupportBloc>().add(CloseTicketEvent(widget.ticketId));
+              context.read<SupportBloc>().add(
+                CloseTicketEvent(widget.ticketId),
+              );
             },
-            child: Text('ticket.close_ticket'.tr()),
+            child: Text(
+              'ticket.close_ticket'.tr(),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ],
       ),
@@ -309,9 +317,9 @@ class _TicketDetailScreenState extends State<TicketDetailScreen>
               child: GlobalErrorSection(
                 message: state.message,
                 onRetry: () {
-                  context
-                      .read<SupportBloc>()
-                      .add(LoadTicketDetailEvent(widget.ticketId));
+                  context.read<SupportBloc>().add(
+                    LoadTicketDetailEvent(widget.ticketId),
+                  );
                 },
               ),
             );
@@ -332,13 +340,18 @@ class _TicketDetailScreenState extends State<TicketDetailScreen>
               if (ticket.isClosed)
                 Container(
                   width: double.infinity,
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 10.h,
+                  ),
                   color: Colors.amber.withValues(alpha: 0.12),
                   child: Row(
                     children: [
-                      Icon(Icons.info_outline,
-                          size: 18.r, color: Colors.amber.shade800),
+                      Icon(
+                        Icons.info_outline,
+                        size: 18.r,
+                        color: Colors.amber.shade800,
+                      ),
                       SizedBox(width: 8.w),
                       Expanded(
                         child: Text(
@@ -357,8 +370,10 @@ class _TicketDetailScreenState extends State<TicketDetailScreen>
               Expanded(
                 child: ListView.builder(
                   controller: _scrollController,
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 16.h,
+                  ),
                   itemCount: ticket.messages.length,
                   itemBuilder: (context, index) {
                     final msg = ticket!.messages[index];
@@ -386,22 +401,23 @@ class _TicketDetailScreenState extends State<TicketDetailScreen>
     return Padding(
       padding: EdgeInsets.only(bottom: 14.h),
       child: Column(
-        crossAxisAlignment:
-            isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        crossAxisAlignment: isUser
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.end,
         children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-            child: Text(
-              isUser ? 'ticket.you'.tr() : 'ticket.support_agent'.tr(),
-              style: TextStyle(
-                fontSize: 11.sp,
-                fontWeight: FontWeight.w600,
-                color: isUser
-                    ? theme.colorScheme.onSecondary
-                    : AppColors.primary400,
-              ),
-            ),
-          ),
+          // Padding(
+          //   padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+          //   child: Text(
+          //     isUser ? 'ticket.you'.tr() : 'ticket.support_agent'.tr(),
+          //     style: TextStyle(
+          //       fontSize: 11.sp,
+          //       fontWeight: FontWeight.w600,
+          //       color: isUser
+          //           ? theme.colorScheme.onSecondary
+          //           : AppColors.primary400,
+          //     ),
+          //   ),
+          // ),
           Container(
             constraints: BoxConstraints(
               maxWidth: MediaQuery.of(context).size.width * 0.78,
@@ -505,8 +521,9 @@ class _TicketDetailScreenState extends State<TicketDetailScreen>
                           height: 18.r,
                           child: const CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
                           ),
                         )
                       : const Icon(
