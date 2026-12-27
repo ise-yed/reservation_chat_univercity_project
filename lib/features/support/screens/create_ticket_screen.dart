@@ -135,10 +135,10 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                             ),
                             validator: (val) {
                               if (val == null || val.trim().isEmpty) {
-                                return 'لطفاً موضوع تیکت را وارد کنید';
+                                return 'ticket.subject_required'.tr();
                               }
                               if (val.trim().length < 3) {
-                                return 'حداقل ۳ کاراکتر وارد کنید';
+                                return 'ticket.subject_min_length'.tr();
                               }
                               return null;
                             },
@@ -174,7 +174,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                             ),
                             validator: (val) {
                               if (val == null || val.trim().isEmpty) {
-                                return 'لطفاً متن پیام خود را بنویسید';
+                                return 'ticket.message_required'.tr();
                               }
                               return null;
                             },

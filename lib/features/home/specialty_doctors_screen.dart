@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart' as ui;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -13,7 +15,6 @@ import 'package:reservation_chat_univercity_project/core/widgets/reminders_appba
 import 'package:reservation_chat_univercity_project/features/appointments/screens/doctor_profile_booking_screen.dart';
 import 'package:reservation_chat_univercity_project/features/home/bloc/home_bloc.dart';
 import 'package:reservation_chat_univercity_project/features/home/services/model/home_models.dart';
-import 'package:flutter/widgets.dart' as ui;
 
 class SpecialtyDoctorsScreen extends StatefulWidget {
   final String? specialtyId;
@@ -84,179 +85,173 @@ class _SpecialtyDoctorsScreenState extends State<SpecialtyDoctorsScreen> {
     final theme = Theme.of(context);
     return BlocProvider<HomeBloc>.value(
       value: _bloc,
-      child: Directionality(
-        textDirection: TextDirection.rtl,
-        child: Scaffold(
-          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          body: SafeArea(
-            child: BlocConsumer<HomeBloc, HomeState>(
-              buildWhen: (previous, current) =>
-                  current is SpecialtyDoctorsLoadingState ||
-                  current is SpecialtyDoctorsSuccessState ||
-                  current is SpecialtyDoctorsFailedState,
-              listener: (context, state) {
-                if (state is SpecialtyDoctorsSuccessState) {
-                  final dataModel = state.providersResponse;
-                  final newItems = dataModel.results;
-                  final nextPageKey = dataModel.nextPage;
+      child: Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        body: SafeArea(
+          child: BlocConsumer<HomeBloc, HomeState>(
+            buildWhen: (previous, current) =>
+                current is SpecialtyDoctorsLoadingState ||
+                current is SpecialtyDoctorsSuccessState ||
+                current is SpecialtyDoctorsFailedState,
+            listener: (context, state) {
+              if (state is SpecialtyDoctorsSuccessState) {
+                final dataModel = state.providersResponse;
+                final newItems = dataModel.results;
+                final nextPageKey = dataModel.nextPage;
 
-                  if (dataModel.page == 1) {
-                    _pagingController.value = PagingState(
-                      nextPageKey: nextPageKey,
-                      error: null,
-                      itemList: [],
-                    );
-                  }
-
-                  if (nextPageKey == null) {
-                    _pagingController.appendLastPage(newItems);
-                  } else {
-                    _pagingController.appendPage(newItems, nextPageKey);
-                  }
-                } else if (state is SpecialtyDoctorsFailedState) {
-                  _pagingController.error = state.message;
+                if (dataModel.page == 1) {
+                  _pagingController.value = PagingState(
+                    nextPageKey: nextPageKey,
+                    error: null,
+                    itemList: [],
+                  );
                 }
-              },
-              builder: (context, state) {
-                final isFirstPage =
-                    _pagingController.itemList == null ||
-                    _pagingController.itemList!.isEmpty;
 
-                return Column(
-                  children: [
-                    RemindersAppbarWidget(
-                      title: widget.specialtyTitle,
-                      leadingIcon: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          Navigator.pop(context);
-                        },
-                        child: RotatedBox(
-                          quarterTurns: isRTL ? 0 : 2,
-                          child: SvgPicture.asset(
-                            'assets/icons/arrow-right.svg',
-                            width: 24.w,
-                            height: 24.h,
-                            colorFilter: ColorFilter.mode(
-                              theme.colorScheme.onSurface,
-                              BlendMode.srcIn,
-                            ),
+                if (nextPageKey == null) {
+                  _pagingController.appendLastPage(newItems);
+                } else {
+                  _pagingController.appendPage(newItems, nextPageKey);
+                }
+              } else if (state is SpecialtyDoctorsFailedState) {
+                _pagingController.error = state.message;
+              }
+            },
+            builder: (context, state) {
+              final isFirstPage =
+                  _pagingController.itemList == null ||
+                  _pagingController.itemList!.isEmpty;
+
+              return Column(
+                children: [
+                  RemindersAppbarWidget(
+                    title: widget.specialtyTitle,
+                    leadingIcon: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        Navigator.pop(context);
+                      },
+                      child: RotatedBox(
+                        quarterTurns: isRTL ? 0 : 2,
+                        child: SvgPicture.asset(
+                          'assets/icons/arrow-right.svg',
+                          width: 24.w,
+                          height: 24.h,
+                          colorFilter: ColorFilter.mode(
+                            theme.colorScheme.onSurface,
+                            BlendMode.srcIn,
                           ),
                         ),
                       ),
                     ),
-                    SearchBoxWidget(
-                      controller: _searchController,
-                      backColor: Theme.of(context).colorScheme.shadow,
-                      haveFilter: false,
-                      onChanged: _onSearchChanged,
-                      onCloseTap: () {
-                        _searchController.clear();
-                        _onSearchChanged('');
-                      },
-                      margin: EdgeInsets.only(
-                        left: 24.w,
-                        right: 24.w,
-                        top: 12.h,
-                        bottom: 12.h,
-                      ),
+                  ),
+                  SearchBoxWidget(
+                    controller: _searchController,
+                    backColor: Theme.of(context).colorScheme.shadow,
+                    haveFilter: false,
+                    onChanged: _onSearchChanged,
+                    onCloseTap: () {
+                      _searchController.clear();
+                      _onSearchChanged('');
+                    },
+                    margin: EdgeInsets.only(
+                      left: 24.w,
+                      right: 24.w,
+                      top: 12.h,
+                      bottom: 12.h,
                     ),
-                    if (state is SpecialtyDoctorsLoadingState)
-                      Expanded(child: GlobalLoadingSection())
-                    else if (state is SpecialtyDoctorsFailedState &&
-                        isFirstPage)
-                      Expanded(
-                        child: GlobalErrorSection(
-                          message: state.message,
-                          onRetry: () {
-                            _bloc.add(
-                              GetSpecialtyDoctorsEvent(
-                                page: 1,
-                                pageSize: _pageSize,
-                                specialtyId: widget.specialtyId,
-                                search: _searchController.text.trim(),
-                              ),
-                            );
-                          },
-                        ),
-                      )
-                    else
-                      Expanded(
-                        child: PagedListView<int, ProviderProfileModel>(
-                          pagingController: _pagingController,
-                          padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 24.h),
-                          builderDelegate:
-                              PagedChildBuilderDelegate<ProviderProfileModel>(
-                                itemBuilder: (context, doctor, index) =>
-                                    Padding(
-                                      padding: EdgeInsets.only(bottom: 14.h),
-                                      child: _DoctorCard(
-                                        doctor: doctor,
-                                        onTap: () {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder: (_) =>
-                                                  DoctorProfileBookingScreen(
-                                                    providerId: doctor.id,
-                                                    initialDoctorName:
-                                                        doctor.displayName,
-                                                    initialSpecialty:
-                                                        doctor.specialtiesTitle,
-                                                  ),
+                  ),
+                  if (state is SpecialtyDoctorsLoadingState)
+                    Expanded(child: GlobalLoadingSection())
+                  else if (state is SpecialtyDoctorsFailedState && isFirstPage)
+                    Expanded(
+                      child: GlobalErrorSection(
+                        message: state.message,
+                        onRetry: () {
+                          _bloc.add(
+                            GetSpecialtyDoctorsEvent(
+                              page: 1,
+                              pageSize: _pageSize,
+                              specialtyId: widget.specialtyId,
+                              search: _searchController.text.trim(),
+                            ),
+                          );
+                        },
+                      ),
+                    )
+                  else
+                    Expanded(
+                      child: PagedListView<int, ProviderProfileModel>(
+                        pagingController: _pagingController,
+                        padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 24.h),
+                        builderDelegate:
+                            PagedChildBuilderDelegate<ProviderProfileModel>(
+                              itemBuilder: (context, doctor, index) => Padding(
+                                padding: EdgeInsets.only(bottom: 14.h),
+                                child: _DoctorCard(
+                                  doctor: doctor,
+                                  onTap: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            DoctorProfileBookingScreen(
+                                              providerId: doctor.id,
+                                              initialDoctorName:
+                                                  doctor.displayName,
+                                              initialSpecialty:
+                                                  doctor.specialtiesTitle,
                                             ),
-                                          );
-                                        },
                                       ),
-                                    ),
-                                firstPageProgressIndicatorBuilder: (_) =>
-                                    GlobalLoadingSection(),
-                                firstPageErrorIndicatorBuilder: (_) =>
-                                    GlobalErrorSection(
-                                      message: _pagingController.error
-                                          .toString()
-                                          .replaceFirst('Exception: ', ''),
-                                      onRetry: _pagingController
-                                          .retryLastFailedRequest,
-                                    ),
-                                newPageProgressIndicatorBuilder: (_) =>
-                                    GlobalPaginationLoadingSection(),
-                                newPageErrorIndicatorBuilder: (_) =>
-                                    GlobalPaginationErrorSection(
-                                      message: _pagingController.error
-                                          .toString()
-                                          .replaceFirst('Exception: ', ''),
-                                      onRetry: () {
-                                        final failedPageKey =
-                                            _pagingController.nextPageKey ?? 1;
-                                        _bloc.add(
-                                          GetSpecialtyDoctorsEvent(
-                                            page: failedPageKey,
-                                            pageSize: _pageSize,
-                                            specialtyId: widget.specialtyId,
-                                            search: _searchController.text
-                                                .trim(),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                noItemsFoundIndicatorBuilder: (_) => Center(
-                                  child: Padding(
-                                    padding: EdgeInsets.all(24.r),
-                                    child: Text(
-                                      'پزشکی برای این تخصص پیدا نشد.',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium,
-                                    ),
+                                    );
+                                  },
+                                ),
+                              ),
+                              firstPageProgressIndicatorBuilder: (_) =>
+                                  GlobalLoadingSection(),
+                              firstPageErrorIndicatorBuilder: (_) =>
+                                  GlobalErrorSection(
+                                    message: _pagingController.error
+                                        .toString()
+                                        .replaceFirst('Exception: ', ''),
+                                    onRetry: _pagingController
+                                        .retryLastFailedRequest,
+                                  ),
+                              newPageProgressIndicatorBuilder: (_) =>
+                                  GlobalPaginationLoadingSection(),
+                              newPageErrorIndicatorBuilder: (_) =>
+                                  GlobalPaginationErrorSection(
+                                    message: _pagingController.error
+                                        .toString()
+                                        .replaceFirst('Exception: ', ''),
+                                    onRetry: () {
+                                      final failedPageKey =
+                                          _pagingController.nextPageKey ?? 1;
+                                      _bloc.add(
+                                        GetSpecialtyDoctorsEvent(
+                                          page: failedPageKey,
+                                          pageSize: _pageSize,
+                                          specialtyId: widget.specialtyId,
+                                          search: _searchController.text.trim(),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                              noItemsFoundIndicatorBuilder: (_) => Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(24.r),
+                                  child: Text(
+                                    'doctors.no_doctors_found'.tr(),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium,
                                   ),
                                 ),
                               ),
-                        ),
+                            ),
                       ),
-                  ],
-                );
-              },
-            ),
+                    ),
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -273,9 +268,10 @@ class _DoctorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final bool isRTL = Directionality.of(context) == ui.TextDirection.rtl;
     final String initial = doctor.user.fullName.trim().isNotEmpty
         ? doctor.user.fullName.trim().substring(0, 1)
-        : 'پ';
+        : 'booking.default_doctor_initial'.tr();
     final cs = Theme.of(context).colorScheme;
 
     return Material(
@@ -368,14 +364,16 @@ class _DoctorCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         Text(
-                          'مشاهده پزشک',
+                          'doctors.view_doctor'.tr(),
                           style: textTheme.labelMedium?.copyWith(
                             color: AppColors.primary500,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         Icon(
-                          Icons.chevron_left_rounded,
+                          isRTL
+                              ? Icons.chevron_left_rounded
+                              : Icons.chevron_right_rounded,
                           size: 18.r,
                           color: AppColors.primary500,
                         ),

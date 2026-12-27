@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,7 +7,6 @@ import 'package:reservation_chat_univercity_project/core/utils/snakbar.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/global_error_section.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/global_loading_section.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/bloc/chat_bloc.dart';
-
 import 'package:reservation_chat_univercity_project/features/messaging/service/models/conversation_model.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/service/models/message_model.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/widget/chat/chat_appbar_widget.dart';
@@ -127,7 +127,7 @@ class _MessagingChatScreenState extends State<MessagingChatScreen>
             if (state.actionError != null && state.actionError!.isNotEmpty) {
               showCustomSnackBar(
                 context: context,
-                title: 'خطا',
+                title: 'error_title'.tr(),
                 content: state.actionError!,
                 status: ToastificationType.error,
               );
@@ -136,8 +136,8 @@ class _MessagingChatScreenState extends State<MessagingChatScreen>
             if (state.visitCompletedSuccess) {
               showCustomSnackBar(
                 context: context,
-                title: 'پایان ویزیت',
-                content: 'ویزیت آنلاین با موفقیت خاتمه یافت و چت بیمار قفل شد.',
+                title: 'messaging.visit_ended_title'.tr(),
+                content: 'messaging.visit_ended_desc'.tr(),
                 status: ToastificationType.success,
               );
             }
@@ -150,8 +150,11 @@ class _MessagingChatScreenState extends State<MessagingChatScreen>
             return Column(
               children: [
                 ChatAppbarWidget(
-                  title: peer?.displayName ?? 'گفت‌وگو',
-                  subtitleRole: peer?.isProvider == true ? 'پزشک' : 'بیمار',
+                  title:
+                      peer?.displayName ?? 'messaging.chat_default_title'.tr(),
+                  subtitleRole: peer?.isProvider == true
+                      ? 'messaging.doctor_badge'.tr()
+                      : 'appointments.patient_label'.tr(),
                   status: _resolveHeaderStatus(state),
                   canCompleteVisit:
                       isDoctor &&
@@ -247,7 +250,7 @@ class _MessagingChatScreenState extends State<MessagingChatScreen>
     if (state.messages.isEmpty) {
       return Center(
         child: Text(
-          'هنوز پیامی در این گفت‌وگو ارسال نشده است.',
+          'messaging.empty_messages'.tr(),
           style: Theme.of(context).textTheme.bodyMedium,
         ),
       );

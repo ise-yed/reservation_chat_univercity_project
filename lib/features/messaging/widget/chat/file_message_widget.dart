@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -44,7 +45,7 @@ class FileMessageWidget extends StatelessWidget {
     final displayFileName =
         (message.fileName != null && message.fileName!.isNotEmpty)
         ? message.fileName!
-        : 'فایل پیوست (PDF)';
+        : 'messaging.pdf_attachment_fallback'.tr();
     final sizeLabel = _formatFileSize(message.fileSize);
 
     return GestureDetector(

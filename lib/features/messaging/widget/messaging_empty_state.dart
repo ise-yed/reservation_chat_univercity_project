@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -24,12 +25,12 @@ class MessagingEmptyStateWidget extends StatelessWidget {
             ),
             SizedBox(height: 32.h),
             Text(
-              'گفت‌وگویی یافت نشد',
+              'messaging.empty_conversations_title'.tr(),
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             SizedBox(height: 12.h),
             Text(
-              'گفت‌وگوی شما با پزشک پس از رزرو و تأیید اولین نوبت ویزیت آنلاین به صورت خودکار در این بخش ایجاد می‌شود.',
+              'messaging.empty_conversations_desc'.tr(),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium!
                   .copyWith(height: 1.6),

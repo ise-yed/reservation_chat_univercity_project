@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -86,7 +87,8 @@ class _ProviderSettingsSheetState extends State<ProviderSettingsSheet> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ProviderSheetHeader(
-                    title: 'تنظیمات پروفایل و زمان‌بندی',
+                    title: 'provider_services.profile_schedule_settings_title'
+                        .tr(),
                     subtitle: widget.profile.clinicDisplayTitle,
                   ),
                   if (_errorMessage != null) ...[
@@ -97,9 +99,11 @@ class _ProviderSettingsSheetState extends State<ProviderSettingsSheet> {
                   TextFormField(
                     controller: _titleController,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'عنوان حرفه‌ای',
-                      hintText: 'مثلاً متخصص بیماری‌های داخلی',
+                    decoration: InputDecoration(
+                      labelText: 'provider_services.professional_title_label'
+                          .tr(),
+                      hintText: 'provider_services.professional_title_hint'
+                          .tr(),
                     ),
                   ),
                   SizedBox(height: 12.h),
@@ -107,15 +111,17 @@ class _ProviderSettingsSheetState extends State<ProviderSettingsSheet> {
                     controller: _durationController,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(
-                      labelText: 'مدت پایه نوبت (دقیقه) *',
-                      helperText:
-                          'برای تولید اسلات‌های پیش‌فرض در صورت نبود بازه اختصاصی',
+                    decoration: InputDecoration(
+                      labelText: 'provider_services.base_slot_duration_label'
+                          .tr(),
+                      helperText: 'provider_services.base_slot_duration_helper'
+                          .tr(),
                     ),
                     validator: (value) {
                       final parsed = int.tryParse(value?.trim() ?? '');
                       if (parsed == null || parsed < 1 || parsed > 480) {
-                        return 'مدت زمان باید بین ۱ تا ۴۸۰ دقیقه باشد.';
+                        return 'provider_services.slot_duration_range_error'
+                            .tr();
                       }
                       return null;
                     },
@@ -125,13 +131,13 @@ class _ProviderSettingsSheetState extends State<ProviderSettingsSheet> {
                     controller: _bioController,
                     maxLines: 3,
                     minLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'معرفی کوتاه و توضیحات پزشک',
+                    decoration: InputDecoration(
+                      labelText: 'provider_services.doctor_bio_label'.tr(),
                     ),
                   ),
                   SizedBox(height: 16.h),
                   ProviderPrimaryButton(
-                    label: 'ذخیره تنظیمات',
+                    label: 'provider_services.save_settings_btn'.tr(),
                     isLoading: isSubmitting,
                     onPressed: _submit,
                   ),
@@ -144,4 +150,3 @@ class _ProviderSettingsSheetState extends State<ProviderSettingsSheet> {
     );
   }
 }
-

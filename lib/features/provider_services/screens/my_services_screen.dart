@@ -1,8 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/material.dart' as ui;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart';
 import 'package:reservation_chat_univercity_project/core/utils/snakbar.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/global_error_section.dart';
@@ -83,7 +82,7 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
     if (!mounted) return;
     showCustomSnackBar(
       context: context,
-      title: isError ? 'خطا' : 'اطلاع',
+      title: isError ? 'error_title'.tr() : 'info'.tr(),
       content: message,
       status: isError ? ToastificationType.error : ToastificationType.info,
     );
@@ -91,147 +90,134 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final bool isRTL = Directionality.of(context) == ui.TextDirection.rtl;
-
     return BlocProvider.value(
       value: _bloc,
-      child: Directionality(
-        textDirection: TextDirection.rtl,
-        child: Scaffold(
-          body: SafeArea(
-            child: Column(
-              children: [
-                RemindersAppbarWidget(
-                  title: 'خدمات من',
-                  leadingIcon: Container(
-                    width: 38.r,
-                    height: 38.r,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary50,
-                      borderRadius: BorderRadius.circular(11.r),
-                    ),
-                    child: Icon(
-                      Icons.medical_services_rounded,
-                      color: AppColors.primary500,
-                      size: 20.r,
-                    ),
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              RemindersAppbarWidget(
+                title: 'nav.my_services'.tr(),
+                leadingIcon: Container(
+                  width: 38.r,
+                  height: 38.r,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary50,
+                    borderRadius: BorderRadius.circular(11.r),
+                  ),
+                  child: Icon(
+                    Icons.medical_services_rounded,
+                    color: AppColors.primary500,
+                    size: 20.r,
                   ),
                 ),
-                // _MyServicesTopBar(
-                //   onRefresh: () => _bloc.add(LoadProviderServicesEvent()),
-                // ),
-                Expanded(
-                  child:
-                      BlocConsumer<ProviderServicesBloc, ProviderServicesState>(
-                        listener: (context, state) {
-                          if (state is ProviderServiceActionSuccess) {
-                            _showSnackBar(state.message, isError: false);
-                          } else if (state is ProviderServiceActionError &&
-                              !_isSheetOpen) {
-                            _showSnackBar(state.message, isError: true);
-                          }
-                        },
-                        builder: (context, state) {
-                          if (state is ProviderServicesInitial ||
-                              state is ProviderServicesLoading) {
-                            return GlobalLoadingSection();
-                          }
+              ),
+              Expanded(
+                child:
+                    BlocConsumer<ProviderServicesBloc, ProviderServicesState>(
+                      listener: (context, state) {
+                        if (state is ProviderServiceActionSuccess) {
+                          _showSnackBar(state.message, isError: false);
+                        } else if (state is ProviderServiceActionError &&
+                            !_isSheetOpen) {
+                          _showSnackBar(state.message, isError: true);
+                        }
+                      },
+                      builder: (context, state) {
+                        if (state is ProviderServicesInitial ||
+                            state is ProviderServicesLoading) {
+                          return GlobalLoadingSection();
+                        }
 
-                          if (state is ProviderServicesError) {
-                            return GlobalErrorSection(
-                              message: state.message,
-                              onRetry: () =>
-                                  _bloc.add(LoadProviderServicesEvent()),
-                            );
-                          }
-
-                          if (state is ProviderServicesEmptyProfile) {
-                            return _EmptyProviderProfileView(
-                              onRetry: () =>
-                                  _bloc.add(LoadProviderServicesEvent()),
-                            );
-                          }
-
-                          final data = state.dataOrNull;
-                          if (data == null) {
-                            return GlobalLoadingSection();
-                          }
-
-                          final busyTargetId =
-                              state is ProviderServiceActionLoading
-                              ? state.targetId
-                              : null;
-
-                          return RefreshIndicator(
-                            backgroundColor: Theme.of(context)
-                                .colorScheme
-                                .primary,
-                            color: AppColors.primary500,
-                            onRefresh: _onRefresh,
-                            child: SingleChildScrollView(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              padding: EdgeInsets.fromLTRB(
-                                16.w,
-                                16.h,
-                                16.w,
-                                100.h,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  if (data.profiles.length > 1) ...[
-                                    ProviderProfileSwitcherBar(
-                                      profiles: data.profiles,
-                                      selectedProfileId:
-                                          data.selectedProfile.id,
-                                      onSelect: (id) => _bloc.add(
-                                        SelectProviderProfileEvent(
-                                          providerId: id,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(height: 12.h),
-                                  ],
-                                  ProviderProfileHeaderCard(
-                                    profile: data.selectedProfile,
-                                    canManageOfferings: data.canManageOfferings,
-                                    onEditSettings: () => _openSheet(
-                                      ProviderSettingsSheet(
-                                        bloc: _bloc,
-                                        profile: data.selectedProfile,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(height: 14.h),
-                                  _SegmentedTabs(
-                                    selectedIndex: _selectedTabIndex,
-                                    offeringsCount: data.offerings.length,
-                                    workingHoursCount: data.workingHours.length,
-                                    timeOffsCount: data.timeOffs.length,
-                                    onSelect: (index) {
-                                      setState(() => _selectedTabIndex = index);
-                                    },
-                                  ),
-                                  SizedBox(height: 16.h),
-                                  if (_selectedTabIndex == 0)
-                                    _buildOfferingsSection(data, busyTargetId)
-                                  else if (_selectedTabIndex == 1)
-                                    _buildWorkingHoursSection(
-                                      data,
-                                      busyTargetId,
-                                    )
-                                  else
-                                    _buildTimeOffsSection(data, busyTargetId),
-                                ],
-                              ),
-                            ),
+                        if (state is ProviderServicesError) {
+                          return GlobalErrorSection(
+                            message: state.message,
+                            onRetry: () =>
+                                _bloc.add(LoadProviderServicesEvent()),
                           );
-                        },
-                      ),
-                ),
-              ],
-            ),
+                        }
+
+                        if (state is ProviderServicesEmptyProfile) {
+                          return _EmptyProviderProfileView(
+                            onRetry: () =>
+                                _bloc.add(LoadProviderServicesEvent()),
+                          );
+                        }
+
+                        final data = state.dataOrNull;
+                        if (data == null) {
+                          return GlobalLoadingSection();
+                        }
+
+                        final busyTargetId =
+                            state is ProviderServiceActionLoading
+                            ? state.targetId
+                            : null;
+
+                        return RefreshIndicator(
+                          backgroundColor: Theme.of(context)
+                              .colorScheme
+                              .primary,
+                          color: AppColors.primary500,
+                          onRefresh: _onRefresh,
+                          child: SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: EdgeInsets.fromLTRB(
+                              16.w,
+                              16.h,
+                              16.w,
+                              100.h,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (data.profiles.length > 1) ...[
+                                  ProviderProfileSwitcherBar(
+                                    profiles: data.profiles,
+                                    selectedProfileId: data.selectedProfile.id,
+                                    onSelect: (id) => _bloc.add(
+                                      SelectProviderProfileEvent(
+                                        providerId: id,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(height: 12.h),
+                                ],
+                                ProviderProfileHeaderCard(
+                                  profile: data.selectedProfile,
+                                  canManageOfferings: data.canManageOfferings,
+                                  onEditSettings: () => _openSheet(
+                                    ProviderSettingsSheet(
+                                      bloc: _bloc,
+                                      profile: data.selectedProfile,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(height: 14.h),
+                                _SegmentedTabs(
+                                  selectedIndex: _selectedTabIndex,
+                                  offeringsCount: data.offerings.length,
+                                  workingHoursCount: data.workingHours.length,
+                                  timeOffsCount: data.timeOffs.length,
+                                  onSelect: (index) {
+                                    setState(() => _selectedTabIndex = index);
+                                  },
+                                ),
+                                SizedBox(height: 16.h),
+                                if (_selectedTabIndex == 0)
+                                  _buildOfferingsSection(data, busyTargetId)
+                                else if (_selectedTabIndex == 1)
+                                  _buildWorkingHoursSection(data, busyTargetId)
+                                else
+                                  _buildTimeOffsSection(data, busyTargetId),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+              ),
+            ],
           ),
         ),
       ),
@@ -260,9 +246,11 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ProviderSectionHeaderRow(
-          title: 'خدمات و تعرفه‌ها',
+          title: 'provider_services.offerings_title'.tr(),
           count: data.offerings.length,
-          actionLabel: canManage ? 'خدمت جدید' : null,
+          actionLabel: canManage
+              ? 'provider_services.new_offering_btn'.tr()
+              : null,
           onAction: canManage ? () => openOfferingSheet() : null,
         ),
         if (!canManage) ...[
@@ -273,11 +261,13 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
         if (data.offerings.isEmpty)
           ProviderSectionEmptyState(
             icon: Icons.medical_services_outlined,
-            title: 'هنوز خدمتی ثبت نشده است',
+            title: 'provider_services.offerings_empty_title'.tr(),
             subtitle: canManage
-                ? 'برای فعال‌سازی نوبت‌دهی بیماران، اولین خدمت و تعرفه ویزیت خود را اضافه کنید.'
-                : 'مدیر مرکز هنوز خدمتی برای پروفایل شما تعریف نکرده است.',
-            actionLabel: canManage ? 'افزودن خدمت جدید' : null,
+                ? 'provider_services.offerings_empty_desc_manageable'.tr()
+                : 'provider_services.offerings_empty_desc_readonly'.tr(),
+            actionLabel: canManage
+                ? 'provider_services.add_new_offering_btn'.tr()
+                : null,
             onAction: canManage ? () => openOfferingSheet() : null,
           )
         else
@@ -317,9 +307,9 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ProviderSectionHeaderRow(
-          title: 'ساعات کاری هفتگی',
+          title: 'provider_services.working_hours_title'.tr(),
           count: data.workingHours.length,
-          actionLabel: 'ساعت جدید',
+          actionLabel: 'provider_services.new_working_hour_btn'.tr(),
           onAction: () => openWorkingHourSheet(),
         ),
         SizedBox(height: 12.h),
@@ -328,9 +318,9 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
         if (data.workingHours.isEmpty)
           ProviderSectionEmptyState(
             icon: Icons.calendar_month_outlined,
-            title: 'ساعت کاری ثبت نشده است',
-            subtitle: 'روزها و بازه‌های زمانی حضور خود را تعیین کنید تا اسلات‌های نوبت‌دهی ایجاد شوند.',
-            actionLabel: 'افزودن ساعت کاری',
+            title: 'provider_services.working_hours_empty_title'.tr(),
+            subtitle: 'provider_services.working_hours_empty_desc'.tr(),
+            actionLabel: 'provider_services.add_working_hour_btn'.tr(),
             onAction: () => openWorkingHourSheet(),
           )
         else
@@ -366,18 +356,18 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ProviderSectionHeaderRow(
-          title: 'مرخصی‌ها و عدم حضور',
+          title: 'provider_services.time_offs_title'.tr(),
           count: data.timeOffs.length,
-          actionLabel: 'ثبت مرخصی',
+          actionLabel: 'provider_services.add_time_off_short_btn'.tr(),
           onAction: () => openTimeOffSheet(),
         ),
         SizedBox(height: 12.h),
         if (data.timeOffs.isEmpty)
           ProviderSectionEmptyState(
             icon: Icons.event_busy_outlined,
-            title: 'مرخصی‌ای ثبت نشده است',
-            subtitle: 'در صورت نیاز به مسدود کردن موقت نوبت‌ها در تاریخ مشخص، بازه مرخصی ثبت کنید.',
-            actionLabel: 'ثبت مرخصی جدید',
+            title: 'provider_services.time_offs_empty_title'.tr(),
+            subtitle: 'provider_services.time_offs_empty_desc'.tr(),
+            actionLabel: 'provider_services.add_new_time_off_btn'.tr(),
             onAction: () => openTimeOffSheet(),
           )
         else
@@ -399,67 +389,6 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
   }
 }
 
-// class _MyServicesTopBar extends StatelessWidget {
-//   final VoidCallback onRefresh;
-
-//   const _MyServicesTopBar({required this.onRefresh});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final textTheme = Theme.of(context).textTheme;
-//     final cs = Theme.of(context).colorScheme;
-
-//     return Container(
-//       decoration: BoxDecoration(
-//         color: cs.surfaceContainerLowest.withValues(alpha: 0.95),
-//         border: const Border(
-//           bottom: BorderSide(color: AppColors.text200Light, width: 1),
-//         ),
-//       ),
-//       child: SafeArea(
-//         bottom: false,
-//         child: Container(
-//           constraints: BoxConstraints(minHeight: 60.h),
-//           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-//           child: Row(
-//             children: [
-//               Container(
-//                 width: 38.r,
-//                 height: 38.r,
-//                 decoration: BoxDecoration(
-//                   color: AppColors.primary50,
-//                   borderRadius: BorderRadius.circular(11.r),
-//                 ),
-//                 child: Icon(
-//                   Icons.medical_services_rounded,
-//                   color: AppColors.primary500,
-//                   size: 20.r,
-//                 ),
-//               ),
-//               SizedBox(width: 10.w),
-//               Expanded(
-//                 child: Column(
-//                   mainAxisSize: MainAxisSize.min,
-//                   mainAxisAlignment: MainAxisAlignment.center,
-//                   crossAxisAlignment: CrossAxisAlignment.start,
-//                   children: [
-//                     Text(
-//                       'خدمات من',
-//                       style: textTheme.titleLarge?.copyWith(
-//                         fontWeight: FontWeight.w800,
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-// }
-
 class _SegmentedTabs extends StatelessWidget {
   final int selectedIndex;
   final int offeringsCount;
@@ -478,11 +407,12 @@ class _SegmentedTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      ('خدمات و تعرفه‌ها', offeringsCount),
-      ('ساعات کاری', workingHoursCount),
-      ('مرخصی‌ها', timeOffsCount),
+      ('provider_services.offerings_title'.tr(), offeringsCount),
+      ('provider_services.tab_working_hours'.tr(), workingHoursCount),
+      ('provider_services.tab_time_offs'.tr(), timeOffsCount),
     ];
     final cs = Theme.of(context).colorScheme;
+    final bool isFa = context.locale.languageCode == 'fa';
 
     return Container(
       padding: EdgeInsets.all(4.r),
@@ -495,6 +425,9 @@ class _SegmentedTabs extends StatelessWidget {
         children: List.generate(items.length, (index) {
           final selected = index == selectedIndex;
           final (label, count) = items[index];
+          final countText = isFa
+              ? toPersianDigits(count.toString())
+              : count.toString();
           return Expanded(
             child: GestureDetector(
               onTap: () => onSelect(index),
@@ -521,7 +454,7 @@ class _SegmentedTabs extends StatelessWidget {
                     ),
                     SizedBox(height: 2.h),
                     Text(
-                      '(${toPersianDigits(count.toString())})',
+                      '($countText)',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: selected
                             ? Colors.white.withValues(alpha: 0.9)
@@ -565,7 +498,7 @@ class _ReadOnlyOfferingsNotice extends StatelessWidget {
           SizedBox(width: 8.w),
           Expanded(
             child: Text(
-              'تعریف و تغییر تعرفه خدمات این مرکز بر عهده مدیر مرکز است؛ شما می‌توانید ساعات کاری، مرخصی‌ها و زمان‌بندی پایه خود را مدیریت کنید.',
+              'provider_services.readonly_offerings_notice'.tr(),
               style: textTheme.bodySmall?.copyWith(
                 color: AppColors.primary700,
                 fontWeight: FontWeight.w600,
@@ -609,7 +542,7 @@ class _EmptyProviderProfileView extends StatelessWidget {
             ),
             SizedBox(height: 14.h),
             Text(
-              'پروفایل پزشکی فعالی یافت نشد',
+              'provider_services.empty_profile_title'.tr(),
               textAlign: TextAlign.center,
               style: textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
@@ -617,7 +550,7 @@ class _EmptyProviderProfileView extends StatelessWidget {
             ),
             SizedBox(height: 8.h),
             Text(
-              'حساب کاربری شما با نقش پزشک ثبت شده اما هنوز پروفایل درمانی به یک مرکز برای شما متصل نشده است.',
+              'provider_services.empty_profile_desc'.tr(),
               textAlign: TextAlign.center,
               style: textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
@@ -625,7 +558,7 @@ class _EmptyProviderProfileView extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('بررسی مجدد'),
+              label: Text('provider_services.recheck_btn'.tr()),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primary500,
                 foregroundColor: Colors.white,

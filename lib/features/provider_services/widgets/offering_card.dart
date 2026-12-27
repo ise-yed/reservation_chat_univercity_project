@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart';
@@ -89,7 +90,7 @@ class OfferingCard extends StatelessWidget {
                         ),
                         SizedBox(width: 8.w),
                         ProviderStatusChip(
-                          label: active ? 'فعال' : 'غیرفعال',
+                          label: active ? 'active'.tr() : 'inactive'.tr(),
                           fgColor: active
                               ? AppColors.statusConfirmedFg
                               : cs.onSurfaceVariant,
@@ -125,8 +126,9 @@ class OfferingCard extends StatelessWidget {
                             bgColor: AppColors.primary50,
                           ),
                         if (offering.requiresApproval)
-                          const ProviderStatusChip(
-                            label: 'نیازمند تأیید پزشک',
+                          ProviderStatusChip(
+                            label: 'provider_services.requires_doctor_approval'
+                                .tr(),
                             fgColor: AppColors.statusPendingApprovalFg,
                             bgColor: AppColors.statusPendingApprovalBg,
                             icon: Icons.verified_outlined,
@@ -164,7 +166,9 @@ class OfferingCard extends StatelessWidget {
                   child: Text(
                     offering.hasBuffers
                         ? '${offering.durationLabel} • ${offering.bufferSummaryText}'
-                        : 'مدت ویزیت: ${offering.durationLabel}',
+                        : 'provider_services.visit_duration_label'.tr(
+                            namedArgs: {'duration': offering.durationLabel},
+                          ),
                     style: textTheme.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
@@ -208,7 +212,9 @@ class OfferingCard extends StatelessWidget {
                         activeTrackColor: AppColors.primary500,
                       ),
                       Text(
-                        active ? 'قابل رزرو' : 'متوقف‌شده',
+                        active
+                            ? 'provider_services.bookable'.tr()
+                            : 'provider_services.paused'.tr(),
                         style: textTheme.bodySmall?.copyWith(
                           color: cs.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
@@ -220,7 +226,7 @@ class OfferingCard extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: isBusy ? null : onEdit,
                   icon: Icon(Icons.edit_outlined, size: 16.r),
-                  label: const Text('ویرایش'),
+                  label: Text('edit'.tr()),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primary500,
                     side: const BorderSide(color: AppColors.primary200),

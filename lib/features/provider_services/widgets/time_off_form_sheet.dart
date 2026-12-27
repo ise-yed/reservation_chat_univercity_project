@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -71,9 +72,11 @@ class _TimeOffFormSheetState extends State<TimeOffFormSheet> {
       initialDate: isStart ? _startDate : _endDate,
       firstDate: firstDate,
       lastDate: lastDate,
-      helpText: isStart ? 'تاریخ شروع مرخصی' : 'تاریخ پایان مرخصی',
-      cancelText: 'انصراف',
-      confirmText: 'تأیید',
+      helpText: isStart
+          ? 'provider_services.time_off_start_date'.tr()
+          : 'provider_services.time_off_end_date'.tr(),
+      cancelText: 'cancel'.tr(),
+      confirmText: 'confirm'.tr(),
       locale: const Locale('fa', 'IR'),
       textDirection: TextDirection.rtl,
       builder: (dialogCtx, child) {
@@ -106,16 +109,15 @@ class _TimeOffFormSheetState extends State<TimeOffFormSheet> {
     final picked = await showTimePicker(
       context: context,
       initialTime: isStart ? _startTime : _endTime,
-      helpText: isStart ? 'ساعت شروع مرخصی' : 'ساعت پایان مرخصی',
-      cancelText: 'انصراف',
-      confirmText: 'تأیید',
+      helpText: isStart
+          ? 'provider_services.time_off_start_time'.tr()
+          : 'provider_services.time_off_end_time'.tr(),
+      cancelText: 'cancel'.tr(),
+      confirmText: 'confirm'.tr(),
       builder: (dialogCtx, child) {
         return MediaQuery(
           data: MediaQuery.of(dialogCtx).copyWith(alwaysUse24HourFormat: true),
-          child: Directionality(
-            textDirection: TextDirection.rtl,
-            child: child ?? const SizedBox.shrink(),
-          ),
+          child: child ?? const SizedBox.shrink(),
         );
       },
     );
@@ -136,7 +138,7 @@ class _TimeOffFormSheetState extends State<TimeOffFormSheet> {
 
     if (!endAt.isAfter(startAt)) {
       setState(() {
-        _errorMessage = 'زمان پایان مرخصی باید بعد از زمان شروع باشد.';
+        _errorMessage = 'provider_services.time_off_end_after_start_error'.tr();
       });
       return;
     }
@@ -194,9 +196,10 @@ class _TimeOffFormSheetState extends State<TimeOffFormSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ProviderSheetHeader(
-                  title: _isEditing ? 'ویرایش مرخصی' : 'ثبت مرخصی یا عدم حضور',
-                  subtitle:
-                      'در بازه مرخصی فعال، نوبت جدیدی برای شما ثبت نخواهد شد.',
+                  title: _isEditing
+                      ? 'provider_services.edit_time_off_title'.tr()
+                      : 'provider_services.create_time_off_title'.tr(),
+                  subtitle: 'provider_services.time_off_form_subtitle'.tr(),
                 ),
                 if (_errorMessage != null) ...[
                   SizedBox(height: 10.h),
@@ -204,7 +207,7 @@ class _TimeOffFormSheetState extends State<TimeOffFormSheet> {
                 ],
                 SizedBox(height: 14.h),
                 _DateTimeRow(
-                  sectionLabel: 'شروع مرخصی',
+                  sectionLabel: 'provider_services.time_off_start_label'.tr(),
                   dateLabel: TimeOffModel.formatJalaliDate(startAtPreview),
                   timeLabel: TimeOffModel.formatClock(startAtPreview),
                   onPickDate: () => _pickDate(isStart: true),
@@ -212,7 +215,7 @@ class _TimeOffFormSheetState extends State<TimeOffFormSheet> {
                 ),
                 SizedBox(height: 12.h),
                 _DateTimeRow(
-                  sectionLabel: 'پایان مرخصی',
+                  sectionLabel: 'provider_services.time_off_end_label'.tr(),
                   dateLabel: TimeOffModel.formatJalaliDate(endAtPreview),
                   timeLabel: TimeOffModel.formatClock(endAtPreview),
                   onPickDate: () => _pickDate(isStart: false),
@@ -222,16 +225,18 @@ class _TimeOffFormSheetState extends State<TimeOffFormSheet> {
                 TextField(
                   controller: _reasonController,
                   maxLines: 2,
-                  decoration: const InputDecoration(
-                    labelText: 'علت / توضیح (اختیاری)',
-                    hintText: 'مثلاً مرخصی استحقاقی یا شرکت در کنگره پزشکی',
+                  decoration: InputDecoration(
+                    labelText: 'provider_services.time_off_reason_label'.tr(),
+                    hintText: 'provider_services.time_off_reason_hint'.tr(),
                   ),
                 ),
                 if (_isEditing) ...[
                   SizedBox(height: 8.h),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('بازه مرخصی فعال باشد'),
+                    title: Text(
+                      'provider_services.time_off_active_switch'.tr(),
+                    ),
                     value: _isActive,
                     activeTrackColor: AppColors.primary500,
                     onChanged: (v) => setState(() => _isActive = v),
@@ -239,7 +244,9 @@ class _TimeOffFormSheetState extends State<TimeOffFormSheet> {
                 ],
                 SizedBox(height: 16.h),
                 ProviderPrimaryButton(
-                  label: _isEditing ? 'ذخیره تغییرات' : 'ثبت مرخصی',
+                  label: _isEditing
+                      ? 'save_changes'.tr()
+                      : 'provider_services.add_time_off_short_btn'.tr(),
                   isLoading: isSubmitting,
                   onPressed: _submit,
                 ),

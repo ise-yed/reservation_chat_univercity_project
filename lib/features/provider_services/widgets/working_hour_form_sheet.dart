@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -47,16 +48,15 @@ class _WorkingHourFormSheetState extends State<WorkingHourFormSheet> {
     final picked = await showTimePicker(
       context: context,
       initialTime: initial,
-      helpText: isStart ? 'ساعت شروع کار' : 'ساعت پایان کار',
-      cancelText: 'انصراف',
-      confirmText: 'تأیید',
+      helpText: isStart
+          ? 'provider_services.work_start_time_help'.tr()
+          : 'provider_services.work_end_time_help'.tr(),
+      cancelText: 'cancel'.tr(),
+      confirmText: 'confirm'.tr(),
       builder: (dialogCtx, child) {
         return MediaQuery(
           data: MediaQuery.of(dialogCtx).copyWith(alwaysUse24HourFormat: true),
-          child: Directionality(
-            textDirection: TextDirection.rtl,
-            child: child ?? const SizedBox.shrink(),
-          ),
+          child: child ?? const SizedBox.shrink(),
         );
       },
     );
@@ -77,7 +77,7 @@ class _WorkingHourFormSheetState extends State<WorkingHourFormSheet> {
 
     if (endMin <= startMin) {
       setState(() {
-        _errorMessage = 'ساعت پایان باید بعد از ساعت شروع باشد.';
+        _errorMessage = 'provider_services.end_after_start_time_error'.tr();
       });
       return;
     }
@@ -93,8 +93,9 @@ class _WorkingHourFormSheetState extends State<WorkingHourFormSheet> {
       );
       if (hasOverlap) {
         setState(() {
-          _errorMessage =
-              'این بازه با یکی از ساعات کاری فعال روز ${PersianWeekdays.nameOf(_weekday)} هم‌پوشانی دارد.';
+          _errorMessage = 'provider_services.working_hour_overlap_error'.tr(
+            namedArgs: {'day': PersianWeekdays.nameOf(_weekday)},
+          );
         });
         return;
       }
@@ -156,8 +157,10 @@ class _WorkingHourFormSheetState extends State<WorkingHourFormSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ProviderSheetHeader(
-                  title: _isEditing ? 'ویرایش ساعت کاری' : 'افزودن ساعت کاری',
-                  subtitle: 'روز هفته و بازه زمانی حضور برای نوبت‌دهی را انتخاب کنید.',
+                  title: _isEditing
+                      ? 'provider_services.edit_working_hour'.tr()
+                      : 'provider_services.add_working_hour_btn'.tr(),
+                  subtitle: 'provider_services.working_hour_form_subtitle'.tr(),
                 ),
                 if (_errorMessage != null) ...[
                   SizedBox(height: 10.h),
@@ -165,7 +168,7 @@ class _WorkingHourFormSheetState extends State<WorkingHourFormSheet> {
                 ],
                 SizedBox(height: 16.h),
                 Text(
-                  'انتخاب روز هفته',
+                  'provider_services.select_weekday'.tr(),
                   style: textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -201,7 +204,7 @@ class _WorkingHourFormSheetState extends State<WorkingHourFormSheet> {
                   children: [
                     Expanded(
                       child: _TimePickerBox(
-                        label: 'ساعت شروع',
+                        label: 'provider_services.start_time'.tr(),
                         value: WorkingHourModel.formatTimeOfDayPersian(
                           _startTime,
                         ),
@@ -211,7 +214,7 @@ class _WorkingHourFormSheetState extends State<WorkingHourFormSheet> {
                     SizedBox(width: 12.w),
                     Expanded(
                       child: _TimePickerBox(
-                        label: 'ساعت پایان',
+                        label: 'provider_services.end_time'.tr(),
                         value: WorkingHourModel.formatTimeOfDayPersian(
                           _endTime,
                         ),
@@ -223,7 +226,9 @@ class _WorkingHourFormSheetState extends State<WorkingHourFormSheet> {
                 SizedBox(height: 10.h),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('ساعت کاری فعال باشد'),
+                  title: Text(
+                    'provider_services.working_hour_active_switch'.tr(),
+                  ),
                   value: _isActive,
                   activeTrackColor: AppColors.primary500,
                   onChanged: (v) => setState(() {
@@ -233,7 +238,9 @@ class _WorkingHourFormSheetState extends State<WorkingHourFormSheet> {
                 ),
                 SizedBox(height: 16.h),
                 ProviderPrimaryButton(
-                  label: _isEditing ? 'ذخیره تغییرات' : 'ثبت ساعت کاری',
+                  label: _isEditing
+                      ? 'save_changes'.tr()
+                      : 'provider_services.create_working_hour_btn'.tr(),
                   isLoading: isSubmitting,
                   onPressed: _submit,
                 ),
@@ -260,8 +267,8 @@ class _TimePickerBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-
     final textTheme = Theme.of(context).textTheme;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12.r),

@@ -305,7 +305,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   }
                   showCustomSnackBar(
                     context: context,
-                    title: 'موفق',
+                    title: 'success'.tr(),
                     content: "all_read_success".tr(),
                     status: ToastificationType.success,
                   );

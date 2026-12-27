@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' as ui;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -14,7 +16,6 @@ import 'package:reservation_chat_univercity_project/features/appointments/screen
 import 'package:reservation_chat_univercity_project/features/appointments/service/model/appointment_models.dart';
 import 'package:reservation_chat_univercity_project/features/home/services/model/home_models.dart';
 import 'package:shamsi_date/shamsi_date.dart';
-import 'package:flutter/widgets.dart' as ui;
 import 'package:toastification/toastification.dart';
 
 class DoctorProfileBookingScreen extends StatefulWidget {
@@ -85,22 +86,12 @@ class _DoctorProfileBookingScreenState
       final jalali = Jalali.fromDateTime(date);
       final formatter = jalali.formatter;
 
-      String topLabel;
-      if (index == 0) {
-        topLabel = 'امروز';
-      } else if (index == 1) {
-        topLabel = 'فردا';
-      } else if (index == 2) {
-        topLabel = 'پس‌فردا';
-      } else {
-        topLabel = formatter.mN;
-      }
-
       final gregorianIso =
           '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
       return _JalaliDayItem(
-        topLabel: topLabel,
+        dayOffset: index,
+        monthName: formatter.mN,
         dayNumber: toPersianDigits(jalali.day.toString()),
         weekDayName: formatter.wN,
         fullDisplayTitle:
@@ -110,6 +101,13 @@ class _DoctorProfileBookingScreenState
         gregorianDate: gregorianIso,
       );
     });
+  }
+
+  String _resolveDayTopLabel(_JalaliDayItem day) {
+    if (day.dayOffset == 0) return 'today'.tr();
+    if (day.dayOffset == 1) return 'tomorrow'.tr();
+    if (day.dayOffset == 2) return 'day_after_tomorrow'.tr();
+    return day.monthName;
   }
 
   AvailableSlotModel? _findSelectedSlot(List<AvailableSlotModel> slots) {
@@ -138,7 +136,7 @@ class _DoctorProfileBookingScreenState
           if (state is CreateAppointmentFailedState) {
             showCustomSnackBar(
               context: context,
-              title: 'خطا',
+              title: 'error_title'.tr(),
               content: state.message,
               status: ToastificationType.error,
             );
@@ -162,8 +160,8 @@ class _DoctorProfileBookingScreenState
               if (paid == true) {
                 showCustomSnackBar(
                   context: context,
-                  title: 'موفق',
-                  content: 'نوبت شما با موفقیت ثبت و پرداخت شد.',
+                  title: 'success'.tr(),
+                  content: 'booking.booking_success'.tr(),
                   status: ToastificationType.success,
                 );
                 Navigator.of(context).maybePop(true);
@@ -177,210 +175,202 @@ class _DoctorProfileBookingScreenState
             } else {
               showCustomSnackBar(
                 context: context,
-                title: 'موفق',
-                content: 'نوبت شما با موفقیت ثبت و پرداخت شد.',
+                title: 'success'.tr(),
+                content: 'booking.booking_success'.tr(),
                 status: ToastificationType.success,
               );
               Navigator.of(context).maybePop(true);
             }
           }
         },
-        child: Directionality(
-          textDirection: TextDirection.rtl,
-          child: Scaffold(
-            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-            body: SafeArea(
-              child: BlocBuilder<DoctorBookingBloc, DoctorBookingState>(
-                builder: (context, state) {
-                  if (state is DoctorBookingLoadingState ||
-                      state is DoctorBookingInitial) {
-                    return Column(
-                      children: [
-                        RemindersAppbarWidget(
-                          title: 'پروفایل پزشک و رزرو نوبت',
-                          leadingIcon: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () {
-                              Navigator.pop(context);
-                            },
-                            child: RotatedBox(
-                              quarterTurns: isRTL ? 0 : 2,
-                              child: SvgPicture.asset(
-                                'assets/icons/arrow-right.svg',
-                                width: 24.w,
-                                height: 24.h,
-                                colorFilter: ColorFilter.mode(
-                                  theme.colorScheme.onSurface,
-                                  BlendMode.srcIn,
-                                ),
+        child: Scaffold(
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          body: SafeArea(
+            child: BlocBuilder<DoctorBookingBloc, DoctorBookingState>(
+              builder: (context, state) {
+                if (state is DoctorBookingLoadingState ||
+                    state is DoctorBookingInitial) {
+                  return Column(
+                    children: [
+                      RemindersAppbarWidget(
+                        title: 'booking.screen_title'.tr(),
+                        leadingIcon: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            Navigator.pop(context);
+                          },
+                          child: RotatedBox(
+                            quarterTurns: isRTL ? 0 : 2,
+                            child: SvgPicture.asset(
+                              'assets/icons/arrow-right.svg',
+                              width: 24.w,
+                              height: 24.h,
+                              colorFilter: ColorFilter.mode(
+                                theme.colorScheme.onSurface,
+                                BlendMode.srcIn,
                               ),
                             ),
                           ),
                         ),
-                        Expanded(child: GlobalLoadingSection()),
-                      ],
-                    );
-                  }
+                      ),
+                      Expanded(child: GlobalLoadingSection()),
+                    ],
+                  );
+                }
 
-                  if (state is DoctorBookingFailedState) {
-                    return Column(
-                      children: [
-                        RemindersAppbarWidget(
-                          title: 'پروفایل پزشک و رزرو نوبت',
-                          leadingIcon: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () {
-                              Navigator.pop(context);
-                            },
-                            child: RotatedBox(
-                              quarterTurns: isRTL ? 0 : 2,
-                              child: SvgPicture.asset(
-                                'assets/icons/arrow-right.svg',
-                                width: 24.w,
-                                height: 24.h,
-                                colorFilter: ColorFilter.mode(
-                                  theme.colorScheme.onSurface,
-                                  BlendMode.srcIn,
-                                ),
+                if (state is DoctorBookingFailedState) {
+                  return Column(
+                    children: [
+                      RemindersAppbarWidget(
+                        title: 'booking.screen_title'.tr(),
+                        leadingIcon: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            Navigator.pop(context);
+                          },
+                          child: RotatedBox(
+                            quarterTurns: isRTL ? 0 : 2,
+                            child: SvgPicture.asset(
+                              'assets/icons/arrow-right.svg',
+                              width: 24.w,
+                              height: 24.h,
+                              colorFilter: ColorFilter.mode(
+                                theme.colorScheme.onSurface,
+                                BlendMode.srcIn,
                               ),
                             ),
                           ),
                         ),
-                        Expanded(
-                          child: GlobalErrorSection(
-                            message: state.message,
-                            onRetry: () {
-                              if (widget.providerId != null) {
-                                _bookingBloc.add(
-                                  LoadProviderAndOfferingsEvent(
-                                    providerId: widget.providerId!,
-                                    initialDate:
-                                        _upcomingDays[_selectedDateIndex]
-                                            .gregorianDate,
-                                  ),
-                                );
-                              }
-                            },
-                          ),
+                      ),
+                      Expanded(
+                        child: GlobalErrorSection(
+                          message: state.message,
+                          onRetry: () {
+                            if (widget.providerId != null) {
+                              _bookingBloc.add(
+                                LoadProviderAndOfferingsEvent(
+                                  providerId: widget.providerId!,
+                                  initialDate: _upcomingDays[_selectedDateIndex]
+                                      .gregorianDate,
+                                ),
+                              );
+                            }
+                          },
                         ),
-                      ],
-                    );
-                  }
+                      ),
+                    ],
+                  );
+                }
 
-                  if (state is DoctorBookingLoadedState) {
-                    final selectedSlot = _findSelectedSlot(state.slots);
+                if (state is DoctorBookingLoadedState) {
+                  final selectedSlot = _findSelectedSlot(state.slots);
 
-                    return Stack(
-                      children: [
-                        Column(
-                          children: [
-                            RemindersAppbarWidget(
-                              title: 'پروفایل پزشک و رزرو نوبت',
-                              leadingIcon: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () {
-                                  Navigator.pop(context);
-                                },
-                                child: RotatedBox(
-                                  quarterTurns: isRTL ? 0 : 2,
-                                  child: SvgPicture.asset(
-                                    'assets/icons/arrow-right.svg',
-                                    width: 24.w,
-                                    height: 24.h,
-                                    colorFilter: ColorFilter.mode(
-                                      theme.colorScheme.onSurface,
-                                      BlendMode.srcIn,
-                                    ),
+                  return Stack(
+                    children: [
+                      Column(
+                        children: [
+                          RemindersAppbarWidget(
+                            title: 'booking.screen_title'.tr(),
+                            leadingIcon: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                Navigator.pop(context);
+                              },
+                              child: RotatedBox(
+                                quarterTurns: isRTL ? 0 : 2,
+                                child: SvgPicture.asset(
+                                  'assets/icons/arrow-right.svg',
+                                  width: 24.w,
+                                  height: 24.h,
+                                  colorFilter: ColorFilter.mode(
+                                    theme.colorScheme.onSurface,
+                                    BlendMode.srcIn,
                                   ),
                                 ),
                               ),
                             ),
-                            Expanded(
-                              child: SingleChildScrollView(
-                                physics: const BouncingScrollPhysics(),
-                                padding: EdgeInsets.fromLTRB(
-                                  16.w,
-                                  12.h,
-                                  16.w,
-                                  150.h,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    // ۱. کارت اطلاعات پزشک
-                                    _buildDoctorInfoCard(
-                                      context,
-                                      state.provider,
-                                    ),
-                                    SizedBox(height: 20.h),
+                          ),
+                          Expanded(
+                            child: SingleChildScrollView(
+                              physics: const BouncingScrollPhysics(),
+                              padding: EdgeInsets.fromLTRB(
+                                16.w,
+                                12.h,
+                                16.w,
+                                150.h,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  // ۱. کارت اطلاعات پزشک
+                                  _buildDoctorInfoCard(context, state.provider),
+                                  SizedBox(height: 20.h),
 
-                                    // ۲. انتخابگر شیوه ویزیت (اگر ۲ خدمت دارد هر دو، اگر ۱ خدمت دارد انتخاب خودکار)
-                                    if (state.offerings.isEmpty)
-                                      _buildNoOfferingsBox(context)
-                                    else ...[
-                                      if (state.offerings.length > 1) ...[
-                                        _buildVisitModeSection(context, state),
-                                        SizedBox(height: 16.h),
-                                      ] else if (state.selectedOffering !=
-                                          null) ...[
-                                        _buildSingleOfferingSummary(
-                                          context,
-                                          state.selectedOffering!,
-                                        ),
-                                        SizedBox(height: 16.h),
-                                      ],
+                                  // ۲. انتخابگر شیوه ویزیت
+                                  if (state.offerings.isEmpty)
+                                    _buildNoOfferingsBox(context)
+                                  else ...[
+                                    if (state.offerings.length > 1) ...[
+                                      _buildVisitModeSection(context, state),
+                                      SizedBox(height: 16.h),
+                                    ] else if (state.selectedOffering !=
+                                        null) ...[
+                                      _buildSingleOfferingSummary(
+                                        context,
+                                        state.selectedOffering!,
+                                      ),
+                                      SizedBox(height: 16.h),
+                                    ],
 
-                                      if (state.selectedOffering != null) ...[
-                                        _buildVisitModeContextBox(
-                                          context,
-                                          provider: state.provider,
-                                          offering: state.selectedOffering!,
-                                        ),
-                                        SizedBox(height: 20.h),
+                                    if (state.selectedOffering != null) ...[
+                                      _buildVisitModeContextBox(
+                                        context,
+                                        provider: state.provider,
+                                        offering: state.selectedOffering!,
+                                      ),
+                                      SizedBox(height: 20.h),
 
-                                        // ۳. تقویم شمسی افقی
-                                        _buildJalaliCalendarSection(
-                                          context,
-                                          state,
-                                        ),
-                                        SizedBox(height: 20.h),
+                                      // ۳. تقویم شمسی افقی
+                                      _buildJalaliCalendarSection(
+                                        context,
+                                        state,
+                                      ),
+                                      SizedBox(height: 20.h),
 
-                                        // ۴. شبکه ساعت‌های خالی
-                                        _buildTimeSlotsSection(context, state),
-                                        SizedBox(height: 20.h),
+                                      // ۴. شبکه ساعت‌های خالی
+                                      _buildTimeSlotsSection(context, state),
+                                      SizedBox(height: 20.h),
 
-                                        // ۵. یادداشت بیمار
-                                        _buildPatientNotesField(context),
-                                        SizedBox(height: 16.h),
-                                      ],
+                                      // ۵. یادداشت بیمار
+                                      _buildPatientNotesField(context),
+                                      SizedBox(height: 16.h),
                                     ],
                                   ],
-                                ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-
-                        if (state.selectedOffering != null)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            child: _buildStickyBottomBar(
-                              context,
-                              provider: state.provider,
-                              offering: state.selectedOffering!,
-                              selectedSlot: selectedSlot,
-                            ),
                           ),
-                      ],
-                    );
-                  }
+                        ],
+                      ),
 
-                  return const SizedBox.shrink();
-                },
-              ),
+                      if (state.selectedOffering != null)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          child: _buildStickyBottomBar(
+                            context,
+                            provider: state.provider,
+                            offering: state.selectedOffering!,
+                            selectedSlot: selectedSlot,
+                          ),
+                        ),
+                    ],
+                  );
+                }
+
+                return const SizedBox.shrink();
+              },
             ),
           ),
         ),
@@ -389,100 +379,13 @@ class _DoctorProfileBookingScreenState
   }
 
   // ---------------------------------------------------------------------------
-  // هدر بالای صفحه
-  // ---------------------------------------------------------------------------
-  // Widget _buildAppBar(BuildContext context) {
-  //   final bool isRTL = Directionality.of(context) == ui.TextDirection.rtl;
-  //   final theme = Theme.of(context);
-  //   final textTheme = Theme.of(context).textTheme;
-
-  //   return Container(
-  //     decoration: BoxDecoration(
-  //       color: cs.surfaceContainerLowest.withOpacity(0.95),
-  //       boxShadow: [
-  //         BoxShadow(
-  //           color: AppColors.text700Light.withOpacity(0.04),
-  //           blurRadius: 8,
-  //           offset: const Offset(0, 1),
-  //         ),
-  //       ],
-  //     ),
-  //     child: SafeArea(
-  //       bottom: false,
-  //       child: Container(
-  //         height: 60.h,
-  //         padding: EdgeInsets.symmetric(horizontal: 12.w),
-  //         child: Row(
-  //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //           children: [
-  //             Row(
-  //               children: [
-  //                 GestureDetector(
-  //                   behavior: HitTestBehavior.opaque,
-  //                   onTap: () {
-  //                     Navigator.pop(context);
-  //                   },
-  //                   child: RotatedBox(
-  //                     quarterTurns: isRTL ? 0 : 2,
-  //                     child: SvgPicture.asset(
-  //                       'assets/icons/arrow-right.svg',
-  //                       width: 24.w,
-  //                       height: 24.h,
-  //                       colorFilter: ColorFilter.mode(
-  //                         theme.colorScheme.onSurface,
-  //                         BlendMode.srcIn,
-  //                       ),
-  //                     ),
-  //                   ),
-  //                 ),
-  //                 SizedBox(width: 4.w),
-  //                 Text(
-  //                   'پروفایل پزشک و رزرو نوبت',
-  //                   style: textTheme.headlineMedium?.copyWith(
-  //                     fontSize: 16.5.sp,
-  //                     fontWeight: FontWeight.w700,
-  //                     color: cs.onSurface,
-  //                   ),
-  //                 ),
-  //               ],
-  //             ),
-  //             Row(
-  //               children: [
-  //                 IconButton(
-  //                   onPressed: () {
-  //                     setState(() {
-  //                       _isBookmarked = !_isBookmarked;
-  //                     });
-  //                   },
-  //                   icon: Icon(
-  //                     _isBookmarked
-  //                         ? Icons.bookmark_rounded
-  //                         : Icons.bookmark_border_rounded,
-  //                     size: 23.r,
-  //                     color: _isBookmarked
-  //                         ? AppColors.tertiary
-  //                         : cs.onSurfaceVariant,
-  //                   ),
-  //                   tooltip: 'نشان کردن',
-  //                 ),
-  //               ],
-  //             ),
-  //           ],
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
-
-  // ---------------------------------------------------------------------------
-  // ۱. کارت اطلاعات پزشک (بدون امتیاز، کد نظام پزشکی و نشانگر آنلاین)
+  // ۱. کارت اطلاعات پزشک
   // ---------------------------------------------------------------------------
   Widget _buildDoctorInfoCard(
     BuildContext context,
     ProviderProfileModel provider,
   ) {
     final cs = Theme.of(context).colorScheme;
-
     final textTheme = Theme.of(context).textTheme;
     final doctorName = provider.displayName.isNotEmpty
         ? provider.displayName
@@ -492,7 +395,7 @@ class _DoctorProfileBookingScreenState
         : (widget.initialSpecialty ?? '');
     final String initial = provider.user.fullName.trim().isNotEmpty
         ? provider.user.fullName.trim().substring(0, 1)
-        : 'پ';
+        : 'booking.default_doctor_initial'.tr();
     final String bioText = provider.bio.trim();
 
     return Container(
@@ -628,8 +531,8 @@ class _DoctorProfileBookingScreenState
                         children: [
                           Text(
                             _isBioExpanded
-                                ? 'بستن توضیحات'
-                                : 'مشاهده کامل بیوگرافی',
+                                ? 'booking.collapse_bio'.tr()
+                                : 'booking.expand_bio'.tr(),
                             style: textTheme.labelMedium?.copyWith(
                               color: AppColors.primary500,
                             ),
@@ -669,14 +572,14 @@ class _DoctorProfileBookingScreenState
       ),
       alignment: Alignment.center,
       child: Text(
-        'برای این پزشک هنوز خدمت فعالی تعریف نشده است.',
+        'booking.no_offerings'.tr(),
         style: textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
       ),
     );
   }
 
   // ---------------------------------------------------------------------------
-  // ۲. انتخابگر شیوه ویزیت (نمایش فقط در صورتی که پزشک هر دو نوع ویزیت را داشته باشد)
+  // ۲. انتخابگر شیوه ویزیت
   // ---------------------------------------------------------------------------
   Widget _buildVisitModeSection(
     BuildContext context,
@@ -700,7 +603,7 @@ class _DoctorProfileBookingScreenState
                 ),
                 SizedBox(width: 6.w),
                 Text(
-                  'شیوه و نوع ویزیت را انتخاب کنید',
+                  'booking.select_visit_mode'.tr(),
                   style: textTheme.headlineMedium?.copyWith(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w700,
@@ -777,6 +680,10 @@ class _DoctorProfileBookingScreenState
   }) {
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final bool isFa = context.locale.languageCode == 'fa';
+    final durationText = isFa
+        ? toPersianDigits(offering.durationMinutes.toString())
+        : offering.durationMinutes.toString();
 
     return Material(
       color: isSelected
@@ -896,7 +803,9 @@ class _DoctorProfileBookingScreenState
                         ),
                         SizedBox(width: 5.w),
                         Text(
-                          'مدت زمان ویزیت: ${toPersianDigits(offering.durationMinutes.toString())} دقیقه',
+                          'booking.visit_duration'.tr(
+                            namedArgs: {'minutes': durationText},
+                          ),
                           style: textTheme.titleSmall?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),
@@ -917,7 +826,7 @@ class _DoctorProfileBookingScreenState
                         ),
                         SizedBox(width: 4.w),
                         Text(
-                          'تومان',
+                          'toman'.tr(),
                           style: textTheme.titleSmall?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),
@@ -1029,7 +938,7 @@ class _DoctorProfileBookingScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'نحوه برگزاری ویزیت آنلاین متنی و صوتی',
+                  'booking.online_visit_how_title'.tr(),
                   style: textTheme.titleMedium?.copyWith(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w700,
@@ -1038,7 +947,7 @@ class _DoctorProfileBookingScreenState
                 ),
                 SizedBox(height: 4.h),
                 Text(
-                  'در رأس ساعت نوبت انتخابی، قفل گفت‌وگو برای شما باز می‌شود و می‌توانید در محیط چت با پزشک گفت‌وگو کنید و تصویر آزمایش، فایل یا پیام صوتی (ویس) بفرستید. پزشک در هر زمان امکان ارسال کد رهگیری نسخه یا دستور آزمایش را برای شما دارد.',
+                  'booking.online_visit_how_desc'.tr(),
                   style: textTheme.bodySmall?.copyWith(
                     color: cs.onSurface,
                     height: 1.6,
@@ -1078,7 +987,7 @@ class _DoctorProfileBookingScreenState
                 ),
                 SizedBox(width: 6.w),
                 Text(
-                  'انتخاب تاریخ ویزیت',
+                  'booking.select_date'.tr(),
                   style: textTheme.headlineMedium?.copyWith(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w700,
@@ -1153,7 +1062,9 @@ class _DoctorProfileBookingScreenState
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        day.topLabel,
+                        _resolveDayTopLabel(day),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: textTheme.titleSmall?.copyWith(
                           fontSize: 10.5.sp,
                           color: isSelected
@@ -1193,7 +1104,7 @@ class _DoctorProfileBookingScreenState
   }
 
   // ---------------------------------------------------------------------------
-  // ۴. شبکه ساعت‌های خالی (متصل به GET /api/v1/availability/slots/)
+  // ۴. شبکه ساعت‌های خالی
   // ---------------------------------------------------------------------------
   Widget _buildTimeSlotsSection(
     BuildContext context,
@@ -1203,6 +1114,10 @@ class _DoctorProfileBookingScreenState
     final activeDay = _upcomingDays[_selectedDateIndex];
     final slots = state.slots;
     final cs = Theme.of(context).colorScheme;
+    final bool isFa = context.locale.languageCode == 'fa';
+    final slotsCountText = isFa
+        ? toPersianDigits(slots.length.toString())
+        : slots.length.toString();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1219,7 +1134,7 @@ class _DoctorProfileBookingScreenState
                 ),
                 SizedBox(width: 6.w),
                 Text(
-                  'ساعت‌های در دسترس',
+                  'booking.available_times'.tr(),
                   style: textTheme.headlineMedium?.copyWith(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w700,
@@ -1252,7 +1167,7 @@ class _DoctorProfileBookingScreenState
                   ),
                   SizedBox(width: 6.w),
                   Text(
-                    'نوبت‌های آزاد روز انتخابی',
+                    'booking.available_slots_for_day'.tr(),
                     style: textTheme.labelMedium?.copyWith(
                       color: cs.onSurfaceVariant,
                     ),
@@ -1260,7 +1175,9 @@ class _DoctorProfileBookingScreenState
                 ],
               ),
               Text(
-                '${toPersianDigits(slots.length.toString())} نوبت خالی',
+                'booking.free_slots_count'.tr(
+                  namedArgs: {'count': slotsCountText},
+                ),
                 style: textTheme.titleSmall?.copyWith(
                   color: AppColors.primary500,
                   fontWeight: FontWeight.w700,
@@ -1301,7 +1218,7 @@ class _DoctorProfileBookingScreenState
                     );
                   },
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('تلاش مجدد'),
+                  label: Text('retry'.tr()),
                 ),
               ],
             ),
@@ -1324,7 +1241,7 @@ class _DoctorProfileBookingScreenState
                 ),
                 SizedBox(height: 8.h),
                 Text(
-                  'در این تاریخ نوبت خالی برای پزشک وجود ندارد.',
+                  'booking.no_slots_for_date'.tr(),
                   textAlign: TextAlign.center,
                   style: textTheme.bodyMedium?.copyWith(
                     color: cs.onSurfaceVariant,
@@ -1398,7 +1315,9 @@ class _DoctorProfileBookingScreenState
                         ),
                         SizedBox(height: 2.h),
                         Text(
-                          isSelected ? 'انتخاب شما' : 'آزاد',
+                          isSelected
+                              ? 'booking.slot_selected'.tr()
+                              : 'booking.slot_available'.tr(),
                           style: TextStyle(
                             fontSize: 10.sp,
                             fontWeight: FontWeight.w600,
@@ -1429,7 +1348,7 @@ class _DoctorProfileBookingScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'توضیحات یا علائم اولیه برای پزشک (اختیاری)',
+          'booking.patient_notes_label'.tr(),
           style: textTheme.titleMedium?.copyWith(
             fontSize: 13.5.sp,
             color: cs.onSurface,
@@ -1440,8 +1359,8 @@ class _DoctorProfileBookingScreenState
           controller: _notesController,
           maxLines: 2,
           style: textTheme.bodyMedium?.copyWith(color: cs.onSurface),
-          decoration: const InputDecoration(
-            hintText: 'اگر داروی خاصی مصرف می‌کنید یا شرح حال اولیه‌ای دارید بنویسید...',
+          decoration: InputDecoration(
+            hintText: 'booking.patient_notes_hint'.tr(),
           ),
         ),
       ],
@@ -1485,7 +1404,7 @@ class _DoctorProfileBookingScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'مبلغ قابل پرداخت:',
+                        'booking.payable_amount'.tr(),
                         style: textTheme.titleSmall?.copyWith(
                           color: cs.onSurfaceVariant,
                         ),
@@ -1506,7 +1425,7 @@ class _DoctorProfileBookingScreenState
                           ),
                           SizedBox(width: 4.w),
                           Text(
-                            'تومان',
+                            'toman'.tr(),
                             style: textTheme.titleSmall?.copyWith(
                               color: cs.onSurfaceVariant,
                             ),
@@ -1564,7 +1483,7 @@ class _DoctorProfileBookingScreenState
                                       SizedBox(width: 6.w),
                                       Flexible(
                                         child: Text(
-                                          'ثبت نوبت',
+                                          'booking.book_appointment_btn'.tr(),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: textTheme.titleMedium
@@ -1596,8 +1515,13 @@ class _DoctorProfileBookingScreenState
                   Flexible(
                     child: Text(
                       selectedSlot != null
-                          ? 'رزرو برای ${selectedDay.fullDisplayTitle} ساعت ${selectedSlot.timeLabel}'
-                          : 'لطفاً یک ساعت خالی را برای ادامه انتخاب کنید',
+                          ? 'booking.booking_summary_selected'.tr(
+                              namedArgs: {
+                                'date': selectedDay.fullDisplayTitle,
+                                'time': selectedSlot.timeLabel,
+                              },
+                            )
+                          : 'booking.select_slot_prompt'.tr(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.titleSmall?.copyWith(
@@ -1616,7 +1540,7 @@ class _DoctorProfileBookingScreenState
   }
 
   // ---------------------------------------------------------------------------
-  // باتم‌شیت تأیید نهایی و انتخاب روش پرداخت (آنلاین یا در مطب برای حضوری)
+  // باتم‌شیت تأیید نهایی و انتخاب روش پرداخت
   // ---------------------------------------------------------------------------
   void _showBookingConfirmationSheet(
     BuildContext context, {
@@ -1644,107 +1568,108 @@ class _DoctorProfileBookingScreenState
                 ? PaymentMethodType.online
                 : _selectedInPersonPaymentMethod;
 
-            return Directionality(
-              textDirection: TextDirection.rtl,
-              child: Padding(
-                padding: EdgeInsets.all(20.r),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
+            return Padding(
+              padding: EdgeInsets.all(20.r),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'booking.confirm_sheet_title'.tr(),
+                    style: Theme.of(context).textTheme.headlineMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  SizedBox(height: 12.h),
+                  Text(
+                    'booking.confirm_sheet_details'.tr(
+                      namedArgs: {
+                        'doctor': provider.displayName,
+                        'offering': offering.title,
+                        'date': day.fullDisplayTitle,
+                        'time': slot.timeLabel,
+                        'price': slot.priceFormatted,
+                      },
+                    ),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: cs.onSurfaceVariant, height: 1.8),
+                  ),
+                  if (!isOnlineVisit) ...[
+                    SizedBox(height: 14.h),
                     Text(
-                      'تأیید اطلاعات نوبت',
-                      style: Theme.of(context).textTheme.headlineMedium
+                      'booking.select_payment_method'.tr(),
+                      style: Theme.of(context).textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
-                    SizedBox(height: 12.h),
-                    Text(
-                      '• پزشک: ${provider.displayName}\n'
-                      '• نوع نوبت: ${offering.title}\n'
-                      '• تاریخ: ${day.fullDisplayTitle}\n'
-                      '• ساعت: ${slot.timeLabel}\n'
-                      '• مبلغ قابل پرداخت: ${slot.priceFormatted} تومان',
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: cs.onSurfaceVariant, height: 1.8),
-                    ),
-                    if (!isOnlineVisit) ...[
-                      SizedBox(height: 14.h),
-                      Text(
-                        'انتخاب روش پرداخت:',
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                      SizedBox(height: 8.h),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildPaymentMethodOption(
-                              context,
-                              title: 'پرداخت آنلاین',
-                              icon: Icons.credit_card_rounded,
-                              isSelected:
-                                  effectiveMethod == PaymentMethodType.online,
-                              onTap: () {
-                                setSheetState(() {
-                                  _selectedInPersonPaymentMethod =
-                                      PaymentMethodType.online;
-                                });
-                              },
-                            ),
-                          ),
-                          SizedBox(width: 10.w),
-                          Expanded(
-                            child: _buildPaymentMethodOption(
-                              context,
-                              title: 'پرداخت در مطب',
-                              icon: Icons.payments_outlined,
-                              isSelected:
-                                  effectiveMethod == PaymentMethodType.inPerson,
-                              onTap: () {
-                                setSheetState(() {
-                                  _selectedInPersonPaymentMethod =
-                                      PaymentMethodType.inPerson;
-                                });
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                    SizedBox(height: 18.h),
-                    SizedBox(
-                      height: 48.h,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pop(ctx);
-                          _submitBloc.add(
-                            CreateAppointmentBookingEvent(
-                              providerId: provider.id,
-                              offeringId: offering.id,
-                              startAt: slot.rawStartAt,
-                              paymentMethod: effectiveMethod.apiValue,
-                              notes: _notesController.text.trim(),
-                            ),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary500,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
+                    SizedBox(height: 8.h),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildPaymentMethodOption(
+                            context,
+                            title: 'booking.payment_online'.tr(),
+                            icon: Icons.credit_card_rounded,
+                            isSelected:
+                                effectiveMethod == PaymentMethodType.online,
+                            onTap: () {
+                              setSheetState(() {
+                                _selectedInPersonPaymentMethod =
+                                    PaymentMethodType.online;
+                              });
+                            },
                           ),
                         ),
-                        child: Text(
-                          effectiveMethod == PaymentMethodType.online
-                              ? 'تأیید و انتقال به درگاه پرداخت'
-                              : 'تأیید و ثبت نهایی نوبت',
-                          style: Theme.of(context).textTheme.headlineMedium!
-                              .copyWith(fontSize: 14.sp),
+                        SizedBox(width: 10.w),
+                        Expanded(
+                          child: _buildPaymentMethodOption(
+                            context,
+                            title: 'booking.payment_in_person'.tr(),
+                            icon: Icons.payments_outlined,
+                            isSelected:
+                                effectiveMethod == PaymentMethodType.inPerson,
+                            onTap: () {
+                              setSheetState(() {
+                                _selectedInPersonPaymentMethod =
+                                    PaymentMethodType.inPerson;
+                              });
+                            },
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ],
-                ),
+                  SizedBox(height: 18.h),
+                  SizedBox(
+                    height: 48.h,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _submitBloc.add(
+                          CreateAppointmentBookingEvent(
+                            providerId: provider.id,
+                            offeringId: offering.id,
+                            startAt: slot.rawStartAt,
+                            paymentMethod: effectiveMethod.apiValue,
+                            notes: _notesController.text.trim(),
+                          ),
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary500,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                      ),
+                      child: Text(
+                        effectiveMethod == PaymentMethodType.online
+                            ? 'booking.confirm_and_pay_btn'.tr()
+                            : 'booking.confirm_and_book_btn'.tr(),
+                        style: Theme.of(context).textTheme.headlineMedium!
+                            .copyWith(fontSize: 14.sp),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             );
           },
@@ -1804,7 +1729,8 @@ class _DoctorProfileBookingScreenState
 }
 
 class _JalaliDayItem {
-  final String topLabel;
+  final int dayOffset;
+  final String monthName;
   final String dayNumber;
   final String weekDayName;
   final String fullDisplayTitle;
@@ -1812,7 +1738,8 @@ class _JalaliDayItem {
   final String gregorianDate;
 
   const _JalaliDayItem({
-    required this.topLabel,
+    required this.dayOffset,
+    required this.monthName,
     required this.dayNumber,
     required this.weekDayName,
     required this.fullDisplayTitle,

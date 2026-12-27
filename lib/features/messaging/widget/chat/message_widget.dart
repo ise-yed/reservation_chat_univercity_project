@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/service/models/message_model.dart';
@@ -40,7 +41,7 @@ class MessageWidget extends StatelessWidget {
             Icon(Icons.block, size: 15.sp, color: cs.outline),
             SizedBox(width: 6.w),
             Text(
-              'این پیام توسط پزشک حذف شده است',
+              'messaging.message_deleted_by_doctor'.tr(),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 fontStyle: FontStyle.italic,
                 color: cs.onSurfaceVariant,
@@ -99,7 +100,7 @@ class MessageWidget extends StatelessWidget {
                 color: Theme.of(context).colorScheme.error,
               ),
               title: Text(
-                'حذف پیام (مخصوص پزشک)',
+                'messaging.delete_message_doctor_only'.tr(),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
               onTap: () {

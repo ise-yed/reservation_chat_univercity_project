@@ -1,4 +1,5 @@
 import 'package:badges/badges.dart' as badges;
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -67,7 +68,7 @@ class _MessagingHomeScreenState extends State<MessagingHomeScreen> {
             children: [
               MessagingAppbarWidget(
                 searchTextEditingController: _searchBoxController,
-                appbarTitle: 'گفت‌وگوهای پزشکی',
+                appbarTitle: 'messaging.title'.tr(),
                 haveFilter: false,
                 haveBackButton: false,
                 onCloseTapSearch: () {
@@ -141,14 +142,6 @@ class _MessagingHomeScreenState extends State<MessagingHomeScreen> {
                           },
                           child: Container(
                             decoration: BoxDecoration(
-                              // boxShadow: [
-                              // BoxShadow(
-                              //   color: Theme.of(context).colorScheme.primary
-                              //       .withOpacity(0.1),
-                              //   offset: Offset(1, 1),
-                              //   blurRadius: 4.r,
-                              // ),
-                              // ],
                               color: Theme.of(context).colorScheme.shadow,
                               borderRadius: BorderRadius.circular(20.r),
                             ),
@@ -165,7 +158,7 @@ class _MessagingHomeScreenState extends State<MessagingHomeScreen> {
                                   child: Text(
                                     peer.displayName.isNotEmpty
                                         ? peer.displayName.characters.first
-                                        : '؟',
+                                        : 'messaging.unknown_initial'.tr(),
                                     style: Theme.of(context)
                                         .textTheme
                                         .titleMedium
@@ -209,7 +202,7 @@ class _MessagingHomeScreenState extends State<MessagingHomeScreen> {
                                                     BorderRadius.circular(8.r),
                                               ),
                                               child: Text(
-                                                'پزشک',
+                                                'messaging.doctor_badge'.tr(),
                                                 style: TextStyle(
                                                   fontSize: 10.sp,
                                                   color: cs.primary,
@@ -222,7 +215,8 @@ class _MessagingHomeScreenState extends State<MessagingHomeScreen> {
                                       SizedBox(height: 8.h),
                                       Text(
                                         lastMsg?.inboxPreviewText ??
-                                            'گفت‌وگو آغاز شده است',
+                                            'messaging.conversation_started'
+                                                .tr(),
                                         overflow: TextOverflow.ellipsis,
                                         maxLines: 1,
                                         style: Theme.of(context)

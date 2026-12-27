@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart';
@@ -30,7 +31,7 @@ class WorkingWeekSummaryStrip extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'پوشش هفتگی نوبت‌دهی',
+            'provider_services.weekly_coverage_title'.tr(),
             style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
           SizedBox(height: 10.h),
@@ -115,7 +116,7 @@ class WorkingHourCard extends StatelessWidget {
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  active ? 'فعال' : 'غیرفعال',
+                  active ? 'active'.tr() : 'inactive'.tr(),
                   style: textTheme.labelSmall?.copyWith(
                     color: active
                         ? AppColors.statusConfirmedFg
@@ -166,7 +167,7 @@ class WorkingHourCard extends StatelessWidget {
               children: [
                 IconButton(
                   onPressed: onEdit,
-                  tooltip: 'ویرایش ساعت کاری',
+                  tooltip: 'provider_services.edit_working_hour'.tr(),
                   icon: Icon(
                     Icons.edit_outlined,
                     size: 20.r,

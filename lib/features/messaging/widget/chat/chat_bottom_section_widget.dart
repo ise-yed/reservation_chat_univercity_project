@@ -12,12 +12,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:record/record.dart';
 import 'package:reservation_chat_univercity_project/core/utils/image_handler.dart';
 import 'package:reservation_chat_univercity_project/core/utils/snakbar.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/main_textfield.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/bloc/chat_bloc.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:record/record.dart';
 import 'package:toastification/toastification.dart';
 
 class ChatBottomSectionChat extends StatefulWidget {
@@ -111,9 +111,7 @@ class _ChatBottomSectionChatState extends State<ChatBottomSectionChat> {
             children: [
               ListTile(
                 leading: const Icon(Icons.photo_library_outlined),
-                title: const Text(
-                  'ارسال تصویر (JPG / PNG / WEBP - حداکثر ۵ مگابایت)',
-                ),
+                title: Text('messaging.attach_image_option'.tr()),
                 onTap: () {
                   Navigator.of(ctx).pop();
                   _pickImage();
@@ -121,9 +119,7 @@ class _ChatBottomSectionChatState extends State<ChatBottomSectionChat> {
               ),
               ListTile(
                 leading: const Icon(Icons.picture_as_pdf_outlined),
-                title: const Text(
-                  'ارسال مدرک یا آزمایش (PDF - حداکثر ۱۰ مگابایت)',
-                ),
+                title: Text('messaging.attach_pdf_option'.tr()),
                 onTap: () {
                   Navigator.of(ctx).pop();
                   _pickPdfDocument();
@@ -164,8 +160,8 @@ class _ChatBottomSectionChatState extends State<ChatBottomSectionChat> {
         if (!mounted) return;
         showCustomSnackBar(
           context: context,
-          title: 'خطا',
-          content: 'دسترسی به میکروفون داده نشده است.',
+          title: 'error_title'.tr(),
+          content: 'messaging.mic_permission_denied'.tr(),
           status: ToastificationType.error,
         );
         return;
@@ -215,7 +211,7 @@ class _ChatBottomSectionChatState extends State<ChatBottomSectionChat> {
       if (!mounted) return;
       showCustomSnackBar(
         context: context,
-        title: 'خطا',
+        title: 'error_title'.tr(),
         content: e.toString(),
         status: ToastificationType.error,
       );
@@ -263,10 +259,10 @@ class _ChatBottomSectionChatState extends State<ChatBottomSectionChat> {
 
   String _resolveLockBannerMessage(String? reason) {
     return switch (reason) {
-      'not_started' => 'زمان نوبت آنلاین شما هنوز فرا نرسیده است. در زمان شروع نوبت، ارسال پیام فعال خواهد شد.',
-      'pending' => 'نوبت شما در انتظار تأیید است. پس از تأیید و شروع زمان نوبت می‌توانید پیام ارسال کنید.',
-      'cancelled' => 'این نوبت لغو شده است.',
-      _ => 'زمان ویزیت آنلاین شما به پایان رسیده است. شما همچنان می‌توانید پیام‌ها و نسخه‌های پزشک را دریافت کنید، اما برای ارسال پیام جدید یا جواب آزمایش، نوبت جدیدی رزرو نمایید.',
+      'not_started' => 'messaging.lock_not_started'.tr(),
+      'pending' => 'messaging.lock_pending'.tr(),
+      'cancelled' => 'messaging.lock_cancelled'.tr(),
+      _ => 'messaging.lock_ended'.tr(),
     };
   }
 
@@ -307,7 +303,7 @@ class _ChatBottomSectionChatState extends State<ChatBottomSectionChat> {
                 width: double.infinity,
                 child: OutlinedButton(
                   onPressed: widget.onBookNewAppointmentTap,
-                  child: const Text('رزرو نوبت مجدد با این پزشک'),
+                  child: Text('messaging.book_again_btn'.tr()),
                 ),
               ),
             ],

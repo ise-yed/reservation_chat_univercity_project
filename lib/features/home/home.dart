@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart' as ui;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -14,7 +16,6 @@ import 'package:reservation_chat_univercity_project/features/home/services/model
 import 'package:reservation_chat_univercity_project/features/home/specialty_doctors_screen.dart';
 import 'package:reservation_chat_univercity_project/features/profile/bloc/profile_bloc.dart';
 import 'package:reservation_chat_univercity_project/features/profile/screens/notification_screen.dart';
-import 'package:reservation_chat_univercity_project/features/profile/screens/profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -47,85 +48,72 @@ class _HomeScreenState extends State<HomeScreen>
     super.dispose();
   }
 
-  // String _toPersianDigits(String input) {
-  //   const english = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-  //   const persian = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-  //   String output = input;
-  //   for (int i = 0; i < english.length; i++) {
-  //     output = output.replaceAll(english[i], persian[i]);
-  //   }
-  //   return output;
-  // }
-
   @override
   Widget build(BuildContext context) {
     return BlocProvider<HomeBloc>.value(
       value: _homeBloc,
-      child: Directionality(
-        textDirection: TextDirection.rtl,
-        child: Scaffold(
-          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          body: Column(
-            children: [
-              _buildTopHeader(context),
-              Expanded(
-                child: BlocBuilder<HomeBloc, HomeState>(
-                  buildWhen: (previous, current) =>
-                      current is HomeDataLoadingState ||
-                      current is HomeDataSuccessState ||
-                      current is HomeDataFailedState,
-                  builder: (context, state) {
-                    if (state is HomeDataLoadingState || state is HomeInitial) {
-                      return GlobalLoadingSection();
-                    }
+      child: Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        body: Column(
+          children: [
+            _buildTopHeader(context),
+            Expanded(
+              child: BlocBuilder<HomeBloc, HomeState>(
+                buildWhen: (previous, current) =>
+                    current is HomeDataLoadingState ||
+                    current is HomeDataSuccessState ||
+                    current is HomeDataFailedState,
+                builder: (context, state) {
+                  if (state is HomeDataLoadingState || state is HomeInitial) {
+                    return GlobalLoadingSection();
+                  }
 
-                    if (state is HomeDataFailedState) {
-                      return GlobalErrorSection(
-                        message: state.message,
-                        onRetry: () {
-                          _homeBloc.add(GetHomeDataEvent(pageSize: 10));
-                        },
-                      );
-                    }
+                  if (state is HomeDataFailedState) {
+                    return GlobalErrorSection(
+                      message: state.message,
+                      onRetry: () {
+                        _homeBloc.add(GetHomeDataEvent(pageSize: 10));
+                      },
+                    );
+                  }
 
-                    if (state is HomeDataSuccessState) {
-                      final categories = state.categories;
-                      final providers = state.providersResponse.results;
-                      final totalProvidersCount = state.providersResponse.count;
+                  if (state is HomeDataSuccessState) {
+                    final categories = state.categories;
+                    final providers = state.providersResponse.results;
+                    final totalProvidersCount = state.providersResponse.count;
 
-                      return RefreshIndicator(
-                        backgroundColor: Theme.of(context).colorScheme.primary,
-                        color: Colors.white,
-                        onRefresh: () async {
-                          _homeBloc.add(GetHomeDataEvent(pageSize: 10));
-                        },
-                        child: SingleChildScrollView(
-                          physics: const AlwaysScrollableScrollPhysics(
-                            parent: BouncingScrollPhysics(),
-                          ),
-                          padding: EdgeInsets.only(bottom: 96.h),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _buildSpecialtiesSection(context, categories),
-                              _buildUrgentConsultationBanner(context),
-                              _buildDoctorsListSection(
-                                context,
-                                providers: providers,
-                                totalCount: totalProvidersCount,
-                              ),
-                            ],
-                          ),
+                    return RefreshIndicator(
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      color: Colors.white,
+                      onRefresh: () async {
+                        _homeBloc.add(GetHomeDataEvent(pageSize: 10));
+                      },
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(
+                          parent: BouncingScrollPhysics(),
                         ),
-                      );
-                    }
+                        padding: EdgeInsets.only(bottom: 96.h),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildSpecialtiesSection(context, categories),
+                            _buildUrgentConsultationBanner(context),
+                            _buildDoctorsListSection(
+                              context,
+                              providers: providers,
+                              totalCount: totalProvidersCount,
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
 
-                    return const SizedBox.shrink();
-                  },
-                ),
+                  return const SizedBox.shrink();
+                },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -135,8 +123,6 @@ class _HomeScreenState extends State<HomeScreen>
   // ۱. هدر بالای صفحه (Header)
   // ---------------------------------------------------------------------------
   Widget _buildTopHeader(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     final String userName =
         (currentUserModel.fullName != null &&
             currentUserModel.fullName!.trim().isNotEmpty)
@@ -145,16 +131,12 @@ class _HomeScreenState extends State<HomeScreen>
                   currentUserModel.firstName!.trim().isNotEmpty)
               ? '${currentUserModel.firstName ?? ''} ${currentUserModel.lastName ?? ''}'
                     .trim()
-              : 'کاربر گرامی');
-
-    final String userInitial = userName.isNotEmpty
-        ? userName.substring(0, 1)
-        : 'ک';
+              : 'home.dear_user'.tr());
 
     return SafeArea(
       bottom: false,
       child: RemindersAppbarWidget(
-        title: 'روزبخیر، $userName',
+        title: 'home.greeting'.tr(namedArgs: {'name': userName}),
         leadingIcon: Container(
           width: 34.r,
           height: 34.r,
@@ -187,7 +169,6 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                 ),
               ),
-              // if (hasBadge)
               BlocBuilder<ProfileBloc, ProfileState>(
                 buildWhen: (previous, current) =>
                     current is NotificationDataSuccessState ||
@@ -225,115 +206,17 @@ class _HomeScreenState extends State<HomeScreen>
           ),
         ),
       ),
-      //  Container(
-      //   height: 64.h,
-      //   padding: EdgeInsets.symmetric(horizontal: 16.w),
-      //   child: Row(
-      //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      //     children: [
-      //       Expanded(
-      //         child: Row(
-      //           children: [
-      //             Container(
-      //               width: 34.r,
-      //               height: 34.r,
-      //               decoration: BoxDecoration(
-      //                 color: AppColors.primary50,
-      //                 borderRadius: BorderRadius.circular(10.r),
-      //               ),
-      //               alignment: Alignment.center,
-      //               child: Icon(
-      //                 Icons.local_hospital_rounded,
-      //                 color: AppColors.primary500,
-      //                 size: 22.r,
-      //               ),
-      //             ),
-      //             SizedBox(width: 5.w),
-      //             Text(
-      //               'روزبخیر، $userName',
-      //               maxLines: 1,
-      //               overflow: TextOverflow.ellipsis,
-      //               style: textTheme.bodySmall?.copyWith(
-      //                 color: AppColors.outline,
-      //               ),
-      //             ),
-      //           ],
-      //         ),
-      //       ),
-      //       GestureDetector(
-      //         onTap: () {
-      //           goScreen(context: context, screen: NotificationScreen());
-      //         },
-      //         child: Stack(
-      //           children: [
-      //             SizedBox(
-      //               height: 28.h,
-      //               child: SvgPicture.asset(
-      //                 "assets/icons/notification.svg",
-      //                 width: 24.w,
-      //                 height: 24.h,
-      //                 colorFilter: ColorFilter.mode(
-      //                   Theme.of(context).colorScheme.onSurface,
-      //                   BlendMode.srcIn,
-      //                 ),
-      //               ),
-      //             ),
-      //             // if (hasBadge)
-      //             BlocBuilder<ProfileBloc, ProfileState>(
-      //               buildWhen: (previous, current) =>
-      //                   current is NotificationDataSuccessState ||
-      //                   current is NotificationDataLoadingState ||
-      //                   current is NotificationDataFailedState,
-      //               builder: (context, state) {
-      //                 if (state is NotificationDataSuccessState) {
-      //                   bool hasBadge =
-      //                       (state.notificationModel != null &&
-      //                       state.notificationModel!.unseen != 0);
-      //                   return hasBadge
-      //                       ? Positioned(
-      //                           right: 1.w,
-      //                           top: 0.h,
-      //                           child: Container(
-      //                             width: 11.w,
-      //                             height: 11.h,
-      //                             decoration: BoxDecoration(
-      //                               color: Theme.of(context)
-      //                                   .colorScheme
-      //                                   .primary,
-      //                               shape: BoxShape.circle,
-      //                               border: Border.all(
-      //                                 color: Theme.of(context)
-      //                                     .colorScheme
-      //                                     .shadow,
-      //                                 width: 1.5,
-      //                               ),
-      //                             ),
-      //                           ),
-      //                         )
-      //                       : SizedBox.shrink();
-      //                 } else {
-      //                   return SizedBox.shrink();
-      //                 }
-      //               },
-      //             ),
-      //           ],
-      //         ),
-      //       ),
-      //     ],
-      //   ),
-      // ),
     );
   }
 
   // ---------------------------------------------------------------------------
-  // ۲. بخش دسته‌بندی تخصص‌ها (Grid 4 ستونه متصل به GET /api/v1/categories/)
+  // ۲. بخش دسته‌بندی تخصص‌ها
   // ---------------------------------------------------------------------------
   Widget _buildSpecialtiesSection(
     BuildContext context,
     List<CategoryModel> categories,
   ) {
     final textTheme = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
 
     return Padding(
       padding: EdgeInsets.only(top: 16.h),
@@ -353,7 +236,7 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
                 SizedBox(width: 6.w),
                 Text(
-                  'دسته‌بندی تخصص‌ها',
+                  'home.specialties_title'.tr(),
                   style: textTheme.headlineMedium?.copyWith(
                     fontSize: 16.5.sp,
                     fontWeight: FontWeight.w700,
@@ -366,7 +249,7 @@ class _HomeScreenState extends State<HomeScreen>
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
               child: Text(
-                'دسته‌بندی تخصصی ثبت نشده است.',
+                'home.no_specialties'.tr(),
                 style: textTheme.bodySmall?.copyWith(color: AppColors.outline),
               ),
             )
@@ -464,7 +347,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   // ---------------------------------------------------------------------------
-  // ۳. بنر گرادینت مشاوره فوری پزشکی متنی و تلفنی
+  // ۳. بنر گرادینت مشاوره فوری پزشکی متنی و صوتی
   // ---------------------------------------------------------------------------
   Widget _buildUrgentConsultationBanner(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -477,8 +360,8 @@ class _HomeScreenState extends State<HomeScreen>
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16.r),
           gradient: const LinearGradient(
-            begin: Alignment.centerRight,
-            end: Alignment.centerLeft,
+            begin: AlignmentDirectional.centerStart,
+            end: AlignmentDirectional.centerEnd,
             colors: [
               AppColors.primary500,
               AppColors.primary400,
@@ -495,8 +378,8 @@ class _HomeScreenState extends State<HomeScreen>
         ),
         child: Stack(
           children: [
-            Positioned(
-              left: -24.r,
+            PositionedDirectional(
+              end: -24.r,
               bottom: -24.r,
               child: IgnorePointer(
                 child: Container(
@@ -545,7 +428,7 @@ class _HomeScreenState extends State<HomeScreen>
                               ),
                               SizedBox(width: 6.w),
                               Text(
-                                'پاسخگویی سریع ۲۴ ساعته',
+                                'home.urgent_banner_badge'.tr(),
                                 style: textTheme.titleSmall?.copyWith(
                                   color: AppColors.text700Dark,
                                 ),
@@ -555,7 +438,7 @@ class _HomeScreenState extends State<HomeScreen>
                         ),
                         SizedBox(height: 6.h),
                         Text(
-                          'مشاوره فوری پزشکی متنی و صوتی',
+                          'home.urgent_banner_title'.tr(),
                           style: textTheme.headlineMedium?.copyWith(
                             fontSize: 16.sp,
                             fontWeight: FontWeight.w700,
@@ -564,7 +447,7 @@ class _HomeScreenState extends State<HomeScreen>
                         ),
                         SizedBox(height: 4.h),
                         Text(
-                          'ارتباط مستقیم با برترین پزشکان شیفت بدون نیاز به معطلی در مطب',
+                          'home.urgent_banner_subtitle'.tr(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.bodySmall?.copyWith(
@@ -599,7 +482,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   // ---------------------------------------------------------------------------
-  // ۴. لیست پزشکان برتر و متخصصان در دسترس (متصل به GET /api/v1/providers/)
+  // ۴. لیست پزشکان برتر و متخصصان در دسترس
   // ---------------------------------------------------------------------------
   Widget _buildDoctorsListSection(
     BuildContext context, {
@@ -608,6 +491,7 @@ class _HomeScreenState extends State<HomeScreen>
   }) {
     final textTheme = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
+    final bool isRTL = Directionality.of(context) == ui.TextDirection.rtl;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 16.h),
@@ -628,7 +512,7 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                   SizedBox(width: 6.w),
                   Text(
-                    'پزشکان برتر ',
+                    'home.top_doctors_title'.tr(),
                     style: textTheme.headlineMedium?.copyWith(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w700,
@@ -641,9 +525,9 @@ class _HomeScreenState extends State<HomeScreen>
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (_) => const SpecialtyDoctorsScreen(
+                      builder: (_) => SpecialtyDoctorsScreen(
                         specialtyId: "",
-                        specialtyTitle: 'همه پزشکان و متخصصان',
+                        specialtyTitle: 'home.all_doctors_title'.tr(),
                       ),
                     ),
                   );
@@ -653,19 +537,18 @@ class _HomeScreenState extends State<HomeScreen>
                   child: Row(
                     children: [
                       Text(
-                        'مشاهده همه',
+                        'home.view_all'.tr(),
                         style: textTheme.labelMedium?.copyWith(
                           color: AppColors.primary500,
                         ),
                       ),
                       SizedBox(width: 3.w),
-                      RotatedBox(
-                        quarterTurns: 2,
-                        child: Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 14.r,
-                          color: AppColors.primary500,
-                        ),
+                      Icon(
+                        isRTL
+                            ? Icons.chevron_left_rounded
+                            : Icons.chevron_right_rounded,
+                        size: 18.r,
+                        color: AppColors.primary500,
                       ),
                     ],
                   ),
@@ -684,7 +567,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
               alignment: Alignment.center,
               child: Text(
-                'در حال حاضر پزشک فعالی یافت نشد.',
+                'home.no_active_doctors'.tr(),
                 style: textTheme.bodyMedium?.copyWith(
                   color: cs.onSurfaceVariant,
                 ),
@@ -711,10 +594,11 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _buildDoctorCard(BuildContext context, ProviderProfileModel doc) {
     final textTheme = Theme.of(context).textTheme;
+    final bool isRTL = Directionality.of(context) == ui.TextDirection.rtl;
     final bool isBookmarked = _bookmarkedIds.contains(doc.id);
     final String initial = doc.user.fullName.trim().isNotEmpty
         ? doc.user.fullName.trim().substring(0, 1)
-        : 'پ';
+        : 'booking.default_doctor_initial'.tr();
     final cs = Theme.of(context).colorScheme;
 
     return Container(
@@ -734,7 +618,6 @@ class _HomeScreenState extends State<HomeScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ردیف بالا: آواتار، نام، تخصص، کلینیک و دکمه نشان کردن (بدون امتیاز، کد نظام پزشکی و نقطه آنلاین)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -845,7 +728,6 @@ class _HomeScreenState extends State<HomeScreen>
           ),
           SizedBox(height: 12.h),
 
-          // ردیف پایین: مدت زمان پیش‌فرض ویزیت و دکمه دریافت نوبت
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -860,7 +742,12 @@ class _HomeScreenState extends State<HomeScreen>
                     SizedBox(width: 6.w),
                     Expanded(
                       child: Text(
-                        'مدت زمان پایه ویزیت: ${doc.defaultSlotDurationMinutes.toString()} دقیقه',
+                        'home.base_visit_duration'.tr(
+                          namedArgs: {
+                            'minutes': doc.defaultSlotDurationMinutes
+                                .toString(),
+                          },
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.bodySmall?.copyWith(
@@ -895,14 +782,16 @@ class _HomeScreenState extends State<HomeScreen>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'دریافت نوبت',
+                          'home.book_now_btn'.tr(),
                           style: textTheme.labelMedium?.copyWith(
                             color: AppColors.text700Dark,
                           ),
                         ),
                         SizedBox(width: 4.w),
                         Icon(
-                          Icons.chevron_left_rounded,
+                          isRTL
+                              ? Icons.chevron_left_rounded
+                              : Icons.chevron_right_rounded,
                           size: 18.r,
                           color: AppColors.text700Dark,
                         ),
@@ -950,7 +839,7 @@ class _HomeScreenState extends State<HomeScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'پشتیبانی ۲۴ ساعته درمان‌یار',
+                  'home.support_card_title'.tr(),
                   style: textTheme.labelMedium?.copyWith(
                     color: cs.onSurface,
                     fontWeight: FontWeight.w700,
@@ -958,7 +847,7 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  'امکان لغو نوبت تا پیش از ساعت شروع ویزیت و بازگشت کامل وجه طبق قوانین کلینیک فراهم است.',
+                  'home.support_card_desc'.tr(),
                   style: textTheme.bodySmall?.copyWith(
                     color: cs.onSurfaceVariant,
                     height: 1.5,

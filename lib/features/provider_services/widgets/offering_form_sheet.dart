@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -144,9 +145,10 @@ class _OfferingFormSheetState extends State<OfferingFormSheet> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ProviderSheetHeader(
-                    title: _isEditing ? 'ویرایش خدمت' : 'تعریف خدمت جدید',
-                    subtitle:
-                        'عنوان، نوع ویزیت، مدت و تعرفه خدمت را مشخص کنید.',
+                    title: _isEditing
+                        ? 'provider_services.edit_offering_title'.tr()
+                        : 'provider_services.create_offering_title'.tr(),
+                    subtitle: 'provider_services.offering_form_subtitle'.tr(),
                   ),
                   if (_errorMessage != null) ...[
                     SizedBox(height: 10.h),
@@ -156,36 +158,38 @@ class _OfferingFormSheetState extends State<OfferingFormSheet> {
                   TextFormField(
                     controller: _titleController,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'عنوان خدمت *',
-                      hintText: 'مثلاً ویزیت تخصصی قلب یا مشاوره آنلاین',
+                    decoration: InputDecoration(
+                      labelText: 'provider_services.offering_title_label'.tr(),
+                      hintText: 'provider_services.offering_title_hint'.tr(),
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'وارد کردن عنوان خدمت الزامی است.';
+                        return 'provider_services.offering_title_required'.tr();
                       }
                       return null;
                     },
                   ),
                   SizedBox(height: 14.h),
                   Text(
-                    'نوع ارائه خدمت',
+                    'provider_services.visit_mode_label'.tr(),
                     style: textTheme.labelLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   SizedBox(height: 8.h),
                   SegmentedButton<VisitModeType>(
-                    segments: const [
+                    segments: [
                       ButtonSegment<VisitModeType>(
                         value: VisitModeType.inPerson,
-                        icon: Icon(Icons.location_on_outlined),
-                        label: Text('ویزیت حضوری'),
+                        icon: const Icon(Icons.location_on_outlined),
+                        label: Text('appointments.mode_in_person'.tr()),
                       ),
                       ButtonSegment<VisitModeType>(
                         value: VisitModeType.onlineChat,
-                        icon: Icon(Icons.chat_bubble_outline_rounded),
-                        label: Text('مشاوره آنلاین'),
+                        icon: const Icon(Icons.chat_bubble_outline_rounded),
+                        label: Text(
+                          'provider_services.mode_online_consultation'.tr(),
+                        ),
                       ),
                     ],
                     selected: {_visitMode},
@@ -197,13 +201,16 @@ class _OfferingFormSheetState extends State<OfferingFormSheet> {
                     SizedBox(height: 14.h),
                     DropdownButtonFormField<String?>(
                       initialValue: _selectedSpecialtyId,
-                      decoration: const InputDecoration(
-                        labelText: 'تخصص مرتبط (اختیاری)',
+                      decoration: InputDecoration(
+                        labelText: 'provider_services.related_specialty_label'
+                            .tr(),
                       ),
                       items: [
-                        const DropdownMenuItem<String?>(
+                        DropdownMenuItem<String?>(
                           value: null,
-                          child: Text('بدون دسته‌بندی تخصصی'),
+                          child: Text(
+                            'provider_services.no_specialty_category'.tr(),
+                          ),
                         ),
                         ...widget.categories.map(
                           (cat) => DropdownMenuItem<String?>(
@@ -227,14 +234,16 @@ class _OfferingFormSheetState extends State<OfferingFormSheet> {
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
                           ],
-                          decoration: const InputDecoration(
-                            labelText: 'تعرفه (تومان) *',
-                            hintText: '۰ برای رایگان',
+                          decoration: InputDecoration(
+                            labelText: 'provider_services.price_toman_label'
+                                .tr(),
+                            hintText: 'provider_services.price_free_hint'.tr(),
                           ),
                           validator: (value) {
                             final parsed = int.tryParse(value?.trim() ?? '');
                             if (parsed == null || parsed < 0) {
-                              return 'مبلغ معتبر نیست.';
+                              return 'provider_services.invalid_price_error'
+                                  .tr();
                             }
                             return null;
                           },
@@ -248,13 +257,15 @@ class _OfferingFormSheetState extends State<OfferingFormSheet> {
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
                           ],
-                          decoration: const InputDecoration(
-                            labelText: 'مدت زمان (دقیقه) *',
+                          decoration: InputDecoration(
+                            labelText:
+                                'provider_services.duration_minutes_label'.tr(),
                           ),
                           validator: (value) {
                             final parsed = int.tryParse(value?.trim() ?? '');
                             if (parsed == null || parsed < 1 || parsed > 480) {
-                              return 'بین ۱ تا ۴۸۰ دقیقه';
+                              return 'provider_services.duration_range_error'
+                                  .tr();
                             }
                             return null;
                           },
@@ -272,9 +283,10 @@ class _OfferingFormSheetState extends State<OfferingFormSheet> {
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
                           ],
-                          decoration: const InputDecoration(
-                            labelText: 'زمان آماده‌سازی قبل',
-                            suffixText: 'دقیقه',
+                          decoration: InputDecoration(
+                            labelText: 'provider_services.buffer_before_label'
+                                .tr(),
+                            suffixText: 'minute'.tr(),
                           ),
                           validator: _validateBuffer,
                         ),
@@ -287,9 +299,10 @@ class _OfferingFormSheetState extends State<OfferingFormSheet> {
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
                           ],
-                          decoration: const InputDecoration(
-                            labelText: 'استراحت بعد ویزیت',
-                            suffixText: 'دقیقه',
+                          decoration: InputDecoration(
+                            labelText: 'provider_services.buffer_after_label'
+                                .tr(),
+                            suffixText: 'minute'.tr(),
                           ),
                           validator: _validateBuffer,
                         ),
@@ -301,17 +314,17 @@ class _OfferingFormSheetState extends State<OfferingFormSheet> {
                     controller: _descriptionController,
                     maxLines: 3,
                     minLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'توضیحات خدمت (اختیاری)',
-                      hintText: 'نکاتی که بیمار پیش از رزرو باید بداند...',
+                    decoration: InputDecoration(
+                      labelText: 'provider_services.offering_desc_label'.tr(),
+                      hintText: 'provider_services.offering_desc_hint'.tr(),
                     ),
                   ),
                   SizedBox(height: 8.h),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('نیازمند تأیید دستی پزشک'),
+                    title: Text('provider_services.manual_approval_title'.tr()),
                     subtitle: Text(
-                      'پیش از نهایی شدن نوبت، درخواست برای تأیید به شما ارسال شود.',
+                      'provider_services.manual_approval_subtitle'.tr(),
                       style: textTheme.bodySmall?.copyWith(
                         color: cs.onSurfaceVariant,
                       ),
@@ -322,14 +335,18 @@ class _OfferingFormSheetState extends State<OfferingFormSheet> {
                   ),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('خدمت فعال و قابل رزرو باشد'),
+                    title: Text(
+                      'provider_services.offering_active_switch'.tr(),
+                    ),
                     value: _isActive,
                     activeTrackColor: AppColors.primary500,
                     onChanged: (v) => setState(() => _isActive = v),
                   ),
                   SizedBox(height: 16.h),
                   ProviderPrimaryButton(
-                    label: _isEditing ? 'ذخیره تغییرات' : 'ثبت خدمت',
+                    label: _isEditing
+                        ? 'save_changes'.tr()
+                        : 'provider_services.create_offering_btn'.tr(),
                     isLoading: isSubmitting,
                     onPressed: _submit,
                   ),
@@ -347,7 +364,7 @@ class _OfferingFormSheetState extends State<OfferingFormSheet> {
     if (trimmed.isEmpty) return null;
     final parsed = int.tryParse(trimmed);
     if (parsed == null || parsed < 0 || parsed > 240) {
-      return '۰ تا ۲۴۰ دقیقه';
+      return 'provider_services.buffer_range_error'.tr();
     }
     return null;
   }

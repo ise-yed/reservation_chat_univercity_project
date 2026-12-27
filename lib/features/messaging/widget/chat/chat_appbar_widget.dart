@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart' as ui;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -54,7 +55,9 @@ class ChatAppbarWidget extends StatelessWidget {
             radius: 24.r,
             backgroundColor: cs.primaryContainer,
             child: Text(
-              title.isNotEmpty ? title.characters.first : '؟',
+              title.isNotEmpty
+                  ? title.characters.first
+                  : 'messaging.unknown_initial'.tr(),
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: cs.onPrimaryContainer,
                 fontWeight: FontWeight.bold,
@@ -102,7 +105,7 @@ class ChatAppbarWidget extends StatelessWidget {
                     )
                   : Icon(Icons.check_circle_outline, size: 16.sp),
               label: Text(
-                'پایان ویزیت',
+                'messaging.end_visit_btn'.tr(),
                 style: TextStyle(
                   fontSize: 11.5.sp,
                   fontWeight: FontWeight.w600,
@@ -120,25 +123,25 @@ class ChatAppbarWidget extends StatelessWidget {
     switch (status) {
       case ChatHeaderStatus.typing:
         return Text(
-          'در حال نوشتن...',
+          'messaging.status_typing'.tr(),
           style: Theme.of(context).textTheme.bodyMedium!
               .copyWith(fontSize: 12.sp, color: cs.primary),
         );
       case ChatHeaderStatus.connecting:
         return Text(
-          'در حال اتصال...',
+          'messaging.status_connecting'.tr(),
           style: Theme.of(context).textTheme.bodyMedium!
               .copyWith(fontSize: 12.sp, color: cs.primary),
         );
       case ChatHeaderStatus.disconnected:
         return Text(
-          'در انتظار اتصال مجدد...',
+          'messaging.status_reconnecting'.tr(),
           style: Theme.of(context).textTheme.bodyMedium!
               .copyWith(fontSize: 12.sp, color: cs.error),
         );
       case ChatHeaderStatus.connected:
         return Text(
-          subtitleRole ?? 'گفت‌وگوی پزشکی',
+          subtitleRole ?? 'messaging.medical_chat'.tr(),
           style: Theme.of(context).textTheme.bodyMedium!
               .copyWith(fontSize: 12.sp),
         );
@@ -149,21 +152,19 @@ class ChatAppbarWidget extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('پایان ویزیت آنلاین'),
-        content: const Text(
-          'آیا از خاتمه این ویزیت آنلاین اطمینان دارید؟ پس از تایید، امکان ارسال پیام توسط بیمار بسته می‌شود اما شما همچنان می‌توانید پیام یا کد نسخه ارسال کنید.',
-        ),
+        title: Text('messaging.end_visit_dialog_title'.tr()),
+        content: Text('messaging.end_visit_dialog_desc'.tr()),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('انصراف'),
+            child: Text('cancel'.tr()),
           ),
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
               onCompleteVisit?.call();
             },
-            child: const Text('تایید و پایان ویزیت'),
+            child: Text('messaging.confirm_end_visit_btn'.tr()),
           ),
         ],
       ),

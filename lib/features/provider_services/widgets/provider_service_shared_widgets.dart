@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart';
@@ -49,7 +50,7 @@ class ProviderStatusChip extends StatelessWidget {
   }
 }
 
-/// Section header with title, Persian item count, and optional action button.
+/// Section header with title, localized item count, and optional action button.
 class ProviderSectionHeaderRow extends StatelessWidget {
   final String title;
   final int count;
@@ -67,6 +68,11 @@ class ProviderSectionHeaderRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final bool isFa = context.locale.languageCode == 'fa';
+    final countText = isFa
+        ? toPersianDigits(count.toString())
+        : count.toString();
+
     return Row(
       children: [
         Expanded(
@@ -86,7 +92,7 @@ class ProviderSectionHeaderRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Text(
-                  toPersianDigits(count.toString()),
+                  countText,
                   style: textTheme.labelMedium?.copyWith(
                     color: AppColors.primary500,
                     fontWeight: FontWeight.w700,
@@ -211,6 +217,10 @@ class ProviderProfileHeaderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
+    final bool isFa = context.locale.languageCode == 'fa';
+    final slotMinutesText = isFa
+        ? toPersianDigits(profile.defaultSlotDurationMinutes.toString())
+        : profile.defaultSlotDurationMinutes.toString();
 
     return Container(
       padding: EdgeInsets.all(14.r),
@@ -269,7 +279,7 @@ class ProviderProfileHeaderCard extends StatelessWidget {
               ),
               IconButton(
                 onPressed: onEditSettings,
-                tooltip: 'تنظیمات پایه زمان‌بندی',
+                tooltip: 'provider_services.base_schedule_settings'.tr(),
                 icon: Icon(
                   Icons.tune_rounded,
                   color: Theme.of(context).canvasColor,
@@ -290,16 +300,17 @@ class ProviderProfileHeaderCard extends StatelessWidget {
             runSpacing: 6.h,
             children: [
               ProviderStatusChip(
-                label:
-                    'مدت پایه اسلات: ${toPersianDigits(profile.defaultSlotDurationMinutes.toString())} دقیقه',
+                label: 'provider_services.base_slot_duration'.tr(
+                  namedArgs: {'minutes': slotMinutesText},
+                ),
                 fgColor: AppColors.primary500,
                 bgColor: AppColors.primary50,
                 icon: Icons.schedule_rounded,
               ),
               ProviderStatusChip(
                 label: canManageOfferings
-                    ? 'دسترسی کامل خدمات و تعرفه'
-                    : 'مدیریت زمان‌بندی و مرخصی',
+                    ? 'provider_services.full_offerings_access'.tr()
+                    : 'provider_services.schedule_and_timeoff_access'.tr(),
                 fgColor: canManageOfferings
                     ? AppColors.statusConfirmedFg
                     : cs.onSurfaceVariant,
@@ -369,7 +380,7 @@ class ProviderProfileSwitcherBar extends StatelessWidget {
   }
 }
 
-/// Standard modal bottom sheet header matching the app's RTL design system.
+/// Standard modal bottom sheet header matching the app's design system.
 class ProviderSheetHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -403,10 +414,7 @@ class ProviderSheetHeader extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: textTheme.titleLarge?.copyWith(
-                      fontSize: 18.sp,
-                      // fontWeight: FontWeight.w,
-                    ),
+                    style: textTheme.titleLarge?.copyWith(fontSize: 18.sp),
                   ),
                   if (subtitle != null && subtitle!.isNotEmpty) ...[
                     SizedBox(height: 6.h),
@@ -513,7 +521,7 @@ class ProviderPrimaryButton extends StatelessWidget {
   }
 }
 
-/// Shows the app-consistent Persian bottom sheet wrapper.
+/// Shows the app-consistent modal bottom sheet wrapper.
 Future<T?> showProviderModalSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -527,7 +535,6 @@ Future<T?> showProviderModalSheet<T>({
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
     ),
-    builder: (ctx) =>
-        Directionality(textDirection: TextDirection.rtl, child: builder(ctx)),
+    builder: builder,
   );
 }

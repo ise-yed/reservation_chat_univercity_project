@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart';
@@ -100,225 +101,190 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
     final textTheme = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: AppBar(
-          backgroundColor: cs.surfaceContainerLowest,
-          elevation: 0,
-          title: Text(
-            'درگاه پرداخت اینترنتی',
-            style: textTheme.headlineMedium?.copyWith(
-              fontSize: 16.5.sp,
-              fontWeight: FontWeight.w700,
-              color: cs.onSurface,
-            ),
-          ),
-          leading: IconButton(
-            icon: Icon(Icons.close_rounded, color: cs.onSurface),
-            onPressed: () => Navigator.of(context).pop(_resultStatus == 'paid'),
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(
+        backgroundColor: cs.surfaceContainerLowest,
+        elevation: 0,
+        title: Text(
+          'payment.gateway_title'.tr(),
+          style: textTheme.headlineMedium?.copyWith(
+            fontSize: 16.5.sp,
+            fontWeight: FontWeight.w700,
+            color: cs.onSurface,
           ),
         ),
-        body: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.all(20.r),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // کارت خلاصه تراکنش
-                Container(
-                  padding: EdgeInsets.all(18.r),
-                  decoration: BoxDecoration(
-                    color: cs.surfaceContainerLowest,
-                    borderRadius: BorderRadius.circular(16.r),
-                    border: Border.all(color: AppColors.text200Light),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 44.r,
-                            height: 44.r,
-                            decoration: BoxDecoration(
-                              color: AppColors.primary50,
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
-                            alignment: Alignment.center,
-                            child: Icon(
-                              Icons.security_rounded,
-                              color: AppColors.primary500,
-                              size: 24.r,
-                            ),
+        leading: IconButton(
+          icon: Icon(Icons.close_rounded, color: cs.onSurface),
+          onPressed: () => Navigator.of(context).pop(_resultStatus == 'paid'),
+        ),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(20.r),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // کارت خلاصه تراکنش
+              Container(
+                padding: EdgeInsets.all(18.r),
+                decoration: BoxDecoration(
+                  color: cs.surfaceContainerLowest,
+                  borderRadius: BorderRadius.circular(16.r),
+                  border: Border.all(color: AppColors.text200Light),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 44.r,
+                          height: 44.r,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary50,
+                            borderRadius: BorderRadius.circular(12.r),
                           ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'پرداخت امن رزرو نوبت',
-                                  style: textTheme.headlineMedium?.copyWith(
-                                    fontSize: 15.5.sp,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                SizedBox(height: 2.h),
-                                Text(
-                                  'درگاه پرداخت آزمایشی (آماده اتصال به زرین‌پال)',
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: cs.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          alignment: Alignment.center,
+                          child: Icon(
+                            Icons.security_rounded,
+                            color: AppColors.primary500,
+                            size: 24.r,
                           ),
-                        ],
-                      ),
-                      Padding(
-                        padding: EdgeInsets.symmetric(vertical: 14.h),
-                        child: Divider(
-                          height: 1,
-                          color: AppColors.text200Light,
                         ),
-                      ),
-                      if (widget.doctorName != null) ...[
-                        _buildInfoRow(
-                          context,
-                          label: 'پزشک:',
-                          value: widget.doctorName!,
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'payment.secure_title'.tr(),
+                                style: textTheme.headlineMedium?.copyWith(
+                                  fontSize: 15.5.sp,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              SizedBox(height: 2.h),
+                              Text(
+                                'payment.mock_subtitle'.tr(),
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        SizedBox(height: 8.h),
                       ],
-                      if (widget.offeringTitle != null) ...[
-                        _buildInfoRow(
-                          context,
-                          label: 'نوع خدمت:',
-                          value: widget.offeringTitle!,
-                        ),
-                        SizedBox(height: 8.h),
-                      ],
-                      if (widget.amountText != null)
-                        _buildInfoRow(
-                          context,
-                          label: 'مبلغ قابل پرداخت:',
-                          value: '${widget.amountText} تومان',
-                          isBold: true,
-                        ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 14.h),
+                      child: Divider(height: 1, color: AppColors.text200Light),
+                    ),
+                    if (widget.doctorName != null) ...[
+                      _buildInfoRow(
+                        context,
+                        label: 'payment.doctor_label'.tr(),
+                        value: widget.doctorName!,
+                      ),
+                      SizedBox(height: 8.h),
                     ],
+                    if (widget.offeringTitle != null) ...[
+                      _buildInfoRow(
+                        context,
+                        label: 'payment.service_type_label'.tr(),
+                        value: widget.offeringTitle!,
+                      ),
+                      SizedBox(height: 8.h),
+                    ],
+                    if (widget.amountText != null)
+                      _buildInfoRow(
+                        context,
+                        label: 'booking.payable_amount'.tr(),
+                        value: '${widget.amountText} ${'toman'.tr()}',
+                        isBold: true,
+                      ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 20.h),
+
+              if (_errorMessage != null) ...[
+                Container(
+                  padding: EdgeInsets.all(12.r),
+                  decoration: BoxDecoration(
+                    color: AppColors.statusCancelledBg,
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Text(
+                    _errorMessage!,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.statusCancelledFg,
+                    ),
                   ),
                 ),
-                SizedBox(height: 20.h),
+                SizedBox(height: 16.h),
+              ],
 
-                if (_errorMessage != null) ...[
-                  Container(
-                    padding: EdgeInsets.all(12.r),
-                    decoration: BoxDecoration(
-                      color: AppColors.statusCancelledBg,
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                    child: Text(
-                      _errorMessage!,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.statusCancelledFg,
-                      ),
+              // وضعیت نتیجه پرداخت
+              if (_resultStatus == 'paid')
+                _buildResultCard(
+                  context,
+                  isSuccess: true,
+                  title: 'payment.success_title'.tr(),
+                  subtitle: 'payment.success_subtitle'.tr(),
+                )
+              else if (_resultStatus == 'failed')
+                _buildResultCard(
+                  context,
+                  isSuccess: false,
+                  title: 'payment.failed_title'.tr(),
+                  subtitle: 'payment.failed_subtitle'.tr(),
+                )
+              else ...[
+                Container(
+                  padding: EdgeInsets.all(14.r),
+                  decoration: BoxDecoration(
+                    color: cs.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Text(
+                    'payment.mock_notice'.tr(),
+                    style: textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                      height: 1.6,
                     ),
                   ),
-                  SizedBox(height: 16.h),
-                ],
+                ),
+              ],
 
-                // وضعیت نتیجه پرداخت
-                if (_resultStatus == 'paid')
-                  _buildResultCard(
-                    context,
-                    isSuccess: true,
-                    title: 'پرداخت با موفقیت انجام شد',
-                    subtitle: 'نوبت شما در سیستم ثبت و نهایی گردید. اکنون می‌توانید جزئیات آن را در بخش نوبت‌های من مشاهده کنید.',
-                  )
-                else if (_resultStatus == 'failed')
-                  _buildResultCard(
-                    context,
-                    isSuccess: false,
-                    title: 'پرداخت ناموفق بود',
-                    subtitle: 'تراکنش تایید نشد. نوبت شما به مدت ۱۵ دقیقه رزرو موقت شده و می‌توانید مجدداً پرداخت را انجام دهید.',
-                  )
-                else ...[
-                  Container(
-                    padding: EdgeInsets.all(14.r),
-                    decoration: BoxDecoration(
-                      color: cs.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                    child: Text(
-                      'از آنجایی که درگاه زرین‌پال هنوز احراز هویت نشده، بک‌اند روی MockGateway تنظیم شده است. می‌توانید پرداخت موفق یا ناموفق را مستقیماً تست کنید یا لینک درگاه را در مرورگر باز نمایید.',
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                        height: 1.6,
+              const Spacer(),
+
+              if (_isProcessing)
+                const Center(child: CircularProgressIndicator())
+              else if (_resultStatus == 'paid')
+                SizedBox(
+                  height: 48.h,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary500,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.r),
                       ),
                     ),
+                    child: Text('payment.back_to_appointments_btn'.tr()),
                   ),
-                ],
-
-                const Spacer(),
-
-                if (_isProcessing)
-                  const Center(child: CircularProgressIndicator())
-                else if (_resultStatus == 'paid')
-                  SizedBox(
-                    height: 48.h,
-                    child: ElevatedButton(
-                      onPressed: () => Navigator.of(context).pop(true),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary500,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                      ),
-                      child: const Text('بازگشت و مشاهده نوبت‌ها'),
-                    ),
-                  )
-                else if (_resultStatus == 'failed')
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (widget.paymentId != null)
-                        SizedBox(
-                          height: 48.h,
-                          child: ElevatedButton.icon(
-                            onPressed: _handleRetryPayment,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary500,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12.r),
-                              ),
-                            ),
-                            icon: const Icon(Icons.refresh_rounded),
-                            label: const Text('تلاش مجدد برای پرداخت'),
-                          ),
-                        ),
-                      SizedBox(height: 10.h),
-                      SizedBox(
-                        height: 46.h,
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.of(context).pop(false),
-                          child: const Text('بازگشت'),
-                        ),
-                      ),
-                    ],
-                  )
-                else
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
+                )
+              else if (_resultStatus == 'failed')
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.paymentId != null)
                       SizedBox(
                         height: 48.h,
                         child: ElevatedButton.icon(
-                          onPressed: () =>
-                              _handleVerifyMockGateway(simulateFailure: false),
+                          onPressed: _handleRetryPayment,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary500,
                             foregroundColor: Colors.white,
@@ -326,56 +292,85 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                               borderRadius: BorderRadius.circular(12.r),
                             ),
                           ),
-                          icon: const Icon(Icons.check_circle_outline_rounded),
-                          label: const Text('تایید و تکمیل پرداخت آنلاین'),
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: Text('payment.retry_payment_btn'.tr()),
                         ),
                       ),
-                      SizedBox(height: 10.h),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: SizedBox(
-                              height: 46.h,
-                              child: OutlinedButton.icon(
-                                onPressed: () => _handleVerifyMockGateway(
-                                  simulateFailure: true,
-                                ),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: AppColors.statusCancelledFg,
-                                  side: const BorderSide(
-                                    color: AppColors.statusCancelledFg,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12.r),
-                                  ),
-                                ),
-                                icon: const Icon(Icons.cancel_outlined),
-                                label: const Text('شبیه‌سازی خطا'),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 10.w),
-                          Expanded(
-                            child: SizedBox(
-                              height: 46.h,
-                              child: OutlinedButton.icon(
-                                onPressed: _openInExternalBrowser,
-                                style: OutlinedButton.styleFrom(
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12.r),
-                                  ),
-                                ),
-                                icon: const Icon(Icons.open_in_new_rounded),
-                                label: const Text('باز کردن در مرورگر'),
-                              ),
-                            ),
-                          ),
-                        ],
+                    SizedBox(height: 10.h),
+                    SizedBox(
+                      height: 46.h,
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(context).pop(false),
+                        child: Text('back'.tr()),
                       ),
-                    ],
-                  ),
-              ],
-            ),
+                    ),
+                  ],
+                )
+              else
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      height: 48.h,
+                      child: ElevatedButton.icon(
+                        onPressed: () =>
+                            _handleVerifyMockGateway(simulateFailure: false),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary500,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.r),
+                          ),
+                        ),
+                        icon: const Icon(Icons.check_circle_outline_rounded),
+                        label: Text('payment.confirm_online_payment_btn'.tr()),
+                      ),
+                    ),
+                    SizedBox(height: 10.h),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: 46.h,
+                            child: OutlinedButton.icon(
+                              onPressed: () => _handleVerifyMockGateway(
+                                simulateFailure: true,
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.statusCancelledFg,
+                                side: const BorderSide(
+                                  color: AppColors.statusCancelledFg,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
+                              ),
+                              icon: const Icon(Icons.cancel_outlined),
+                              label: Text('payment.simulate_error_btn'.tr()),
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 10.w),
+                        Expanded(
+                          child: SizedBox(
+                            height: 46.h,
+                            child: OutlinedButton.icon(
+                              onPressed: _openInExternalBrowser,
+                              style: OutlinedButton.styleFrom(
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
+                              ),
+                              icon: const Icon(Icons.open_in_new_rounded),
+                              label: Text('payment.open_in_browser_btn'.tr()),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+            ],
           ),
         ),
       ),
@@ -401,7 +396,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
         Flexible(
           child: Text(
             value,
-            textAlign: TextAlign.left,
+            textAlign: TextAlign.end,
             style: textTheme.titleMedium?.copyWith(
               fontWeight: isBold ? FontWeight.w700 : FontWeight.w600,
               color: isBold ? AppColors.primary500 : cs.onSurface,

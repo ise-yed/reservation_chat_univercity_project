@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart';
@@ -76,8 +77,10 @@ class TimeOffCard extends StatelessWidget {
           SizedBox(height: 10.h),
           Text(
             timeOff.reason.trim().isNotEmpty
-                ? 'علت: ${timeOff.reason.trim()}'
-                : 'بدون توضیح ثبت‌شده',
+                ? 'provider_services.reason_label'.tr(
+                    namedArgs: {'reason': timeOff.reason.trim()},
+                  )
+                : 'provider_services.no_reason_recorded'.tr(),
             style: textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
           SizedBox(height: 10.h),
@@ -105,7 +108,9 @@ class TimeOffCard extends StatelessWidget {
                       activeTrackColor: AppColors.primary500,
                     ),
                     Text(
-                      active ? 'بازه مسدود است' : 'لغو شده',
+                      active
+                          ? 'provider_services.slot_blocked'.tr()
+                          : 'appointments.tab_cancelled'.tr(),
                       style: textTheme.bodySmall?.copyWith(
                         color: cs.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
@@ -117,7 +122,7 @@ class TimeOffCard extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: isBusy ? null : onEdit,
                 icon: Icon(Icons.edit_outlined, size: 16.r),
-                label: const Text('ویرایش'),
+                label: Text('edit'.tr()),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary500,
                   side: const BorderSide(color: AppColors.primary200),
@@ -142,17 +147,29 @@ class TimeOffCard extends StatelessWidget {
 
     if (!timeOff.isActive) {
       return (
-        'لغوشده',
+        'appointments.tab_cancelled'.tr(),
         AppColors.statusCancelledFg,
         AppColors.statusCancelledBg,
       );
     }
     if (timeOff.isOngoing) {
-      return ('در جریان', AppColors.primary500, AppColors.primary50);
+      return (
+        'provider_services.status_ongoing'.tr(),
+        AppColors.primary500,
+        AppColors.primary50,
+      );
     }
     if (timeOff.isEnded) {
-      return ('پایان‌یافته', cs.onSurfaceVariant, cs.surfaceContainer);
+      return (
+        'provider_services.status_ended'.tr(),
+        cs.onSurfaceVariant,
+        cs.surfaceContainer,
+      );
     }
-    return ('پیش‌رو', AppColors.statusConfirmedFg, AppColors.statusConfirmedBg);
+    return (
+      'appointments.tab_upcoming'.tr(),
+      AppColors.statusConfirmedFg,
+      AppColors.statusConfirmedBg,
+    );
   }
 }

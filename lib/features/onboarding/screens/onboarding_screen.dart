@@ -1,7 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:reservation_chat_univercity_project/core/constants/app_constants.dart';
 import 'package:reservation_chat_univercity_project/core/constants/app_setting.dart';
 import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart';
@@ -11,13 +11,13 @@ import 'package:reservation_chat_univercity_project/features/onboarding/widgets/
 
 class OnboardingItem {
   final String image;
-  final String title;
-  final String summary;
+  final String titleKey;
+  final String summaryKey;
 
   const OnboardingItem({
     required this.image,
-    required this.title,
-    required this.summary,
+    required this.titleKey,
+    required this.summaryKey,
   });
 }
 
@@ -35,18 +35,18 @@ class _OnboardingsScreenState extends State<OnboardingsScreen> {
   final List<OnboardingItem> _slides = const [
     OnboardingItem(
       image: 'assets/icons/onboarding1.svg',
-      title: 'نوبت‌دهی آنلاین و حضوری',
-      summary: 'رزرو آنی نوبت حضوری و آنلاین از برترین پزشکان متخصص، در کمترین زمان',
+      titleKey: 'onboarding.slide1_title',
+      summaryKey: 'onboarding.slide1_summary',
     ),
     OnboardingItem(
       image: 'assets/icons/onboarding2.svg',
-      title: 'مشاوره آنلاین و تخصصی',
-      summary: 'ارتباط مستقیم با پزشکان مجرب، دریافت مشاوره تخصصی و ارسال مدارک پزشکی در محیطی امن',
+      titleKey: 'onboarding.slide2_title',
+      summaryKey: 'onboarding.slide2_summary',
     ),
     OnboardingItem(
       image: 'assets/icons/onboarding3.svg',
-      title: 'یادآوری و مدیریت نوبت‌ها',
-      summary: 'پیگیری دقیق زمان ویزیت و یادآوری هوشمند نوبت‌ها برای حفظ سلامتی شما',
+      titleKey: 'onboarding.slide3_title',
+      summaryKey: 'onboarding.slide3_summary',
     ),
   ];
 
@@ -68,7 +68,8 @@ class _OnboardingsScreenState extends State<OnboardingsScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final safeH = MediaQuery.of(context).size.height -
+    final safeH =
+        MediaQuery.of(context).size.height -
         MediaQuery.of(context).padding.vertical;
     final imgH = (safeH * 0.44).clamp(240.0, 480.0);
 
@@ -80,20 +81,23 @@ class _OnboardingsScreenState extends State<OnboardingsScreen> {
             children: [
               // Top Bar with Skip Button
               Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
                   onPressed: _finishOnboarding,
                   style: TextButton.styleFrom(
-                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 6.h,
+                    ),
                   ),
                   child: Text(
-                    'skip'.tr().isNotEmpty && 'skip'.tr() != 'skip'
-                        ? 'skip'.tr()
-                        : 'رد شدن',
+                    'skip'.tr(),
                     style: TextStyle(
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                      color: isDark
+                          ? const Color(0xFF94A3B8)
+                          : const Color(0xFF64748B),
                     ),
                   ),
                 ),
@@ -153,7 +157,9 @@ class _OnboardingsScreenState extends State<OnboardingsScreen> {
                     decoration: BoxDecoration(
                       color: _currentPage == index
                           ? AppColors.primary500
-                          : (isDark ? Colors.grey.shade700 : Colors.grey.shade300),
+                          : (isDark
+                                ? Colors.grey.shade700
+                                : Colors.grey.shade300),
                       borderRadius: BorderRadius.circular(12.r),
                     ),
                   ),
@@ -168,11 +174,9 @@ class _OnboardingsScreenState extends State<OnboardingsScreen> {
                   key: ValueKey('title_$_currentPage'),
                   width: 300.w,
                   child: Text(
-                    _slides[_currentPage].title,
-                    style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                          fontSize: 22.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
+                    _slides[_currentPage].titleKey.tr(),
+                    style: Theme.of(context).textTheme.titleMedium!
+                        .copyWith(fontSize: 22.sp, fontWeight: FontWeight.bold),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -186,14 +190,14 @@ class _OnboardingsScreenState extends State<OnboardingsScreen> {
                   key: ValueKey('summary_$_currentPage'),
                   width: 320.w,
                   child: Text(
-                    _slides[_currentPage].summary,
+                    _slides[_currentPage].summaryKey.tr(),
                     style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                          height: 1.6,
-                          fontSize: 14.sp,
-                          color: isDark
-                              ? const Color(0xFF94A3B8)
-                              : const Color(0xFF64748B),
-                        ),
+                      height: 1.6,
+                      fontSize: 14.sp,
+                      color: isDark
+                          ? const Color(0xFF94A3B8)
+                          : const Color(0xFF64748B),
+                    ),
                     textAlign: TextAlign.center,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
