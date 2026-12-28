@@ -122,12 +122,43 @@
   "toman": "Toman",
   "nav": {
     "home": "Home",
+    "blog": "Articles",
     "appointments": "Appointments",
     "chats": "Chats",
     "profile": "Profile",
     "dashboard": "Appointments",
     "inbox": "Inbox",
     "my_services": "My Services"
+  },
+  "blog": {
+    "title": "Health Articles",
+    "article_detail": "Article Details",
+    "no_blogs_found": "No articles found.",
+    "no_blogs_desc": "No articles have been published here yet or nothing matched your search.",
+    "reading_time": "{minutes} min read",
+    "author_fallback": "DarmanYar Editorial",
+    "summary_label": "Summary"
+  },
+  "app_update": {
+    "dialog_title": "New Update Available",
+    "new_version_label": "New version:",
+    "current_version_label": "Current version:",
+    "release_notes_title": "What's new:",
+    "downloading": "Downloading... {percent}%",
+    "download_complete": "Download completed. The installer should open automatically.",
+    "download_and_install": "Download & Install",
+    "download_in_browser": "Download in Browser",
+    "later": "Later",
+    "cancel_download": "Cancel Download",
+    "retry_download": "Try Again",
+    "check_again": "Check Again",
+    "checking": "Checking for updates...",
+    "force_notice": "This update is required to continue using the app.",
+    "no_download_link": "Download link is unavailable. Please contact support.",
+    "install_permission_denied": "Install unknown apps permission was not granted.",
+    "open_installer_failed": "Could not launch the installer automatically. You can download via browser.",
+    "download_cancelled": "Download cancelled.",
+    "check_failed": "Failed to check for updates. Please check your connection."
   },
   "ticket": {
     "my_tickets": "My Tickets",

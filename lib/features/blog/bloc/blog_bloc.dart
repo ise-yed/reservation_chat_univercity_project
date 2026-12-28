@@ -12,7 +12,6 @@ class BlogBloc extends Bloc<BlogEvent, BlogState> {
 
   BlogBloc(this.blogServices) : super(BlogInitial()) {
     on<GetBlogHomeListEvent>(_onBlogHomeData);
-    // on<GetBlogHomeCategoriesListEvent>(_onHomeCategoriesData);
   }
 
   Future<void> _onBlogHomeData(
@@ -22,34 +21,32 @@ class BlogBloc extends Bloc<BlogEvent, BlogState> {
     if (event.page == 1) {
       emit(BlogHomeLoadingState());
     }
-
     try {
       final dataList = await blogServices.getBlogHomeData(
         limit: event.limit,
         page: event.page,
-        selectedTags: event.tags,
-        q: event.q,
+        selectedTag: event.tag,
+        search: event.search,
       );
-      if (event.getCategories) {
-        List<String> categoriesList = ["همه"];
 
-        final categoriesListData = await blogServices.getCategoriesList();
-        categoriesList.addAll(categoriesListData);
-
-        emit(
-          BlogHomeSuccessState(
-            blogs: dataList,
-            categoriesList: categoriesList,
-            tag: event.tags,
-          ),
-        );
-        return;
+      List<String>? tags;
+      if (event.getTags) {
+        try {
+          tags = await blogServices.getTagsList();
+        } catch (_) {
+          tags = const [];
+        }
       }
-      emit(BlogHomeSuccessState(blogs: dataList, tag: event.tags));
+
+      emit(
+        BlogHomeSuccessState(
+          blogs: dataList,
+          tagsList: tags,
+          selectedTag: event.tag,
+        ),
+      );
     } catch (e) {
-      emit(BlogHomeFailedState(message: _errMsg(e)));
+      emit(BlogHomeFailedState(message: getAppErrorMessage(e)));
     }
   }
-
-  String _errMsg(Object e) => getAppErrorMessage(e);
 }

@@ -6,19 +6,15 @@ sealed class BlogEvent {}
 class GetBlogHomeListEvent extends BlogEvent {
   final int page;
   final int limit;
-  String? tags;
-  bool getCategories;
-  String? q;
+  final String? tag;
+  final bool getTags;
+  final String? search;
 
   GetBlogHomeListEvent({
     required this.page,
     required this.limit,
-    this.tags,
-    this.getCategories = false,
-    this.q,
+    this.tag,
+    this.getTags = false,
+    this.search,
   });
-}
-
-class GetBlogHomeCategoriesListEvent extends BlogEvent {
-  GetBlogHomeCategoriesListEvent();
 }

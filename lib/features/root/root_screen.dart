@@ -9,6 +9,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:reservation_chat_univercity_project/core/constants/app_setting.dart';
 import 'package:reservation_chat_univercity_project/features/appointments/screens/appointments_screen.dart';
+import 'package:reservation_chat_univercity_project/features/blog/home_blogs_screen.dart';
 import 'package:reservation_chat_univercity_project/features/home/home.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/bloc/chat_bloc.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/screens/messaging_home_screen.dart';
@@ -33,6 +34,7 @@ class _RootScreenState extends State<RootScreen> {
         AppointmentsScreen(),
         MessagingHomeScreen(),
         MyServicesScreen(),
+        HomeBlogsScreen(),
         ProfileScreen(),
       ];
     }
@@ -40,6 +42,7 @@ class _RootScreenState extends State<RootScreen> {
       HomeScreen(),
       AppointmentsScreen(),
       MessagingHomeScreen(),
+      HomeBlogsScreen(),
       ProfileScreen(),
     ];
   }
@@ -50,6 +53,7 @@ class _RootScreenState extends State<RootScreen> {
         _NavItem(label: 'nav.dashboard', icon: 'stethoscope'),
         _NavItem(label: 'nav.inbox', icon: 'chat', hasBadge: true),
         _NavItem(label: 'nav.my_services', icon: 'medical_service'),
+        _NavItem(label: 'nav.blog', icon: 'description'),
         _NavItem(label: 'nav.profile', icon: 'user-circle'),
       ];
     }
@@ -57,6 +61,7 @@ class _RootScreenState extends State<RootScreen> {
       _NavItem(label: 'nav.home', icon: 'home'),
       _NavItem(label: 'nav.appointments', icon: 'calendar'),
       _NavItem(label: 'nav.chats', icon: 'chat', hasBadge: true),
+      _NavItem(label: 'nav.blog', icon: 'description'),
       _NavItem(label: 'nav.profile', icon: 'user-circle'),
     ];
   }
@@ -96,7 +101,7 @@ class _RootScreenState extends State<RootScreen> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final isRtl = Directionality.of(context) == ui.TextDirection.rtl;
-    final navH = 88.h;
+    final navH = 84.h;
 
     return ValueListenableBuilder<int>(
       valueListenable: currentIndex,
@@ -123,7 +128,7 @@ class _RootScreenState extends State<RootScreen> {
                       height: navH,
                       decoration: BoxDecoration(color: cs.shadow),
                       child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 20.w),
+                        padding: EdgeInsets.symmetric(horizontal: 8.w),
                         child: Row(
                           textDirection: isRtl
                               ? ui.TextDirection.rtl
@@ -165,7 +170,7 @@ class _NavButton extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final primary = cs.primary;
     final inactive = cs.tertiary;
-    final iconSize = Size(24.w, 24.h);
+    final iconSize = Size(22.w, 22.h);
 
     final iconWidget = SvgPicture.asset(
       'assets/icons/${item.icon}.svg',
@@ -206,7 +211,7 @@ class _NavButton extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     SizedBox(
-                      height: 30.h,
+                      height: 28.h,
                       child: Center(
                         child: item.hasBadge
                             ? BlocSelector<ChatBloc, ChatState, int>(
@@ -240,11 +245,19 @@ class _NavButton extends StatelessWidget {
                             : iconWidget,
                       ),
                     ),
-                    SizedBox(height: 8.h),
-                    Text(
-                      item.label.tr(),
-                      style: Theme.of(context).textTheme.labelMedium
-                          ?.copyWith(color: selected ? primary : inactive),
+                    SizedBox(height: 6.h),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 2.w),
+                      child: Text(
+                        item.label.tr(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              fontSize: 11.sp,
+                              color: selected ? primary : inactive,
+                            ),
+                      ),
                     ),
                   ],
                 ),

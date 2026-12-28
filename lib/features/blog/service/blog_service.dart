@@ -1,35 +1,36 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
+import 'package:reservation_chat_univercity_project/core/utils/api_provider.dart';
+import 'package:reservation_chat_univercity_project/core/utils/app_error.dart';
 import 'package:reservation_chat_univercity_project/features/blog/service/model/blog_model.dart';
-
-import '../../../core/utils/api_provider.dart';
-import '../../../core/utils/app_error.dart';
 
 class BlogServices {
   Future<BlogResponse> getBlogHomeData({
     required int page,
     required int limit,
-    String? selectedTags,
-    String? q,
+    String? selectedTag,
+    String? search,
   }) async {
     try {
+      final queryParams = <String, dynamic>{'page': page, 'page_size': limit};
+      if (selectedTag != null && selectedTag.trim().isNotEmpty) {
+        queryParams['tag'] = selectedTag.trim();
+      }
+      if (search != null && search.trim().isNotEmpty) {
+        queryParams['search'] = search.trim();
+      }
+
       final response = await apiProvider.get(
         'blog/',
-        queryParameters: {
-          'page': page,
-          'limit': limit,
-          if (selectedTags != null) 'tags': jsonEncode([selectedTags]),
-          if (q != null) 'q': q,
-        },
+        queryParameters: queryParams,
       );
-      final blogsList = response.data;
-      if (blogsList is Map<String, dynamic>) {
-        return BlogResponse.fromJson(blogsList);
+
+      final data = response.data;
+      if (data is Map<String, dynamic>) {
+        return BlogResponse.fromJson(data, currentPage: page);
       }
       throw AppException(
         AppErrorCode.unknown,
-        serverMessage: 'No reminder List',
+        serverMessage: 'Invalid blog list response',
       );
     } on DioException catch (e) {
       if (e.error is AppException) throw e.error as AppException;
@@ -37,10 +38,17 @@ class BlogServices {
     }
   }
 
-  Future<List<String>> getCategoriesList() async {
+  Future<List<String>> getTagsList() async {
     try {
-      final response = await apiProvider.get('blog/tags');
-      return List<String>.from(response.data);
+      final response = await apiProvider.get('blog/tags/');
+      final data = response.data;
+      if (data is Map<String, dynamic> && data['tags'] is List) {
+        return (data['tags'] as List).map((e) => e.toString()).toList();
+      }
+      if (data is List) {
+        return data.map((e) => e.toString()).toList();
+      }
+      return const [];
     } on DioException catch (e) {
       if (e.error is AppException) throw e.error as AppException;
       throw AppException(AppErrorCode.unknown, serverMessage: e.message);

@@ -1,22 +1,25 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
-import 'package:reservation_chat_univercity_project/core/constants/app_constants.dart';
+import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart';
 import 'package:reservation_chat_univercity_project/core/utils/navigator.dart';
 import 'package:reservation_chat_univercity_project/core/utils/search_box_widget.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/app_cached_image.dart';
-import 'package:reservation_chat_univercity_project/core/widgets/format_reminder_date.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/global_error_section.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/global_loading_section.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/pagination_error.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/pagination_indicator.dart';
+import 'package:reservation_chat_univercity_project/core/widgets/reminders_appbar_widget.dart';
+import 'package:reservation_chat_univercity_project/features/appointments/service/model/appointment_models.dart';
 import 'package:reservation_chat_univercity_project/features/blog/bloc/blog_bloc.dart';
 import 'package:reservation_chat_univercity_project/features/blog/service/model/blog_model.dart';
 import 'package:reservation_chat_univercity_project/features/blog/single_blog_screen.dart';
-
-import '../../core/widgets/categories_list_filter1111.dart';
+import 'package:reservation_chat_univercity_project/features/blog/widgets/blog_tags_filter.dart';
+import 'package:shamsi_date/shamsi_date.dart';
 
 class HomeBlogsScreen extends StatefulWidget {
   const HomeBlogsScreen({super.key});
@@ -29,36 +32,91 @@ class _HomeBlogsScreenState extends State<HomeBlogsScreen> {
   final PagingController<int, Blog> _pagingController = PagingController(
     firstPageKey: 1,
   );
-  String? _selectedTags;
-  final TextEditingController _serachBoxController = TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
+  Timer? _searchDebounce;
 
-  int listLimit = 10;
+  String? _selectedTag;
+  List<String> _tagsList = const [];
+  bool _tagsLoaded = false;
+  static const int _pageSize = 10;
 
   @override
   void initState() {
     super.initState();
-    final bloc = BlocProvider.of<BlogBloc>(context);
-    _pagingController.addPageRequestListener((pageKey) {
-      bloc.add(
-        GetBlogHomeListEvent(
-          page: pageKey,
-          limit: listLimit,
-          tags: _selectedTags,
-          getCategories: pageKey == 1 ? true : false,
-          q: _serachBoxController.text.trim(),
-        ),
-      );
+    _pagingController.addPageRequestListener(_fetchPage);
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _searchController.dispose();
+    _pagingController.dispose();
+    super.dispose();
+  }
+
+  void _fetchPage(int pageKey) {
+    context.read<BlogBloc>().add(
+      GetBlogHomeListEvent(
+        page: pageKey,
+        limit: _pageSize,
+        tag: _selectedTag,
+        getTags: pageKey == 1 && !_tagsLoaded,
+        search: _searchController.text.trim(),
+      ),
+    );
+  }
+
+  void _reloadFirstPage({bool refreshTags = false}) {
+    if (refreshTags) {
+      _tagsLoaded = false;
+    }
+    _pagingController.value = const PagingState(
+      nextPageKey: null,
+      error: null,
+      itemList: [],
+    );
+    context.read<BlogBloc>().add(
+      GetBlogHomeListEvent(
+        page: 1,
+        limit: _pageSize,
+        tag: _selectedTag,
+        getTags: refreshTags || !_tagsLoaded,
+        search: _searchController.text.trim(),
+      ),
+    );
+  }
+
+  void _onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 400), () {
+      if (!mounted) return;
+      _reloadFirstPage();
     });
   }
 
-  List<String>? _categoriesList;
+  String _formatBlogDate(BuildContext context, String? isoString) {
+    if (isoString == null || isoString.isEmpty) return '';
+    final dt = DateTime.tryParse(isoString)?.toLocal();
+    if (dt == null) return '';
+
+    final bool isFa = context.locale.languageCode == 'fa';
+    if (isFa) {
+      final j = Jalali.fromDateTime(dt);
+      final raw =
+          '${j.year}/${j.month.toString().padLeft(2, '0')}/${j.day.toString().padLeft(2, '0')}';
+      return toPersianDigits(raw);
+    }
+    return DateFormat('MMM d, yyyy', 'en').format(dt);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final bloc = BlocProvider.of<BlogBloc>(context);
+    final cs = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final bool isFa = context.locale.languageCode == 'fa';
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: BlocConsumer<BlogBloc, BlogState>(
           buildWhen: (previous, current) =>
@@ -67,21 +125,26 @@ class _HomeBlogsScreenState extends State<HomeBlogsScreen> {
               current is BlogHomeFailedState,
           listener: (context, state) {
             if (state is BlogHomeSuccessState) {
-              _selectedTags = state.tag;
-              final dataModel = state.blogs;
-              final newItems = dataModel.blogsList!;
-              if (state.categoriesList != null) {
-                _categoriesList = state.categoriesList!;
+              _selectedTag = state.selectedTag;
+              if (state.tagsList != null) {
+                setState(() {
+                  _tagsList = state.tagsList!;
+                  _tagsLoaded = true;
+                });
               }
 
+              final dataModel = state.blogs;
+              final newItems = dataModel.results;
               final nextPageKey = dataModel.nextPage;
-              if (dataModel.hasPrevPage == false && dataModel.page == 1) {
+
+              if (dataModel.page == 1) {
                 _pagingController.value = PagingState(
-                  nextPageKey: dataModel.nextPage,
+                  nextPageKey: nextPageKey,
                   error: null,
-                  itemList: [],
+                  itemList: const [],
                 );
               }
+
               if (nextPageKey == null) {
                 _pagingController.appendLastPage(newItems);
               } else {
@@ -92,259 +155,342 @@ class _HomeBlogsScreenState extends State<HomeBlogsScreen> {
             }
           },
           builder: (context, state) {
-            final isFirstPage =
+            final isFirstPageEmpty =
                 _pagingController.itemList == null ||
                 _pagingController.itemList!.isEmpty;
+
             return Column(
               children: [
-                SearchBoxWidget(
-                  onChanged: (value) {
-                    _pagingController.value = PagingState(
-                      nextPageKey: null,
-                      error: null,
-                      itemList: [],
-                    );
-                    bloc.add(
-                      GetBlogHomeListEvent(
-                        page: 1,
-                        limit: listLimit,
-                        tags: _selectedTags,
-                        getCategories: false,
-                        q: value,
-                      ),
-                    );
-                  },
-                  onCloseTap: () {
-                    _serachBoxController.clear();
-                    _pagingController.value = PagingState(
-                      nextPageKey: null,
-                      error: null,
-                      itemList: [],
-                    );
-                    bloc.add(
-                      GetBlogHomeListEvent(
-                        page: 1,
-                        limit: listLimit,
-                        tags: _selectedTags,
-                        getCategories: _categoriesList != null ? false : true,
-                      ),
-                    );
-                  },
-
-                  controller: _serachBoxController,
-                  haveFilter: false,
-                  backColor: Theme.of(context).colorScheme.shadow,
-                  margin: EdgeInsets.only(
-                    left: 24.w,
-                    right: 24.w,
-                    top: 29.h,
-                    bottom: 18.h,
+                RemindersAppbarWidget(
+                  title: 'blog.title',
+                  leadingIcon: Container(
+                    width: 34.r,
+                    height: 34.r,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary50,
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.article_rounded,
+                      size: 20.r,
+                      color: AppColors.primary500,
+                    ),
                   ),
                 ),
-                CategoriesListFilter(
-                  categories: _categoriesList ?? [],
-                  onCategorySelected: (value) {
-                    _selectedTags = value;
-                    _pagingController.value = PagingState(
-                      nextPageKey: null,
-                      error: null,
-                      itemList: [],
-                    );
-                    bloc.add(
-                      GetBlogHomeListEvent(
-                        page: 1,
-                        limit: 10,
-                        tags: _selectedTags == 'همه' ? null : _selectedTags,
-                        getCategories: _categoriesList != null ? false : true,
-                        q: _serachBoxController.text.trim(),
-                      ),
-                    );
+                SearchBoxWidget(
+                  controller: _searchController,
+                  haveFilter: false,
+                  backColor: cs.shadow,
+                  onChanged: _onSearchChanged,
+                  onCloseTap: () {
+                    _searchDebounce?.cancel();
+                    _searchController.clear();
+                    _reloadFirstPage();
                   },
+                  margin: EdgeInsets.fromLTRB(20.w, 6.h, 20.w, 14.h),
                 ),
-                SizedBox(height: 8.h),
-                if (state is BlogHomeLoadingState)
+                if (_tagsList.isNotEmpty) ...[
+                  BlogTagsFilter(
+                    tags: _tagsList,
+                    selectedTag: _selectedTag,
+                    onTagSelected: (tag) {
+                      if (_selectedTag == tag) return;
+                      setState(() => _selectedTag = tag);
+                      _reloadFirstPage();
+                    },
+                  ),
+                  SizedBox(height: 12.h),
+                ],
+                if (state is BlogHomeLoadingState && isFirstPageEmpty)
                   Expanded(child: GlobalLoadingSection())
-                else if (state is BlogHomeFailedState && isFirstPage)
+                else if (state is BlogHomeFailedState && isFirstPageEmpty)
                   Expanded(
                     child: GlobalErrorSection(
                       message: state.message,
-                      onRetry: () {
-                        bloc.add(
-                          GetBlogHomeListEvent(
-                            page: 1,
-                            limit: 10,
-                            tags: _selectedTags,
-                            getCategories: _categoriesList != null
-                                ? false
-                                : true,
-                            q: _serachBoxController.text.trim(),
-                          ),
-                        );
-                      },
+                      onRetry: () =>
+                          _reloadFirstPage(refreshTags: !_tagsLoaded),
                     ),
                   )
                 else
                   Expanded(
-                    child: PagedListView<int, Blog>(
-                      shrinkWrap: true,
-                      pagingController: _pagingController,
-                      padding: EdgeInsets.only(bottom: 100.h),
-                      builderDelegate: PagedChildBuilderDelegate<Blog>(
-                        itemBuilder: (context, item, index) => GestureDetector(
-                          onTap: () {
-                            goScreen(
-                              context: context,
-                              screen: SingleBlogScreen(singleBlog: item),
-                            );
-                          },
-
-                          behavior: HitTestBehavior.opaque,
-                          child: Container(
-                            height: 155.h,
-                            decoration: BoxDecoration(
-                              border: Border(
-                                bottom: BorderSide(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .surfaceDim,
-                                  width: 1.w,
-                                ),
-                              ),
-                            ),
-                            padding: EdgeInsets.only(
-                              left: 24.w,
-                              right: 24.w,
-                              top: 31.h,
-                              bottom: 14.h,
-                            ),
-
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        item.title ?? "",
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleMedium!
-                                            .copyWith(
-                                              height: 1.5.h,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                      ),
-                                      SizedBox(height: 3.h),
-                                      Text(
-                                        maxLines: 3,
-                                        overflow: TextOverflow.ellipsis,
-                                        item.summary ?? "",
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium!
-                                            .copyWith(
-                                              height: 1.5.h,
-                                              fontSize: 12.75.sp,
-                                            ),
-                                      ),
-                                      Spacer(),
-                                      Text(
-                                        "${formatReminderDateTime(item.createdAt!)["date"]}",
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium!
-                                            .copyWith(
-                                              height: 1.5.h,
-                                              fontSize: 12.75.sp,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                SizedBox(width: 17.w),
-                                SizedBox(
-                                  width: 87.w,
-                                  height: 66.h,
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadiusGeometry.circular(
-                                      4.r,
-                                    ),
-                                    child: AppCachedImage(
-                                      url:
-                                          '${AppConstants.appImgBaseUrl}${item.image!}',
-                                    ),
-                                    //  Image.asset(
-                                    //   "assets/images/dog_detail_sample.png",
-                                    // ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                    child: RefreshIndicator(
+                      backgroundColor: cs.primary,
+                      color: Colors.white,
+                      onRefresh: () async {
+                        _reloadFirstPage(refreshTags: true);
+                      },
+                      child: PagedListView<int, Blog>(
+                        pagingController: _pagingController,
+                        physics: const AlwaysScrollableScrollPhysics(
+                          parent: BouncingScrollPhysics(),
                         ),
-                        firstPageProgressIndicatorBuilder: (_) =>
-                            GlobalLoadingSection(),
-
-                        firstPageErrorIndicatorBuilder: (context) =>
-                            GlobalErrorSection(
-                              message: _pagingController.error!
-                                  .toString()
-                                  .replaceFirst('Exception: ', ''),
-                              onRetry: _pagingController.retryLastFailedRequest,
-                            ),
-                        noItemsFoundIndicatorBuilder: (context) {
-                          return SizedBox(
-                            width: MediaQuery.of(context).size.width,
-                            height: MediaQuery.of(context).size.height * 0.4,
-                            child: Center(
-                              child: Text(
-                                "no_blogs_found".tr(),
-                                style: Theme.of(context).textTheme.bodyMedium,
+                        padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 110.h),
+                        builderDelegate: PagedChildBuilderDelegate<Blog>(
+                          itemBuilder: (context, item, index) => Padding(
+                            padding: EdgeInsets.only(bottom: 12.h),
+                            child: _BlogArticleCard(
+                              blog: item,
+                              dateText: _formatBlogDate(
+                                context,
+                                item.effectiveDateIso,
                               ),
-                            ),
-                          );
-                        },
-                        transitionDuration: Duration(milliseconds: 300),
-                        animateTransitions: true,
-
-                        newPageProgressIndicatorBuilder: (_) =>
-                            GlobalPaginationLoadingSection(),
-
-                        newPageErrorIndicatorBuilder: (context) =>
-                            GlobalPaginationErrorSection(
-                              message: _pagingController.error
-                                  .toString()
-                                  .replaceFirst('Exception: ', ''),
-
-                              onRetry: () {
-                                if (state is BlogHomeFailedState) {
-                                  final failedPageKey =
-                                      _pagingController.nextPageKey ?? 1;
-                                  bloc.add(
-                                    GetBlogHomeListEvent(
-                                      page: failedPageKey,
-                                      limit: 10,
-                                      tags: _selectedTags,
-                                      getCategories: _categoriesList != null
-                                          ? false
-                                          : true,
-                                      q: _serachBoxController.text.trim(),
-                                    ),
-                                  );
-                                }
+                              readingTimeText: 'blog.reading_time'.tr(
+                                namedArgs: {
+                                  'minutes': isFa
+                                      ? toPersianDigits(
+                                          item.readingTimeMinutes.toString(),
+                                        )
+                                      : item.readingTimeMinutes.toString(),
+                                },
+                              ),
+                              onTap: () {
+                                goScreen(
+                                  context: context,
+                                  screen: SingleBlogScreen(singleBlog: item),
+                                );
                               },
                             ),
+                          ),
+                          firstPageProgressIndicatorBuilder: (_) =>
+                              GlobalLoadingSection(),
+                          firstPageErrorIndicatorBuilder: (_) =>
+                              GlobalErrorSection(
+                                message: _pagingController.error
+                                    .toString()
+                                    .replaceFirst('Exception: ', ''),
+                                onRetry: () =>
+                                    _reloadFirstPage(refreshTags: !_tagsLoaded),
+                              ),
+                          noItemsFoundIndicatorBuilder: (_) => Center(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 28.w,
+                                vertical: 48.h,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    width: 68.r,
+                                    height: 68.r,
+                                    decoration: BoxDecoration(
+                                      color: cs.surfaceContainerLow,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Icon(
+                                      Icons.article_outlined,
+                                      size: 32.r,
+                                      color: cs.onSurfaceVariant,
+                                    ),
+                                  ),
+                                  SizedBox(height: 14.h),
+                                  Text(
+                                    'blog.no_blogs_found'.tr(),
+                                    style: textTheme.headlineMedium?.copyWith(
+                                      fontSize: 15.5.sp,
+                                      fontWeight: FontWeight.w700,
+                                      color: cs.onSurface,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  SizedBox(height: 6.h),
+                                  Text(
+                                    'blog.no_blogs_desc'.tr(),
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: cs.onSurfaceVariant,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          newPageProgressIndicatorBuilder: (_) =>
+                              GlobalPaginationLoadingSection(),
+                          newPageErrorIndicatorBuilder: (_) =>
+                              GlobalPaginationErrorSection(
+                                message: _pagingController.error
+                                    .toString()
+                                    .replaceFirst('Exception: ', ''),
+                                onRetry: () {
+                                  final failedPageKey =
+                                      _pagingController.nextPageKey ?? 1;
+                                  _fetchPage(failedPageKey);
+                                },
+                              ),
+                        ),
                       ),
                     ),
                   ),
               ],
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+class _BlogArticleCard extends StatelessWidget {
+  final Blog blog;
+  final String dateText;
+  final String readingTimeText;
+  final VoidCallback onTap;
+
+  const _BlogArticleCard({
+    required this.blog,
+    required this.dateText,
+    required this.readingTimeText,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final imageUrl = blog.resolvedImageUrl;
+
+    return Material(
+      color: cs.surfaceContainerLowest,
+      borderRadius: BorderRadius.circular(16.r),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16.r),
+        child: Container(
+          padding: EdgeInsets.all(14.r),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16.r),
+            border: Border.all(color: cs.outline, width: 1),
+            boxShadow: [
+              BoxShadow(
+                color: cs.shadow.withValues(alpha: 0.04),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (blog.tags.isNotEmpty) ...[
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.w,
+                          vertical: 2.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: cs.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(50.r),
+                        ),
+                        child: Text(
+                          blog.tags.first,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleSmall?.copyWith(
+                            color: cs.primary,
+                            fontSize: 10.5.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 6.h),
+                    ],
+                    Text(
+                      blog.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontSize: 14.5.sp,
+                        height: 1.45,
+                        fontWeight: FontWeight.w700,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                    if (blog.summary.trim().isNotEmpty) ...[
+                      SizedBox(height: 5.h),
+                      Text(
+                        blog.summary.trim(),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                          height: 1.5,
+                        ),
+                      ),
+                    ],
+                    SizedBox(height: 10.h),
+                    Row(
+                      children: [
+                        if (dateText.isNotEmpty) ...[
+                          Icon(
+                            Icons.calendar_today_rounded,
+                            size: 13.r,
+                            color: cs.onSurfaceVariant,
+                          ),
+                          SizedBox(width: 4.w),
+                          Text(
+                            dateText,
+                            style: textTheme.titleSmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          SizedBox(width: 10.w),
+                        ],
+                        Icon(
+                          Icons.schedule_rounded,
+                          size: 13.r,
+                          color: cs.onSurfaceVariant,
+                        ),
+                        SizedBox(width: 4.w),
+                        Flexible(
+                          child: Text(
+                            readingTimeText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.titleSmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 12.w),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12.r),
+                child: SizedBox(
+                  width: 96.w,
+                  height: 96.w,
+                  child: imageUrl != null
+                      ? AppCachedImage(
+                          url: imageUrl,
+                          width: 96.w,
+                          height: 96.w,
+                          fit: BoxFit.cover,
+                        )
+                      : Container(
+                          color: cs.surfaceContainerLow,
+                          alignment: Alignment.center,
+                          child: Icon(
+                            Icons.article_outlined,
+                            size: 30.r,
+                            color: cs.primary.withValues(alpha: 0.65),
+                          ),
+                        ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

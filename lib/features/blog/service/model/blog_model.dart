@@ -1,100 +1,157 @@
-class BlogResponse {
-  List<Blog>? blogsList;
-  int? totalDocs;
-  int? limit;
-  int? totalPages;
-  int? page;
-  int? pagingCounter;
-  bool? hasPrevPage;
-  bool? hasNextPage;
-  int? prevPage;
-  int? nextPage;
+import 'package:reservation_chat_univercity_project/core/constants/app_constants.dart';
 
-  BlogResponse({
-    this.blogsList,
-    this.totalDocs,
-    this.limit,
-    this.totalPages,
-    this.page,
-    this.pagingCounter,
-    this.hasPrevPage,
-    this.hasNextPage,
-    this.prevPage,
+class BlogResponse {
+  final List<Blog> results;
+  final int count;
+  final int page;
+  final int? nextPage;
+  final int? prevPage;
+
+  const BlogResponse({
+    required this.results,
+    required this.count,
+    required this.page,
     this.nextPage,
+    this.prevPage,
   });
 
-  factory BlogResponse.fromJson(Map<String, dynamic> json) => BlogResponse(
-    blogsList: json["docs"] == null
-        ? null
-        : List<Blog>.from(json["docs"].map((x) => Blog.fromJson(x))),
-    totalDocs: json["totalDocs"],
-    limit: json["limit"],
-    totalPages: json["totalPages"],
-    page: json["page"],
-    pagingCounter: json["pagingCounter"],
-    hasPrevPage: json["hasPrevPage"],
-    hasNextPage: json["hasNextPage"],
-    prevPage: json["prevPage"],
-    nextPage: json["nextPage"],
-  );
+  bool get hasNextPage => nextPage != null;
+  bool get hasPrevPage => prevPage != null;
 
-  Map<String, dynamic> toJson() => {
-    "docs": blogsList == null
-        ? null
-        : List<dynamic>.from(blogsList!.map((x) => x.toJson())),
-    "totalDocs": totalDocs,
-    "limit": limit,
-    "totalPages": totalPages,
-    "page": page,
-    "pagingCounter": pagingCounter,
-    "hasPrevPage": hasPrevPage,
-    "hasNextPage": hasNextPage,
-    "prevPage": prevPage,
-    "nextPage": nextPage,
-  };
+  factory BlogResponse.fromJson(
+    Map<String, dynamic> json, {
+    required int currentPage,
+  }) {
+    final rawList = (json['results'] ?? json['docs']) as List<dynamic>? ?? [];
+    final nextVal = json['next'];
+    final prevVal = json['previous'];
+
+    int? parsedNextPage;
+    if (nextVal is String && nextVal.isNotEmpty) {
+      final uri = Uri.tryParse(nextVal);
+      parsedNextPage =
+          int.tryParse(uri?.queryParameters['page'] ?? '') ?? (currentPage + 1);
+    } else if (json['nextPage'] is int) {
+      parsedNextPage = json['nextPage'] as int;
+    }
+
+    int? parsedPrevPage;
+    if (prevVal is String && prevVal.isNotEmpty) {
+      final uri = Uri.tryParse(prevVal);
+      parsedPrevPage =
+          int.tryParse(uri?.queryParameters['page'] ?? '') ??
+          (currentPage > 1 ? currentPage - 1 : null);
+    } else if (json['prevPage'] is int) {
+      parsedPrevPage = json['prevPage'] as int;
+    }
+
+    return BlogResponse(
+      results: rawList
+          .whereType<Map<String, dynamic>>()
+          .map(Blog.fromJson)
+          .toList(),
+      count: (json['count'] ?? json['totalDocs'] ?? rawList.length) as int,
+      page: currentPage,
+      nextPage: parsedNextPage,
+      prevPage: parsedPrevPage,
+    );
+  }
+}
+
+class BlogAuthor {
+  final String id;
+  final String fullName;
+  final String email;
+
+  const BlogAuthor({
+    required this.id,
+    required this.fullName,
+    required this.email,
+  });
+
+  String get displayName =>
+      fullName.trim().isNotEmpty ? fullName.trim() : email;
+
+  factory BlogAuthor.fromJson(Map<String, dynamic> json) {
+    return BlogAuthor(
+      id: (json['id'] ?? '').toString(),
+      fullName: (json['full_name'] ?? '').toString(),
+      email: (json['email'] ?? '').toString(),
+    );
+  }
 }
 
 class Blog {
-  String? id;
-  String? image;
-  String? title;
-  String? summary;
-  String? content;
-  List<String>? tags;
-  String? createdAt;
-  String? updatedAt;
-  int? v;
+  final String id;
+  final String title;
+  final String slug;
+  final String summary;
+  final String content;
+  final String? image;
+  final List<String> tags;
+  final BlogAuthor? author;
+  final bool isPublished;
+  final int readingTimeMinutes;
+  final String? publishedAt;
+  final String? createdAt;
+  final String? updatedAt;
 
-  Blog({
-    this.id,
+  const Blog({
+    required this.id,
+    required this.title,
+    required this.slug,
+    required this.summary,
+    required this.content,
     this.image,
-    this.title,
-    this.summary,
-    this.content,
-    this.tags,
+    required this.tags,
+    this.author,
+    required this.isPublished,
+    required this.readingTimeMinutes,
+    this.publishedAt,
     this.createdAt,
     this.updatedAt,
-    this.v,
   });
 
-  factory Blog.fromJson(Map<String, dynamic> json) => Blog(
-    id: json["_id"] ?? json["id"],
-    image: json["image"],
-    title: json["title"],
-    summary: json["summary"],
-    content: json["content"],
-    tags: json["tags"] == null
-        ? null
-        : List<String>.from(json["tags"].map((x) => x)),
-    createdAt: json["createdAt"],
-    updatedAt: json["updatedAt"],
-    v: json["__v"],
-  );
+  String? get resolvedImageUrl {
+    final raw = image?.trim();
+    if (raw == null || raw.isEmpty) return null;
+    if (raw.startsWith('http://') || raw.startsWith('https://')) {
+      return raw;
+    }
+    final baseUri = Uri.tryParse(AppConstants.appBaseUrl);
+    if (baseUri == null || !baseUri.hasAuthority) return raw;
+    final cleanPath = raw.startsWith('/') ? raw : '/$raw';
+    return '${baseUri.origin}$cleanPath';
+  }
 
-  Map<String, dynamic> toJson() => {
-    "image": image,
-    "title": title,
-    "content": content,
-    "tags": tags == null ? null : List<dynamic>.from(tags!.map((x) => x)),
-  };
+  String? get effectiveDateIso => publishedAt ?? createdAt;
+
+  factory Blog.fromJson(Map<String, dynamic> json) {
+    final rawTags = json['tags'];
+    final tagsList = rawTags is List
+        ? rawTags
+              .map((e) => e.toString().trim())
+              .where((e) => e.isNotEmpty)
+              .toList()
+        : <String>[];
+
+    final rawAuthor = json['author'];
+    return Blog(
+      id: (json['id'] ?? json['_id'] ?? '').toString(),
+      title: (json['title'] ?? '').toString(),
+      slug: (json['slug'] ?? '').toString(),
+      summary: (json['summary'] ?? '').toString(),
+      content: (json['content'] ?? '').toString(),
+      image: json['image']?.toString(),
+      tags: tagsList,
+      author: rawAuthor is Map<String, dynamic>
+          ? BlogAuthor.fromJson(rawAuthor)
+          : null,
+      isPublished: json['is_published'] ?? true,
+      readingTimeMinutes: (json['reading_time_minutes'] as num?)?.toInt() ?? 1,
+      publishedAt: json['published_at']?.toString(),
+      createdAt: (json['created_at'] ?? json['createdAt'])?.toString(),
+      updatedAt: (json['updated_at'] ?? json['updatedAt'])?.toString(),
+    );
+  }
 }

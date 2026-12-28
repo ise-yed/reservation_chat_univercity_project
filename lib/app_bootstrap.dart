@@ -72,7 +72,7 @@ Future<void> bootstrap() async {
           // BlocProvider<BlogBloc>(create: (context) => BlogBloc(BlogServices())),
           BlocProvider<AuthBloc>(create: (context) => AuthBloc(AuthServices())),
           BlocProvider<ChatBloc>(create: (context) => ChatBloc(ChatServices())),
-
+          BlocProvider<BlogBloc>(create: (context) => BlogBloc(BlogServices())),
           BlocProvider<ProfileBloc>(
             create: (context) => ProfileBloc(ProfileService()),
           ),

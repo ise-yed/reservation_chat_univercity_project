@@ -20,6 +20,7 @@ const _publicAuthPaths = [
   'auth/password/reset/',
   'auth/password/reset/request-otp/',
   'auth/password/reset/confirm/',
+  'app/version/latest/',
 ];
 
 bool isPublicAuthPath(String path) =>
