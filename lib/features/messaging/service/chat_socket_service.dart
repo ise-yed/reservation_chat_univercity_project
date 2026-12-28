@@ -15,6 +15,7 @@ class RealtimeSocketPacket {
   const RealtimeSocketPacket({required this.event, required this.data});
 }
 
+/// سرویس اتصال Native WebSocket به Django Channels برای اتاق چت بلادرنگ
 class ChatSocketService {
   static final ChatSocketService _instance = ChatSocketService._internal();
   factory ChatSocketService() => _instance;
@@ -35,8 +36,7 @@ class ChatSocketService {
 
   void _log(Object? message) {
     if (kDebugMode) {
-      // ignore: avoid_print
-      print('[ChatWebSocket] $message');
+      debugPrint('[ChatWebSocket] $message');
     }
   }
 
@@ -58,6 +58,7 @@ class ChatSocketService {
     final port = baseUri != null
         ? (baseUri.hasPort ? ':${baseUri.port}' : '')
         : ':8000';
+
     if (kIsWeb) {
       return '$scheme://$host$port/ws/chat/$conversationId/?token=${Uri.encodeComponent(token)}';
     }
@@ -123,8 +124,8 @@ class ChatSocketService {
 
       final eventName = decoded['event']?.toString() ?? '';
       final rawData = decoded['data'];
-      final dataMap = rawData is Map<String, dynamic>
-          ? rawData
+      final dataMap = rawData is Map
+          ? Map<String, dynamic>.from(rawData)
           : <String, dynamic>{};
 
       if (eventName.isNotEmpty) {
@@ -153,19 +154,15 @@ class ChatSocketService {
     try {
       _socket!.add(jsonEncode({'event': event, 'data': data}));
     } catch (e) {
-      _log('Error sending $event over WebSocket:$e');
+      _log('Error sending $event over WebSocket: $e');
     }
   }
 
   /// ارسال رویداد شروع تایپ: `{"event": "typing.start", "data": {}}`
-  void sendTypingStart() {
-    _sendJson('typing.start', const {});
-  }
+  void sendTypingStart() => _sendJson('typing.start', const {});
 
   /// ارسال رویداد پایان تایپ: `{"event": "typing.stop", "data": {}}`
-  void sendTypingStop() {
-    _sendJson('typing.stop', const {});
-  }
+  void sendTypingStop() => _sendJson('typing.stop', const {});
 
   /// ارسال رویداد خوانده‌شدن پیام: `{"event": "message.seen", "data": {"message_id": "..."}}`
   void sendMessageSeen(String messageId) {

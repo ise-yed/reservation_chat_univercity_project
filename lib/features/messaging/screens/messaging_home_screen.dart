@@ -1,19 +1,17 @@
-import 'package:badges/badges.dart' as badges;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:reservation_chat_univercity_project/core/constants/app_setting.dart';
 import 'package:reservation_chat_univercity_project/core/utils/navigator.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/global_error_section.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/global_loading_section.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/bloc/chat_bloc.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/screens/messaging_chat_screen.dart';
-import 'package:reservation_chat_univercity_project/features/messaging/service/models/conversation_model.dart';
-import 'package:reservation_chat_univercity_project/features/messaging/widget/messaging_appbar_widget.dart';
-import 'package:reservation_chat_univercity_project/features/messaging/widget/messaging_empty_state.dart';
-import 'package:reservation_chat_univercity_project/features/profile/utils/format_chat_time_utils.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/service/models/chat_models.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/widgets/chat_conversation_tile.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/widgets/messaging_appbar_widget.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/widgets/messaging_empty_state.dart';
 
 class MessagingHomeScreen extends StatefulWidget {
   const MessagingHomeScreen({super.key});
@@ -24,11 +22,15 @@ class MessagingHomeScreen extends StatefulWidget {
 
 class _MessagingHomeScreenState extends State<MessagingHomeScreen> {
   final TextEditingController _searchBoxController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
   String _searchQuery = '';
+
+  String get _myUserId => (currentUserModel.id ?? '').toString();
 
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_onScroll);
     context.read<ChatBloc>().add(
       const LoadConversationsEvent(page: 1, refresh: true),
     );
@@ -36,11 +38,31 @@ class _MessagingHomeScreenState extends State<MessagingHomeScreen> {
 
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     _searchBoxController.dispose();
     super.dispose();
   }
 
-  String get _myUserId => (currentUserModel.id ?? '').toString();
+  void _onScroll() {
+    if (!_scrollController.hasClients || _searchQuery.isNotEmpty) return;
+    final position = _scrollController.position;
+    if (position.pixels < position.maxScrollExtent - 200) return;
+
+    final bloc = context.read<ChatBloc>();
+    final state = bloc.state;
+    if (state.hasMoreConversations && !state.isLoadingConversations) {
+      bloc.add(LoadConversationsEvent(page: state.currentInboxPage + 1));
+    }
+  }
+
+  Future<void> _onRefresh() async {
+    final bloc = context.read<ChatBloc>();
+    bloc.add(const LoadConversationsEvent(page: 1, refresh: true));
+    await bloc.stream
+        .firstWhere((state) => !state.isLoadingConversations)
+        .timeout(const Duration(seconds: 12), onTimeout: () => bloc.state);
+  }
 
   List<ConversationModel> _filterConversations(List<ConversationModel> all) {
     if (_searchQuery.isEmpty) return all;
@@ -49,10 +71,24 @@ class _MessagingHomeScreenState extends State<MessagingHomeScreen> {
       final peer = conv.getPeerUser(_myUserId);
       final nameMatch = peer.displayName.toLowerCase().contains(q);
       final msgMatch =
-          (conv.lastMessage?.inboxPreviewText.toLowerCase().contains(q) ??
-          false);
+          conv.lastMessage?.inboxPreviewText.toLowerCase().contains(q) ?? false;
       return nameMatch || msgMatch;
     }).toList();
+  }
+
+  Future<void> _openConversation(ConversationModel item) async {
+    await goScreen(
+      context: context,
+      screen: MessagingChatScreen(
+        conversationId: item.id,
+        initialConversation: item,
+      ),
+    );
+    if (mounted) {
+      context.read<ChatBloc>().add(
+        const LoadConversationsEvent(page: 1, refresh: true),
+      );
+    }
   }
 
   @override
@@ -97,14 +133,14 @@ class _MessagingHomeScreenState extends State<MessagingHomeScreen> {
               else
                 Expanded(
                   child: RefreshIndicator(
-                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    backgroundColor: cs.primary,
                     color: Colors.white,
-                    onRefresh: () async {
-                      context.read<ChatBloc>().add(
-                        const LoadConversationsEvent(page: 1, refresh: true),
-                      );
-                    },
+                    onRefresh: _onRefresh,
                     child: ListView.separated(
+                      controller: _scrollController,
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: BouncingScrollPhysics(),
+                      ),
                       padding: EdgeInsets.symmetric(
                         horizontal: 24.w,
                         vertical: 12.h,
@@ -112,188 +148,14 @@ class _MessagingHomeScreenState extends State<MessagingHomeScreen> {
                       itemCount: filteredList.length,
                       separatorBuilder: (_, __) => Divider(
                         height: 1.h,
-                        color: cs.outlineVariant.withOpacity(0.3),
+                        color: cs.outlineVariant.withValues(alpha: 0.3),
                       ),
                       itemBuilder: (context, index) {
                         final item = filteredList[index];
-                        final peer = item.getPeerUser(_myUserId);
-                        final lastMsg = item.lastMessage;
-                        final lastTimeStr = lastMsg != null
-                            ? lastMsg.createdAt.toIso8601String()
-                            : item.updatedAt.toIso8601String();
-
-                        return InkWell(
-                          onTap: () async {
-                            await goScreen(
-                              context: context,
-                              screen: MessagingChatScreen(
-                                conversationId: item.id,
-                                initialConversation: item,
-                              ),
-                            );
-                            if (context.mounted) {
-                              context.read<ChatBloc>().add(
-                                const LoadConversationsEvent(
-                                  page: 1,
-                                  refresh: true,
-                                ),
-                              );
-                            }
-                          },
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.shadow,
-                              borderRadius: BorderRadius.circular(20.r),
-                            ),
-                            height: 92.h,
-                            padding: EdgeInsets.symmetric(
-                              vertical: 12.h,
-                              horizontal: 6.w,
-                            ),
-                            child: Row(
-                              children: [
-                                CircleAvatar(
-                                  radius: 28.r,
-                                  backgroundColor: cs.primaryContainer,
-                                  child: Text(
-                                    peer.displayName.isNotEmpty
-                                        ? peer.displayName.characters.first
-                                        : 'messaging.unknown_initial'.tr(),
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(
-                                          color: cs.onPrimaryContainer,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                  ),
-                                ),
-                                SizedBox(width: 12.w),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              peer.displayName,
-                                              overflow: TextOverflow.ellipsis,
-                                              maxLines: 1,
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .headlineMedium!
-                                                  .copyWith(fontSize: 14.sp),
-                                            ),
-                                          ),
-                                          if (peer.isProvider)
-                                            Container(
-                                              padding: EdgeInsets.symmetric(
-                                                horizontal: 8.w,
-                                                vertical: 2.h,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: cs.primary.withOpacity(
-                                                  0.12,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(8.r),
-                                              ),
-                                              child: Text(
-                                                'messaging.doctor_badge'.tr(),
-                                                style: TextStyle(
-                                                  fontSize: 10.sp,
-                                                  color: cs.primary,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                      SizedBox(height: 8.h),
-                                      Text(
-                                        lastMsg?.inboxPreviewText ??
-                                            'messaging.conversation_started'
-                                                .tr(),
-                                        overflow: TextOverflow.ellipsis,
-                                        maxLines: 1,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium!
-                                            .copyWith(
-                                              fontSize: 12.5.sp,
-                                              fontStyle:
-                                                  lastMsg?.isDeleted == true
-                                                  ? FontStyle.italic
-                                                  : FontStyle.normal,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                SizedBox(width: 12.w),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    if (item.unreadCount > 0)
-                                      SizedBox(
-                                        height: 24.h,
-                                        width: 24.w,
-                                        child: badges.Badge(
-                                          showBadge: true,
-                                          badgeContent: Center(
-                                            child: FittedBox(
-                                              fit: BoxFit.scaleDown,
-                                              child: Text(
-                                                '${item.unreadCount}',
-                                                style: TextStyle(
-                                                  fontWeight: FontWeight.w600,
-                                                  fontSize: 11.sp,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          badgeStyle: badges.BadgeStyle(
-                                            shape: badges.BadgeShape.circle,
-                                            badgeColor: cs.primary,
-                                            padding: EdgeInsets.zero,
-                                          ),
-                                          position:
-                                              badges.BadgePosition.center(),
-                                        ),
-                                      )
-                                    else if (lastMsg != null &&
-                                        lastMsg.isMine(_myUserId))
-                                      SvgPicture.asset(
-                                        'assets/icons/seen.svg',
-                                        width: 18.w,
-                                        height: 18.h,
-                                        colorFilter: ColorFilter.mode(
-                                          cs.primary,
-                                          BlendMode.srcIn,
-                                        ),
-                                      ),
-                                    SizedBox(height: 8.h),
-                                    Text(
-                                      formatChatTime(lastTimeStr),
-                                      overflow: TextOverflow.ellipsis,
-                                      maxLines: 1,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleSmall!
-                                          .copyWith(
-                                            fontWeight: FontWeight.w400,
-                                          ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
+                        return ChatConversationTile(
+                          conversation: item,
+                          myUserId: _myUserId,
+                          onTap: () => _openConversation(item),
                         );
                       },
                     ),

@@ -1,12 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart';
-import 'package:reservation_chat_univercity_project/core/widgets/format_reminder_date.dart';
-import 'package:reservation_chat_univercity_project/features/messaging/service/models/message_model.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/service/models/chat_models.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/widgets/chat_shared_widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// حباب پیام سند / فایل PDF پیوست
 class FileMessageWidget extends StatelessWidget {
   final bool isMine;
   final bool isSeen;
@@ -42,6 +43,8 @@ class FileMessageWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     final displayFileName =
         (message.fileName != null && message.fileName!.isNotEmpty)
         ? message.fileName!
@@ -60,9 +63,7 @@ class FileMessageWidget extends StatelessWidget {
             height: 74.h,
             padding: EdgeInsetsDirectional.only(start: 16.w),
             decoration: BoxDecoration(
-              color: isMine
-                  ? Theme.of(context).colorScheme.shadow
-                  : AppColors.primary400,
+              color: isMine ? cs.shadow : AppColors.primary400,
               borderRadius: BorderRadius.circular(18.r),
             ),
             child: Row(
@@ -76,27 +77,21 @@ class FileMessageWidget extends StatelessWidget {
                         displayFileName,
                         overflow: TextOverflow.ellipsis,
                         maxLines: 1,
-                        style: Theme.of(context).textTheme.titleMedium!
-                            .copyWith(
-                              fontWeight: FontWeight.w500,
-                              color: isMine
-                                  ? Theme.of(context).colorScheme.onSurface
-                                  : AppColors.text700Dark,
-                            ),
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w500,
+                          color: isMine ? cs.onSurface : AppColors.text700Dark,
+                        ),
                       ),
                       if (sizeLabel.isNotEmpty) ...[
                         SizedBox(height: 4.h),
                         Text(
                           sizeLabel,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                fontSize: 10.sp,
-                                color: isMine
-                                    ? Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant
-                                    : AppColors.text700Dark.withOpacity(0.8),
-                              ),
+                          style: textTheme.bodySmall?.copyWith(
+                            fontSize: 10.sp,
+                            color: isMine
+                                ? cs.onSurfaceVariant
+                                : AppColors.text700Dark.withValues(alpha: 0.8),
+                          ),
                         ),
                       ],
                     ],
@@ -128,32 +123,10 @@ class FileMessageWidget extends StatelessWidget {
             ),
           ),
           SizedBox(height: 4.h),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (isMine) ...[
-                SvgPicture.asset(
-                  isSeen
-                      ? 'assets/icons/seen.svg'
-                      : 'assets/icons/seen_one.svg',
-                  width: 20.w,
-                  height: 20.h,
-                  colorFilter: ColorFilter.mode(
-                    isSeen ? AppColors.primary400 : AppColors.text500Light,
-                    BlendMode.srcIn,
-                  ),
-                ),
-                SizedBox(width: 4.w),
-              ],
-              Text(
-                formatReminderDateTime(
-                      message.createdAt.toIso8601String(),
-                    )['time'] ??
-                    '',
-                style: Theme.of(context).textTheme.bodyMedium!
-                    .copyWith(fontSize: 11.25.sp),
-              ),
-            ],
+          ChatSeenTickAndTime(
+            isMine: isMine,
+            isSeen: isSeen,
+            isoTime: message.createdAt.toIso8601String(),
           ),
         ],
       ),

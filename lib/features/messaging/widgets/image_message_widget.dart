@@ -5,13 +5,13 @@ import 'dart:io'
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart';
 import 'package:reservation_chat_univercity_project/core/utils/navigator.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/app_cached_image.dart';
-import 'package:reservation_chat_univercity_project/core/widgets/format_reminder_date.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/screens/image_viewer.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/widgets/chat_shared_widgets.dart';
 
+/// حباب پیام تصویری با پیش‌نمایش محلی حین آپلود و نمایش تمام‌صفحه
 class ImageMessageWidget extends StatelessWidget {
   final String imageUrl;
   final String? localFilePath;
@@ -31,6 +31,13 @@ class ImageMessageWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasNetworkUrl = imageUrl.isNotEmpty;
+    final cs = Theme.of(context).colorScheme;
+    final borderRadius = BorderRadius.only(
+      topLeft: Radius.circular(18.r),
+      topRight: Radius.circular(isMine ? 5.r : 18.r),
+      bottomRight: Radius.circular(18.r),
+      bottomLeft: Radius.circular(isMine ? 18.r : 5.r),
+    );
 
     return GestureDetector(
       onTap: hasNetworkUrl
@@ -50,23 +57,11 @@ class ImageMessageWidget extends StatelessWidget {
             height: MediaQuery.of(context).size.height * 0.28,
             width: MediaQuery.of(context).size.width * 0.6,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(18.r),
-                topRight: Radius.circular(isMine ? 5.r : 18.r),
-                bottomRight: Radius.circular(18.r),
-                bottomLeft: Radius.circular(isMine ? 18.r : 5.r),
-              ),
-              color: isMine
-                  ? Theme.of(context).colorScheme.shadow
-                  : AppColors.primary400,
+              borderRadius: borderRadius,
+              color: isMine ? cs.shadow : AppColors.primary400,
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(18.r),
-                topRight: Radius.circular(isMine ? 5.r : 18.r),
-                bottomRight: Radius.circular(18.r),
-                bottomLeft: Radius.circular(isMine ? 18.r : 5.r),
-              ),
+              borderRadius: borderRadius,
               child: hasNetworkUrl
                   ? AppCachedImage(url: imageUrl, fit: BoxFit.cover)
                   : (!kIsWeb &&
@@ -77,33 +72,7 @@ class ImageMessageWidget extends StatelessWidget {
             ),
           ),
           SizedBox(height: 4.h),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: isMine
-                ? MainAxisAlignment.end
-                : MainAxisAlignment.start,
-            children: [
-              if (isMine) ...[
-                SvgPicture.asset(
-                  isSeen
-                      ? 'assets/icons/seen.svg'
-                      : 'assets/icons/seen_one.svg',
-                  width: 20.w,
-                  height: 20.h,
-                  colorFilter: ColorFilter.mode(
-                    isSeen ? AppColors.primary400 : AppColors.text500Light,
-                    BlendMode.srcIn,
-                  ),
-                ),
-                SizedBox(width: 4.w),
-              ],
-              Text(
-                formatReminderDateTime(time)['time'] ?? '',
-                style: Theme.of(context).textTheme.bodyMedium!
-                    .copyWith(fontSize: 11.25.sp),
-              ),
-            ],
-          ),
+          ChatSeenTickAndTime(isMine: isMine, isSeen: isSeen, isoTime: time),
         ],
       ),
     );

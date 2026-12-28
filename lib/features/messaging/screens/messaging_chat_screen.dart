@@ -7,11 +7,10 @@ import 'package:reservation_chat_univercity_project/core/utils/snakbar.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/global_error_section.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/global_loading_section.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/bloc/chat_bloc.dart';
-import 'package:reservation_chat_univercity_project/features/messaging/service/models/conversation_model.dart';
-import 'package:reservation_chat_univercity_project/features/messaging/service/models/message_model.dart';
-import 'package:reservation_chat_univercity_project/features/messaging/widget/chat/chat_appbar_widget.dart';
-import 'package:reservation_chat_univercity_project/features/messaging/widget/chat/chat_bottom_section_widget.dart';
-import 'package:reservation_chat_univercity_project/features/messaging/widget/chat/message_widget.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/service/models/chat_models.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/widgets/chat_appbar_widget.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/widgets/chat_bottom_section_widget.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/widgets/message_widget.dart';
 import 'package:reservation_chat_univercity_project/features/profile/utils/format_chat_time_utils.dart';
 import 'package:toastification/toastification.dart';
 
@@ -46,10 +45,10 @@ class _MessagingChatScreenState extends State<MessagingChatScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _chatBloc = context.read<ChatBloc>();
-
     _scrollController.addListener(_onScroll);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       _chatBloc.add(
         EnterConversationEvent(
           conversationId: widget.conversationId,
@@ -310,8 +309,8 @@ class _MessagingChatScreenState extends State<MessagingChatScreen>
                   ),
                   child: Text(
                     formatDayHeader(currentMessage.createdAt.toIso8601String()),
-                    style: Theme.of(context).textTheme.bodyMedium!
-                        .copyWith(fontSize: 11.25.sp),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(fontSize: 11.25.sp),
                   ),
                 ),
               ),

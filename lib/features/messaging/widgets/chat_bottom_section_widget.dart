@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart' as ui;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
@@ -20,12 +20,13 @@ import 'package:reservation_chat_univercity_project/core/widgets/main_textfield.
 import 'package:reservation_chat_univercity_project/features/messaging/bloc/chat_bloc.dart';
 import 'package:toastification/toastification.dart';
 
+/// نوار پایین اتاق چت (ارسال متن، پیوست تصویر/PDF، ضبط ویس و بنر قفل زمان ویزیت)
 class ChatBottomSectionChat extends StatefulWidget {
   final String conversationId;
   final bool isSendingAllowed;
   final String? lockReason;
   final VoidCallback? onBookNewAppointmentTap;
-  final void Function(String text)? onSendText;
+  final ValueChanged<String>? onSendText;
   final void Function(String filePath, String fileName)? onSendImageFile;
   final void Function(String filePath, String fileName)? onSendDocumentFile;
   final void Function(String filePath, String fileName)? onSendVoiceFile;
@@ -270,45 +271,10 @@ class _ChatBottomSectionChatState extends State<ChatBottomSectionChat> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
 
-    // اگر بیمار خارج از بازه زمانی نوبت آنلاین باشد، بنر قفل نمایش داده می‌شود
     if (!widget.isSendingAllowed) {
-      return Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 14.h),
-        decoration: BoxDecoration(
-          color: cs.surfaceContainerHighest,
-          border: Border(
-            top: BorderSide(color: cs.outlineVariant.withOpacity(0.5)),
-          ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.lock_clock_outlined, color: cs.primary, size: 22.sp),
-                SizedBox(width: 10.w),
-                Expanded(
-                  child: Text(
-                    _resolveLockBannerMessage(widget.lockReason),
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(height: 1.5),
-                  ),
-                ),
-              ],
-            ),
-            if (widget.onBookNewAppointmentTap != null) ...[
-              SizedBox(height: 10.h),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: widget.onBookNewAppointmentTap,
-                  child: Text('messaging.book_again_btn'.tr()),
-                ),
-              ),
-            ],
-          ],
-        ),
+      return _ChatLockBanner(
+        message: _resolveLockBannerMessage(widget.lockReason),
+        onBookNewAppointmentTap: widget.onBookNewAppointmentTap,
       );
     }
 
@@ -322,67 +288,11 @@ class _ChatBottomSectionChatState extends State<ChatBottomSectionChat> {
         children: [
           if (_isRecordingVoice)
             Expanded(
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                height: 56.h,
-                decoration: BoxDecoration(
-                  color: cs.surfaceBright,
-                  borderRadius: BorderRadius.circular(18.r),
-                ),
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => _stopRecording(cancel: true),
-                      behavior: HitTestBehavior.opaque,
-                      child: SvgPicture.asset(
-                        'assets/icons/trash_fill.svg',
-                        width: 24.w,
-                        height: 24.h,
-                        colorFilter: ColorFilter.mode(
-                          cs.onSecondary,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            _formatDuration(_recordSeconds),
-                            style: Theme.of(context).textTheme.headlineMedium!
-                                .copyWith(height: 1.5.h, fontSize: 14.sp),
-                          ),
-                          SizedBox(width: 6.w),
-                          Container(
-                            height: 8.r,
-                            width: 8.r,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: cs.error,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => _stopRecording(cancel: false),
-                      child: RotatedBox(
-                        quarterTurns: isRTL ? 0 : 2,
-                        child: SvgPicture.asset(
-                          'assets/icons/sent-fast.svg',
-                          width: 24.w,
-                          height: 24.h,
-                          colorFilter: ColorFilter.mode(
-                            cs.primary,
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              child: _VoiceRecordingBar(
+                formattedDuration: _formatDuration(_recordSeconds),
+                isRTL: isRTL,
+                onCancel: () => _stopRecording(cancel: true),
+                onSend: () => _stopRecording(cancel: false),
               ),
             )
           else ...[
@@ -414,56 +324,179 @@ class _ChatBottomSectionChatState extends State<ChatBottomSectionChat> {
             ),
             if (!_hasText) ...[
               SizedBox(width: 6.w),
-              GestureDetector(
+              _InputIconButton(
+                assetPath: 'assets/icons/attachment.svg',
                 onTap: () => _showAttachmentOptions(context),
-                child: Container(
-                  height: 56.h,
-                  width: 56.w,
-                  decoration: BoxDecoration(
-                    color: cs.surfaceBright,
-                    borderRadius: BorderRadius.circular(18.r),
-                  ),
-                  child: Center(
-                    child: SvgPicture.asset(
-                      'assets/icons/attachment.svg',
-                      width: 24.w,
-                      height: 24.h,
-                      colorFilter: ColorFilter.mode(
-                        cs.tertiary,
-                        BlendMode.srcIn,
-                      ),
-                    ),
-                  ),
-                ),
               ),
               if (!kIsWeb) ...[
                 SizedBox(width: 6.w),
-                GestureDetector(
+                _InputIconButton(
+                  assetPath: 'assets/icons/microphone.svg',
                   onTap: _startRecording,
-                  child: Container(
-                    height: 56.h,
-                    width: 56.w,
-                    decoration: BoxDecoration(
-                      color: cs.surfaceBright,
-                      borderRadius: BorderRadius.circular(18.r),
-                    ),
-                    child: Center(
-                      child: SvgPicture.asset(
-                        'assets/icons/microphone.svg',
-                        width: 24.w,
-                        height: 24.h,
-                        colorFilter: ColorFilter.mode(
-                          cs.tertiary,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                    ),
-                  ),
                 ),
               ],
             ],
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _ChatLockBanner extends StatelessWidget {
+  final String message;
+  final VoidCallback? onBookNewAppointmentTap;
+
+  const _ChatLockBanner({required this.message, this.onBookNewAppointmentTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 14.h),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerHighest,
+        border: Border(
+          top: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.5)),
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.lock_clock_outlined, color: cs.primary, size: 22.sp),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: Text(
+                  message,
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(height: 1.5),
+                ),
+              ),
+            ],
+          ),
+          if (onBookNewAppointmentTap != null) ...[
+            SizedBox(height: 10.h),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: onBookNewAppointmentTap,
+                child: Text('messaging.book_again_btn'.tr()),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _VoiceRecordingBar extends StatelessWidget {
+  final String formattedDuration;
+  final bool isRTL;
+  final VoidCallback onCancel;
+  final VoidCallback onSend;
+
+  const _VoiceRecordingBar({
+    required this.formattedDuration,
+    required this.isRTL,
+    required this.onCancel,
+    required this.onSend,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      height: 56.h,
+      decoration: BoxDecoration(
+        color: cs.surfaceBright,
+        borderRadius: BorderRadius.circular(18.r),
+      ),
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: onCancel,
+            behavior: HitTestBehavior.opaque,
+            child: SvgPicture.asset(
+              'assets/icons/trash_fill.svg',
+              width: 24.w,
+              height: 24.h,
+              colorFilter: ColorFilter.mode(cs.onSecondary, BlendMode.srcIn),
+            ),
+          ),
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  formattedDuration,
+                  style: Theme.of(context).textTheme.headlineMedium
+                      ?.copyWith(height: 1.5.h, fontSize: 14.sp),
+                ),
+                SizedBox(width: 6.w),
+                Container(
+                  height: 8.r,
+                  width: 8.r,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: cs.error,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onSend,
+            child: RotatedBox(
+              quarterTurns: isRTL ? 0 : 2,
+              child: SvgPicture.asset(
+                'assets/icons/sent-fast.svg',
+                width: 24.w,
+                height: 24.h,
+                colorFilter: ColorFilter.mode(cs.primary, BlendMode.srcIn),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InputIconButton extends StatelessWidget {
+  final String assetPath;
+  final VoidCallback onTap;
+
+  const _InputIconButton({required this.assetPath, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 56.h,
+        width: 56.w,
+        decoration: BoxDecoration(
+          color: cs.surfaceBright,
+          borderRadius: BorderRadius.circular(18.r),
+        ),
+        child: Center(
+          child: SvgPicture.asset(
+            assetPath,
+            width: 24.w,
+            height: 24.h,
+            colorFilter: ColorFilter.mode(cs.tertiary, BlendMode.srcIn),
+          ),
+        ),
       ),
     );
   }

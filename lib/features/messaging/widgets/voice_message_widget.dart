@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:audio_video_progress_bar/audio_video_progress_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart';
 import 'package:reservation_chat_univercity_project/core/utils/voice_player_manager.dart';
-import 'package:reservation_chat_univercity_project/core/widgets/format_reminder_date.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/widgets/chat_shared_widgets.dart';
 
+/// حباب پیام صوتی با بارگذاری تنبل از طریق VoicePlayerManager
 class VoiceMessageWidget extends StatefulWidget {
   final bool isMine;
   final bool isSeen;
@@ -38,8 +38,6 @@ class _VoiceMessageWidgetState extends State<VoiceMessageWidget> {
   @override
   void initState() {
     super.initState();
-    // بدون ایجاد AudioPlayer اضافی در initState (جلوگیری از نشت منابع)؛
-    // مدت زمان فایل صوتی به صورت Lazy در زمان پخش از استریم VoicePlayerManager خوانده می‌شود.
     _playerStateSubscription = _playerManager.playerStateStream.listen((
       playerState,
     ) {
@@ -72,6 +70,8 @@ class _VoiceMessageWidgetState extends State<VoiceMessageWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     return Column(
       crossAxisAlignment: widget.isMine
           ? CrossAxisAlignment.end
@@ -81,9 +81,7 @@ class _VoiceMessageWidgetState extends State<VoiceMessageWidget> {
           height: 72.h,
           padding: EdgeInsets.symmetric(horizontal: 16.w),
           decoration: BoxDecoration(
-            color: widget.isMine
-                ? Theme.of(context).colorScheme.shadow
-                : AppColors.primary400,
+            color: widget.isMine ? cs.shadow : AppColors.primary400,
             borderRadius: BorderRadius.circular(18.r),
           ),
           child: Row(
@@ -137,29 +135,10 @@ class _VoiceMessageWidgetState extends State<VoiceMessageWidget> {
           ),
         ),
         SizedBox(height: 4.h),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (widget.isMine) ...[
-              SvgPicture.asset(
-                widget.isSeen
-                    ? 'assets/icons/seen.svg'
-                    : 'assets/icons/seen_one.svg',
-                width: 20.w,
-                height: 20.h,
-                colorFilter: ColorFilter.mode(
-                  widget.isSeen ? AppColors.primary400 : AppColors.text500Light,
-                  BlendMode.srcIn,
-                ),
-              ),
-              SizedBox(width: 4.w),
-            ],
-            Text(
-              formatReminderDateTime(widget.time)['time'] ?? '',
-              style: Theme.of(context).textTheme.bodyMedium!
-                  .copyWith(fontSize: 11.25.sp),
-            ),
-          ],
+        ChatSeenTickAndTime(
+          isMine: widget.isMine,
+          isSeen: widget.isSeen,
+          isoTime: widget.time,
         ),
       ],
     );
@@ -190,6 +169,7 @@ class VoicePlayerBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final displayDuration = progress > Duration.zero ? progress : total;
 
     return Row(
@@ -202,14 +182,13 @@ class VoicePlayerBar extends StatelessWidget {
             progress: progress,
             buffered: buffered,
             bufferedBarColor: isMine
-                ? AppColors.primary400.withOpacity(0.4)
-                : AppColors.text700Dark.withOpacity(0.4),
+                ? AppColors.primary400.withValues(alpha: 0.4)
+                : AppColors.text700Dark.withValues(alpha: 0.4),
             total: total,
             progressBarColor: isMine
                 ? AppColors.primary400
                 : AppColors.text700Dark,
-            baseBarColor: Theme.of(context).colorScheme.onSurface
-                .withOpacity(0.3),
+            baseBarColor: cs.onSurface.withValues(alpha: 0.3),
             barHeight: 10.h,
             timeLabelLocation: TimeLabelLocation.none,
             onSeek: onSeek,
@@ -218,11 +197,9 @@ class VoicePlayerBar extends StatelessWidget {
         SizedBox(width: 12.w),
         Text(
           _formatDuration(displayDuration),
-          style: Theme.of(context).textTheme.headlineMedium!.copyWith(
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
             fontSize: 10.sp,
-            color: isMine
-                ? Theme.of(context).colorScheme.onSurface
-                : AppColors.text700Dark,
+            color: isMine ? cs.onSurface : AppColors.text700Dark,
           ),
         ),
       ],

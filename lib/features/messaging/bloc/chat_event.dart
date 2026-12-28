@@ -42,11 +42,13 @@ class LoadMoreMessagesEvent extends ChatEvent {
 
 class CheckAppointmentChatAccessEvent extends ChatEvent {
   final String appointmentId;
+
   const CheckAppointmentChatAccessEvent({required this.appointmentId});
 }
 
 class CompleteAppointmentVisitEvent extends ChatEvent {
   final String appointmentId;
+
   const CompleteAppointmentVisitEvent({required this.appointmentId});
 }
 
@@ -72,16 +74,19 @@ class SendChatMessageEvent extends ChatEvent {
 
 class DeleteChatMessageEvent extends ChatEvent {
   final String messageId;
+
   const DeleteChatMessageEvent({required this.messageId});
 }
 
 class MarkLatestMessageSeenEvent extends ChatEvent {
   final String messageId;
+
   const MarkLatestMessageSeenEvent({required this.messageId});
 }
 
 class SendTypingStatusEvent extends ChatEvent {
   final bool isTyping;
+
   const SendTypingStatusEvent({required this.isTyping});
 }
 
@@ -91,18 +96,21 @@ class SendTypingStatusEvent extends ChatEvent {
 
 class _SocketPacketReceivedEvent extends ChatEvent {
   final RealtimeSocketPacket packet;
+
   const _SocketPacketReceivedEvent(this.packet);
 }
 
 class _SocketDisconnectedInternalEvent extends ChatEvent {
   final String? conversationId;
   final int? closeCode;
+
   const _SocketDisconnectedInternalEvent({this.conversationId, this.closeCode});
 }
 
 class _RetrySocketConnectEvent extends ChatEvent {
   final String conversationId;
   final int attempt;
+
   const _RetrySocketConnectEvent({
     required this.conversationId,
     required this.attempt,

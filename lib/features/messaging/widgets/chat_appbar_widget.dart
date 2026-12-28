@@ -1,11 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart' as ui;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/widgets/chat_shared_widgets.dart';
 
 enum ChatHeaderStatus { connected, typing, connecting, disconnected }
 
+/// اپ‌بار اتاق چت (مشخصات طرف مقابل، وضعیت اتصال/تایپ و دکمه پایان ویزیت ویژه پزشک)
 class ChatAppbarWidget extends StatelessWidget {
   final String title;
   final String? subtitleRole;
@@ -28,8 +28,8 @@ class ChatAppbarWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isRTL = Directionality.of(context) == ui.TextDirection.rtl;
     final cs = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 20.w),
@@ -37,33 +37,9 @@ class ChatAppbarWidget extends StatelessWidget {
       height: 88.h,
       child: Row(
         children: [
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onBack,
-            child: RotatedBox(
-              quarterTurns: isRTL ? 0 : 2,
-              child: SvgPicture.asset(
-                'assets/icons/arrow-right.svg',
-                width: 24.w,
-                height: 24.h,
-                colorFilter: ColorFilter.mode(cs.onSurface, BlendMode.srcIn),
-              ),
-            ),
-          ),
+          ChatBackButton(onTap: onBack),
           SizedBox(width: 12.w),
-          CircleAvatar(
-            radius: 24.r,
-            backgroundColor: cs.primaryContainer,
-            child: Text(
-              title.isNotEmpty
-                  ? title.characters.first
-                  : 'messaging.unknown_initial'.tr(),
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: cs.onPrimaryContainer,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
+          ChatAvatar(displayName: title, radius: 24),
           SizedBox(width: 12.w),
           Expanded(
             child: Column(
@@ -74,8 +50,7 @@ class ChatAppbarWidget extends StatelessWidget {
                   title,
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,
-                  style: Theme.of(context).textTheme.headlineMedium!
-                      .copyWith(fontSize: 13.5.sp),
+                  style: textTheme.headlineMedium?.copyWith(fontSize: 13.5.sp),
                 ),
                 SizedBox(height: 6.h),
                 _buildStatusSubtitle(context),
@@ -120,32 +95,27 @@ class ChatAppbarWidget extends StatelessWidget {
 
   Widget _buildStatusSubtitle(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    switch (status) {
-      case ChatHeaderStatus.typing:
-        return Text(
-          'messaging.status_typing'.tr(),
-          style: Theme.of(context).textTheme.bodyMedium!
-              .copyWith(fontSize: 12.sp, color: cs.primary),
-        );
-      case ChatHeaderStatus.connecting:
-        return Text(
-          'messaging.status_connecting'.tr(),
-          style: Theme.of(context).textTheme.bodyMedium!
-              .copyWith(fontSize: 12.sp, color: cs.primary),
-        );
-      case ChatHeaderStatus.disconnected:
-        return Text(
-          'messaging.status_reconnecting'.tr(),
-          style: Theme.of(context).textTheme.bodyMedium!
-              .copyWith(fontSize: 12.sp, color: cs.error),
-        );
-      case ChatHeaderStatus.connected:
-        return Text(
-          subtitleRole ?? 'messaging.medical_chat'.tr(),
-          style: Theme.of(context).textTheme.bodyMedium!
-              .copyWith(fontSize: 12.sp),
-        );
-    }
+    final baseStyle = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(fontSize: 12.sp);
+
+    return switch (status) {
+      ChatHeaderStatus.typing => Text(
+        'messaging.status_typing'.tr(),
+        style: baseStyle?.copyWith(color: cs.primary),
+      ),
+      ChatHeaderStatus.connecting => Text(
+        'messaging.status_connecting'.tr(),
+        style: baseStyle?.copyWith(color: cs.primary),
+      ),
+      ChatHeaderStatus.disconnected => Text(
+        'messaging.status_reconnecting'.tr(),
+        style: baseStyle?.copyWith(color: cs.error),
+      ),
+      ChatHeaderStatus.connected => Text(
+        subtitleRole ?? 'messaging.medical_chat'.tr(),
+        style: baseStyle,
+      ),
+    };
   }
 
   void _confirmCompleteVisit(BuildContext context) {

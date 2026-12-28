@@ -1,12 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:reservation_chat_univercity_project/features/messaging/service/models/message_model.dart';
-import 'package:reservation_chat_univercity_project/features/messaging/widget/chat/file_message_widget.dart';
-import 'package:reservation_chat_univercity_project/features/messaging/widget/chat/image_message_widget.dart';
-import 'package:reservation_chat_univercity_project/features/messaging/widget/chat/text_message_widget.dart';
-import 'package:reservation_chat_univercity_project/features/messaging/widget/chat/voice_message_widget.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/service/models/chat_models.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/widgets/file_message_widget.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/widgets/image_message_widget.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/widgets/text_message_widget.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/widgets/voice_message_widget.dart';
 
+/// کانتینر رندر پیام بر اساس نوع (متن، تصویر، PDF، ویس یا Tombstone حذف‌شده)
 class MessageWidget extends StatelessWidget {
   final MessageModel message;
   final bool isMine;
@@ -26,13 +27,12 @@ class MessageWidget extends StatelessWidget {
   });
 
   Widget _buildBubbleByType(BuildContext context) {
-    // نمایش پیام حذف‌شده (Tombstone)
     if (message.isDeleted) {
       final cs = Theme.of(context).colorScheme;
       return Container(
         padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
         decoration: BoxDecoration(
-          color: cs.surfaceContainerHighest.withOpacity(0.6),
+          color: cs.surfaceContainerHighest.withValues(alpha: 0.6),
           borderRadius: BorderRadius.circular(14.r),
         ),
         child: Row(
@@ -85,6 +85,8 @@ class MessageWidget extends StatelessWidget {
 
   void _showDoctorDeleteSheet(BuildContext context) {
     if (!canDelete || onDelete == null) return;
+    final errorColor = Theme.of(context).colorScheme.error;
+
     showModalBottomSheet<void>(
       context: context,
       shape: RoundedRectangleBorder(
@@ -95,13 +97,10 @@ class MessageWidget extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: Icon(
-                Icons.delete_outline,
-                color: Theme.of(context).colorScheme.error,
-              ),
+              leading: Icon(Icons.delete_outline, color: errorColor),
               title: Text(
                 'messaging.delete_message_doctor_only'.tr(),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                style: TextStyle(color: errorColor),
               ),
               onTap: () {
                 Navigator.pop(ctx);

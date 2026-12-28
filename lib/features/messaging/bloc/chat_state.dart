@@ -92,8 +92,8 @@ class ChatState {
         (m) => m.id == peerLastReadMessageId,
       );
       final msgIndex = messages.indexWhere((m) => m.id == message.id);
-      // از آنجا که لیست messages به ترتیب نزولی (-created_at) است،
-      // هر پیامی که اندیس آن بزرگ‌تر یا مساوی اندیس پیامِ مرجع باشد، قدیمی‌تر بوده و خوانده شده است.
+      // لیست messages به ترتیب نزولی (-created_at) است؛
+      // هر پیامی که اندیس آن بزرگ‌تر یا مساوی پیام مرجع باشد، قدیمی‌تر بوده و خوانده شده است.
       if (pointerIndex != -1 && msgIndex != -1 && msgIndex >= pointerIndex) {
         return true;
       }

@@ -2,24 +2,39 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:meta/meta.dart';
 import 'package:reservation_chat_univercity_project/core/constants/app_setting.dart';
 import 'package:reservation_chat_univercity_project/core/utils/app_error.dart';
 import 'package:reservation_chat_univercity_project/core/utils/network_connection.dart';
+import 'package:reservation_chat_univercity_project/features/auth/service/auth_service.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/service/chat_service.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/service/chat_socket_service.dart';
-import 'package:reservation_chat_univercity_project/features/messaging/service/models/conversation_model.dart';
-import 'package:reservation_chat_univercity_project/features/messaging/service/models/message_model.dart';
-import 'package:reservation_chat_univercity_project/features/auth/service/auth_service.dart';
+import 'package:reservation_chat_univercity_project/features/messaging/service/models/chat_models.dart';
 
 part 'chat_event.dart';
 part 'chat_state.dart';
 
 class ChatBloc extends Bloc<ChatEvent, ChatState> {
   final ChatServices chatServices;
+  final ChatSocketService _socketService;
 
-  ChatBloc(this.chatServices) : super(const ChatState()) {
+  static const int maxReconnectRetries = 5;
+  static const Duration baseRetryDelay = Duration(seconds: 2);
+
+  StreamSubscription<RealtimeSocketPacket>? _socketEventsSub;
+  StreamSubscription<bool>? _internetSub;
+  Timer? _reconnectTimer;
+
+  bool _hasAttemptedAuthRefresh = false;
+  bool _hasInternet = true;
+  bool _refreshHistoryOnReconnect = false;
+  String? _lastSentSeenMessageId;
+  String? _pendingOfflineSeenMessageId;
+
+  ChatBloc([ChatServices? services, ChatSocketService? socketService])
+    : chatServices = services ?? ChatServices(),
+      _socketService = socketService ?? chatSocketService,
+      super(const ChatState()) {
     on<LoadConversationsEvent>(_onLoadConversations);
     on<EnterConversationEvent>(_onEnterConversation);
     on<LeaveConversationEvent>(_onLeaveConversation);
@@ -34,11 +49,12 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     on<_SocketDisconnectedInternalEvent>(_onSocketDisconnectedInternal);
     on<_RetrySocketConnectEvent>(_onRetrySocketConnect);
     on<ResetChatStateEvent>(_onResetChatState);
-    _socketEventsSub = chatSocketService.eventsStream.listen((packet) {
+
+    _socketEventsSub = _socketService.eventsStream.listen((packet) {
       add(_SocketPacketReceivedEvent(packet));
     });
 
-    chatSocketService.setOnDisconnectCallback((conversationId, closeCode) {
+    _socketService.setOnDisconnectCallback((conversationId, closeCode) {
       add(
         _SocketDisconnectedInternalEvent(
           conversationId: conversationId,
@@ -51,20 +67,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       _onInternetStatusChanged,
     );
   }
-
-  bool _hasAttemptedAuthRefresh = false;
-
-  static const int maxReconnectRetries = 5;
-  static const Duration baseRetryDelay = Duration(seconds: 2);
-
-  StreamSubscription<RealtimeSocketPacket>? _socketEventsSub;
-  StreamSubscription<bool>? _internetSub;
-  Timer? _reconnectTimer;
-
-  bool _hasInternet = true;
-  bool _refreshHistoryOnReconnect = false;
-  String? _lastSentSeenMessageId;
-  String? _pendingOfflineSeenMessageId;
 
   String get _myUserId => (currentUserModel.id ?? '').toString();
 
@@ -97,7 +99,10 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       );
     } catch (e) {
       emit(
-        state.copyWith(isLoadingConversations: false, inboxError: _errMsg(e)),
+        state.copyWith(
+          isLoadingConversations: false,
+          inboxError: getAppErrorMessage(e),
+        ),
       );
     }
   }
@@ -136,12 +141,10 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       ),
     );
 
-    // ۱. بررسی دسترسی نوبت (در صورت پاس داده شدن appointmentId)
     if (event.appointmentId != null && event.appointmentId!.isNotEmpty) {
       add(CheckAppointmentChatAccessEvent(appointmentId: event.appointmentId!));
     }
 
-    // ۲. دریافت جزئیات مکالمه و تاریخچه پیام‌ها به صورت موازی
     try {
       final results = await Future.wait([
         chatServices.getConversationDetail(
@@ -156,12 +159,8 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       final messagesPage = results[1] as PaginatedMessagesResponse;
       final userIsDoctor = convDetail.isCurrentUserProvider(_myUserId);
 
-      // صفر کردن unread_count این مکالمه در لیست Inbox
       final updatedInbox = state.conversations.map((c) {
-        if (c.id == convDetail.id) {
-          return convDetail.copyWith(unreadCount: 0);
-        }
-        return c;
+        return c.id == convDetail.id ? convDetail.copyWith(unreadCount: 0) : c;
       }).toList();
 
       emit(
@@ -182,10 +181,14 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         ),
       );
     } catch (e) {
-      emit(state.copyWith(isLoadingMessages: false, messagesError: _errMsg(e)));
+      emit(
+        state.copyWith(
+          isLoadingMessages: false,
+          messagesError: getAppErrorMessage(e),
+        ),
+      );
     }
 
-    // ۳. اتصال به وب‌سوکت اختصاصی مکالمه
     await _connectSocket(event.conversationId, emit, attempt: 0);
   }
 
@@ -194,7 +197,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     Emitter<ChatState> emit,
   ) async {
     _reconnectTimer?.cancel();
-    await chatSocketService.disconnect();
+    await _socketService.disconnect();
     emit(
       state.copyWith(
         clearActiveConversation: true,
@@ -244,7 +247,10 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       );
     } catch (e) {
       emit(
-        state.copyWith(isLoadingMoreMessages: false, actionError: _errMsg(e)),
+        state.copyWith(
+          isLoadingMoreMessages: false,
+          actionError: getAppErrorMessage(e),
+        ),
       );
     }
   }
@@ -290,7 +296,12 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       );
       add(CheckAppointmentChatAccessEvent(appointmentId: event.appointmentId));
     } catch (e) {
-      emit(state.copyWith(isCompletingVisit: false, actionError: _errMsg(e)));
+      emit(
+        state.copyWith(
+          isCompletingVisit: false,
+          actionError: getAppErrorMessage(e),
+        ),
+      );
     }
   }
 
@@ -321,7 +332,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       localFilePath: event.filePath,
     );
 
-    // درج یا بروزرسانی پیام خوش‌بینانه در ابتدای لیست (جدیدترین اول)
     final currentMessages = List<MessageModel>.from(state.messages);
     final existingTempIndex = currentMessages.indexWhere((m) => m.id == tempId);
     if (existingTempIndex != -1) {
@@ -344,7 +354,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       );
 
       final updatedList = List<MessageModel>.from(state.messages);
-      // ممکن است رویداد WebSocket (message.new) زودتر از پاسخ HTTP رسیده باشد
       final alreadyInsertedBySocket = updatedList.any(
         (m) => m.id == serverMessage.id,
       );
@@ -362,33 +371,33 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
       _updateInboxLastMessage(convId, serverMessage, emit, updatedList);
     } on AppException catch (e) {
-      final failedList = state.messages.map((m) {
-        if (m.id == tempId) {
-          return m.copyWith(sendStatus: MessageSendStatus.failed);
-        }
-        return m;
-      }).toList();
-
-      // اگر خطای 403 (پایان زمان نوبت بیمار) برگشت، کادر ارسال قفل شود
+      final failedList = _markMessageFailed(tempId);
       final isForbidden = e.code == AppErrorCode.forbidden;
+
       emit(
         state.copyWith(
           messages: failedList,
           canSendMessage: isForbidden ? false : state.canSendMessage,
           chatLockReason: isForbidden ? 'ended' : state.chatLockReason,
-          actionError: _errMsg(e),
+          actionError: getAppErrorMessage(e),
         ),
       );
     } catch (e) {
-      final failedList = state.messages.map((m) {
-        if (m.id == tempId) {
-          return m.copyWith(sendStatus: MessageSendStatus.failed);
-        }
-        return m;
-      }).toList();
-
-      emit(state.copyWith(messages: failedList, actionError: _errMsg(e)));
+      emit(
+        state.copyWith(
+          messages: _markMessageFailed(tempId),
+          actionError: getAppErrorMessage(e),
+        ),
+      );
     }
+  }
+
+  List<MessageModel> _markMessageFailed(String tempId) {
+    return state.messages.map((m) {
+      return m.id == tempId
+          ? m.copyWith(sendStatus: MessageSendStatus.failed)
+          : m;
+    }).toList();
   }
 
   Future<void> _onDeleteChatMessage(
@@ -399,16 +408,12 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     try {
       await chatServices.deleteMessage(messageId: event.messageId);
 
-      // تبدیل آنی پیام به Tombstone در کلاینت
       final updatedMessages = state.messages.map((msg) {
         if (msg.id == event.messageId) {
           return msg.copyWith(
             isDeleted: true,
             content: '',
-            attachment: null,
-            fileName: null,
-            fileSize: null,
-            mimeType: null,
+            clearAttachment: true,
             type: ChatMessageType.text,
             deletedAt: DateTime.now().toUtc(),
           );
@@ -418,7 +423,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
       emit(state.copyWith(messages: updatedMessages));
     } catch (e) {
-      emit(state.copyWith(actionError: _errMsg(e)));
+      emit(state.copyWith(actionError: getAppErrorMessage(e)));
     }
   }
 
@@ -443,17 +448,15 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     _lastSentSeenMessageId = messageId;
     _pendingOfflineSeenMessageId = null;
 
-    // اگر سوکت وصل است رویداد message.seen را از طریق سوکت می‌فرستیم،
-    // و در غیر این صورت از طریق اندپوینت REST آپدیت می‌کنیم.
-    if (chatSocketService.isConnected) {
-      chatSocketService.sendMessageSeen(messageId);
+    if (_socketService.isConnected) {
+      _socketService.sendMessageSeen(messageId);
     } else {
       try {
         await chatServices.updateReadPointer(
           conversationId: convId,
           lastReadMessageId: messageId,
         );
-      } catch (e) {
+      } catch (_) {
         _lastSentSeenMessageId = null;
         _pendingOfflineSeenMessageId = messageId;
       }
@@ -464,15 +467,13 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     SendTypingStatusEvent event,
     Emitter<ChatState> emit,
   ) async {
-    if (!_hasInternet ||
-        !chatSocketService.isConnected ||
-        !state.canSendMessage) {
+    if (!_hasInternet || !_socketService.isConnected || !state.canSendMessage) {
       return;
     }
     if (event.isTyping) {
-      chatSocketService.sendTypingStart();
+      _socketService.sendTypingStart();
     } else {
-      chatSocketService.sendTypingStop();
+      _socketService.sendTypingStop();
     }
   }
 
@@ -482,7 +483,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
   Future<void> _handleSocketAuthExpired(Emitter<ChatState> emit) async {
     final convId = state.activeConversationId;
-    await chatSocketService.disconnect();
+    await _socketService.disconnect();
 
     if (!_hasAttemptedAuthRefresh && convId != null && _hasInternet) {
       _hasAttemptedAuthRefresh = true;
@@ -513,7 +514,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     Emitter<ChatState> emit, {
     required int attempt,
   }) async {
-    final ok = await chatSocketService.connectToConversation(conversationId);
+    final ok = await _socketService.connectToConversation(conversationId);
     if (emit.isDone) return;
 
     if (ok) {
@@ -579,7 +580,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
     if (event.closeCode == 4001) {
       await _handleSocketAuthExpired(emit);
-
       return;
     }
 
@@ -623,12 +623,10 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         final incoming = MessageModel.fromJson(packet.data);
         final currentList = List<MessageModel>.from(state.messages);
 
-        // جلوگیری از درج تکراری (Deduplication)
         final existingIdx = currentList.indexWhere((m) => m.id == incoming.id);
         if (existingIdx != -1) {
           currentList[existingIdx] = incoming;
         } else {
-          // اگر این پیام از سمت خود کاربر است و هنوز نسخه temp_ در لیست است، جایگزین شود
           final matchingTempIdx = currentList.indexWhere(
             (m) =>
                 m.id.startsWith('temp_') &&
@@ -656,12 +654,9 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
       case 'message.deleted':
         final deletedMsg = MessageModel.fromJson(packet.data);
-        final updatedList = state.messages.map((m) {
-          if (m.id == deletedMsg.id) {
-            return deletedMsg;
-          }
-          return m;
-        }).toList();
+        final updatedList = state.messages
+            .map((m) => m.id == deletedMsg.id ? deletedMsg : m)
+            .toList();
         emit(state.copyWith(messages: updatedList));
         break;
 
@@ -731,32 +726,19 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
   void _onInternetStatusChanged(bool isOnline) {
     _hasInternet = isOnline;
-    if (isOnline) {
-      if (_pendingOfflineSeenMessageId != null) {
-        add(
-          MarkLatestMessageSeenEvent(messageId: _pendingOfflineSeenMessageId!),
-        );
-      }
-      if (state.activeConversationId != null &&
-          !chatSocketService.isConnected) {
-        add(
-          _RetrySocketConnectEvent(
-            conversationId: state.activeConversationId!,
-            attempt: 1,
-          ),
-        );
-      }
-    }
-  }
+    if (!isOnline) return;
 
-  String _errMsg(Object e) {
-    if (e is AppException) {
-      if (e.serverMessage != null && e.serverMessage!.isNotEmpty) {
-        return e.serverMessage!;
-      }
-      return e.i18nKey.tr();
+    if (_pendingOfflineSeenMessageId != null) {
+      add(MarkLatestMessageSeenEvent(messageId: _pendingOfflineSeenMessageId!));
     }
-    return e.toString();
+    if (state.activeConversationId != null && !_socketService.isConnected) {
+      add(
+        _RetrySocketConnectEvent(
+          conversationId: state.activeConversationId!,
+          attempt: 1,
+        ),
+      );
+    }
   }
 
   Future<void> _onResetChatState(
@@ -767,7 +749,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     _lastSentSeenMessageId = null;
     _pendingOfflineSeenMessageId = null;
     _hasAttemptedAuthRefresh = false;
-    await chatSocketService.disconnect();
+    await _socketService.disconnect();
     emit(const ChatState());
   }
 
@@ -776,7 +758,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     _reconnectTimer?.cancel();
     await _socketEventsSub?.cancel();
     await _internetSub?.cancel();
-    await chatSocketService.disconnect();
+    await _socketService.disconnect();
     return super.close();
   }
 }
