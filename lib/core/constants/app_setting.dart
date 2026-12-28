@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:reservation_chat_univercity_project/features/profile/model/app_const_setting_model.dart';
+import 'package:reservation_chat_univercity_project/features/profile/service/model/profile_models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/auth/service/models/user_model.dart';

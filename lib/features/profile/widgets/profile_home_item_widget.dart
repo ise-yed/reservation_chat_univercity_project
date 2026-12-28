@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+/// ردیف آیتم استاندارد در منوی صفحه پروفایل
 class ProfileHomeItem extends StatelessWidget {
   final String iconPath;
   final String title;
@@ -21,6 +22,9 @@ class ProfileHomeItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isRTL = Directionality.of(context) == TextDirection.rtl;
+    final cs = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -32,40 +36,36 @@ class ProfileHomeItem extends StatelessWidget {
               iconPath,
               width: 24.w,
               height: 24.h,
-              colorFilter: ColorFilter.mode(
-                Theme.of(context).colorScheme.onSecondary,
-                BlendMode.srcIn,
-              ),
+              colorFilter: ColorFilter.mode(cs.onSecondary, BlendMode.srcIn),
             ),
             SizedBox(width: 8.w),
             Expanded(
               child: Text(
                 title,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
-            if (showRedDot) ...[
+            if (showRedDot)
               Container(
                 width: 11.w,
                 height: 11.h,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary,
+                  color: cs.primary,
                   shape: BoxShape.circle,
                 ),
               ),
-            ],
             SizedBox(width: showRedDot ? 12.w : 8.w),
             trailing ??
                 RotatedBox(
                   quarterTurns: isRTL ? 0 : 2,
                   child: SvgPicture.asset(
-                    "assets/icons/direction-left 2.svg",
+                    'assets/icons/direction-left 2.svg',
                     width: 24.w,
                     height: 24.h,
                     colorFilter: ColorFilter.mode(
-                      Theme.of(context).colorScheme.onSecondary,
+                      cs.onSecondary,
                       BlendMode.srcIn,
                     ),
                   ),

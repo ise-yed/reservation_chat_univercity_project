@@ -1,57 +1,54 @@
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
-import 'package:reservation_chat_univercity_project/features/profile/model/notification_model.dart';
-
-import '../../../core/constants/app_setting.dart';
-import '../../../core/utils/app_error.dart';
-import '../../auth/service/models/user_model.dart';
-import '../service/profile_service.dart';
+import 'package:reservation_chat_univercity_project/core/constants/app_setting.dart';
+import 'package:reservation_chat_univercity_project/core/utils/app_error.dart';
+import 'package:reservation_chat_univercity_project/features/auth/service/models/user_model.dart';
+import 'package:reservation_chat_univercity_project/features/profile/service/model/profile_models.dart';
+import 'package:reservation_chat_univercity_project/features/profile/service/profile_service.dart';
 
 part 'profile_event.dart';
-
 part 'profile_state.dart';
 
 class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   final ProfileService profileServices;
 
-  ProfileBloc(this.profileServices) : super(ProfileInitial()) {
+  ProfileBloc([ProfileService? services])
+    : profileServices = services ?? ProfileService(),
+      super(const ProfileInitial()) {
     on<GetCurrentUserEvent>(_onGetCurrentUser);
     on<EditProfileEvent>(_onEditProfile);
-
     on<NotificationDataEvent>(_onNotificationData);
     on<MarkNotificationAsReadEvent>(_onMarkNotificationAsRead);
     on<MarkAllNotificationsAsReadEvent>(_onMarkAllNotificationsAsRead);
   }
 
-  /// -------------------- Get Current User --------------------
   Future<void> _onGetCurrentUser(
     GetCurrentUserEvent event,
     Emitter<ProfileState> emit,
   ) async {
-    emit(GetCurrentUserLoading());
+    emit(const GetCurrentUserLoading());
     try {
       final user = await profileServices.getCurrentUser();
       currentUserModel = user;
       emit(GetCurrentUserSuccess(user));
     } on AppException catch (e) {
-      emit(GetCurrentUserError(_errMsg(e), errorCode: e.code));
+      emit(GetCurrentUserError(getAppErrorMessage(e), errorCode: e.code));
     } catch (e) {
-      emit(GetCurrentUserError(_errMsg(e)));
+      emit(GetCurrentUserError(getAppErrorMessage(e)));
     }
   }
 
-  /// -------------------- Edit Profile --------------------
   Future<void> _onEditProfile(
     EditProfileEvent event,
     Emitter<ProfileState> emit,
   ) async {
-    emit(EditProfileLoading());
+    emit(const EditProfileLoading());
     try {
       final user = await profileServices.editProfile(user: event.user);
       currentUserModel = user;
       emit(EditProfileSuccess(user));
     } catch (e) {
-      emit(EditProfileError(_errMsg(e)));
+      emit(EditProfileError(getAppErrorMessage(e)));
     }
   }
 
@@ -59,8 +56,8 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     NotificationDataEvent event,
     Emitter<ProfileState> emit,
   ) async {
-    if (event.page == 1) {
-      emit(NotificationDataLoadingState());
+    if (event.page == 1 && !event.silent) {
+      emit(const NotificationDataLoadingState());
     }
 
     try {
@@ -73,7 +70,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       }
       emit(NotificationDataSuccessState(dataList));
     } catch (e) {
-      emit(NotificationDataFailedState(_errMsg(e)));
+      emit(NotificationDataFailedState(getAppErrorMessage(e)));
     }
   }
 
@@ -84,8 +81,8 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     try {
       final updated = await profileServices.markNotificationAsRead(event.id);
       emit(MarkNotificationAsReadSuccessState(notification: updated));
-    } catch (e) {
-      // In case of error marking a single item, we avoid breaking the list UI
+    } catch (_) {
+      // برای جلوگیری از به‌هم‌ریختگی UI لیست اعلان‌ها در خطای تک‌موردی
     }
   }
 
@@ -97,9 +94,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       final count = await profileServices.markAllNotificationsAsRead();
       emit(MarkAllNotificationsAsReadSuccessState(count: count));
     } catch (e) {
-      emit(NotificationDataFailedState(_errMsg(e)));
+      emit(NotificationDataFailedState(getAppErrorMessage(e)));
     }
   }
-
-  String _errMsg(Object e) => getAppErrorMessage(e);
 }

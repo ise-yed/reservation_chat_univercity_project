@@ -3,8 +3,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart';
 import 'package:reservation_chat_univercity_project/core/widgets/format_reminder_date.dart';
-import 'package:reservation_chat_univercity_project/features/profile/model/notification_model.dart';
+import 'package:reservation_chat_univercity_project/features/profile/service/model/profile_models.dart';
 
+/// کارت نمایش یک اعلان در لیست اعلان‌ها
 class NotificationsItemWidget extends StatelessWidget {
   final bool isActive;
   final NotificationDoc notificationdata;
@@ -17,87 +18,32 @@ class NotificationsItemWidget extends StatelessWidget {
     this.onTap,
   });
 
-  Widget _buildTypeIcon(String type, BuildContext context) {
-    Color bgColor;
-    String iconPath;
-
-    switch (type) {
-      // Appointments - positive / ongoing
-      case 'appointment_created':
-      case 'appointment_rescheduled':
-      case 'appointment_reminder':
-      case 'reminder':
-        bgColor = const Color(0xFF2563EB); // Royal Blue
-        iconPath = 'assets/icons/calendar.svg';
-        break;
-
-      case 'appointment_confirmed':
-      case 'appointment_completed':
-        bgColor = const Color(0xFF059669); // Emerald Green
-        iconPath = 'assets/icons/check-circle.svg';
-        break;
-
-      // Appointments - negative
-      case 'appointment_cancelled':
-      case 'appointment_no_show':
-        bgColor = const Color(0xFFDC2626); // Crimson Red
-        iconPath = 'assets/icons/warning.svg';
-        break;
-
-      // Payments
-      case 'payment_success':
-      case 'refund_success':
-        bgColor = const Color(0xFF10B981); // Mint Green
-        iconPath = 'assets/icons/cart.svg';
-        break;
-
-      case 'payment_failed':
-        bgColor = const Color(0xFFE11D48); // Rose Red
-        iconPath = 'assets/icons/warning.svg';
-        break;
-
-      // Chat
-      case 'chat_message_received':
-      case 'message':
-        bgColor = const Color(0xFF7C3AED); // Violet
-        iconPath = 'assets/icons/chat_2.svg';
-        break;
-
-      // Security / Account
-      case 'password_changed':
-      case 'password_reset_requested':
-        bgColor = const Color(0xFFD97706); // Amber
-        iconPath = 'assets/icons/lock.svg';
-        break;
-
-      // Legacy types
-      case 'ticket':
-        bgColor = AppColors.yellow;
-        iconPath = 'assets/icons/description.svg';
-        break;
-
-      default:
-        bgColor = Theme.of(context).colorScheme.primary;
-        iconPath = 'assets/icons/notification.svg';
-        break;
-    }
-
-    return Container(
-      height: 48.r,
-      width: 48.r,
-      decoration: BoxDecoration(
-        color: bgColor.withValues(alpha: 0.12),
-        shape: BoxShape.circle,
+  (Color, String) _resolveTypeStyle(String type, ColorScheme cs) {
+    return switch (type) {
+      'appointment_created' ||
+      'appointment_rescheduled' ||
+      'appointment_reminder' ||
+      'reminder' => (const Color(0xFF2563EB), 'assets/icons/calendar.svg'),
+      'appointment_confirmed' || 'appointment_completed' => (
+        const Color(0xFF059669),
+        'assets/icons/check-circle.svg',
       ),
-      child: Center(
-        child: SvgPicture.asset(
-          iconPath,
-          width: 22.r,
-          height: 22.r,
-          colorFilter: ColorFilter.mode(bgColor, BlendMode.srcIn),
-        ),
+      'appointment_cancelled' || 'appointment_no_show' => (
+        const Color(0xFFDC2626),
+        'assets/icons/warning.svg',
       ),
-    );
+      'payment_success' ||
+      'refund_success' => (const Color(0xFF10B981), 'assets/icons/cart.svg'),
+      'payment_failed' => (const Color(0xFFE11D48), 'assets/icons/warning.svg'),
+      'chat_message_received' ||
+      'message' => (const Color(0xFF7C3AED), 'assets/icons/chat_2.svg'),
+      'password_changed' || 'password_reset_requested' => (
+        const Color(0xFFD97706),
+        'assets/icons/lock.svg',
+      ),
+      'ticket' => (AppColors.yellow, 'assets/icons/description.svg'),
+      _ => (cs.primary, 'assets/icons/notification.svg'),
+    };
   }
 
   @override
@@ -113,15 +59,12 @@ class NotificationsItemWidget extends StatelessWidget {
         : dateStr;
 
     final theme = Theme.of(context);
-    final cardBg = isUnread
-        ? theme.colorScheme.primary.withValues(alpha: 0.05)
-        : theme.colorScheme.shadow;
+    final cs = theme.colorScheme;
+    final (iconColor, iconPath) = _resolveTypeStyle(notificationdata.type, cs);
 
+    final cardBg = isUnread ? cs.primary.withValues(alpha: 0.05) : cs.shadow;
     final border = isUnread
-        ? Border.all(
-            color: theme.colorScheme.primary.withValues(alpha: 0.25),
-            width: 1,
-          )
+        ? Border.all(color: cs.primary.withValues(alpha: 0.25), width: 1)
         : null;
 
     return Container(
@@ -149,7 +92,22 @@ class NotificationsItemWidget extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildTypeIcon(notificationdata.type, context),
+                Container(
+                  height: 48.r,
+                  width: 48.r,
+                  decoration: BoxDecoration(
+                    color: iconColor.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: SvgPicture.asset(
+                      iconPath,
+                      width: 22.r,
+                      height: 22.r,
+                      colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+                    ),
+                  ),
+                ),
                 SizedBox(width: 12.w),
                 Expanded(
                   child: Column(
@@ -159,7 +117,7 @@ class NotificationsItemWidget extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              notificationdata.typeDisplay,
+                              notificationdata.effectiveTitle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.titleMedium?.copyWith(
@@ -176,7 +134,7 @@ class NotificationsItemWidget extends StatelessWidget {
                               width: 8.r,
                               height: 8.r,
                               decoration: BoxDecoration(
-                                color: theme.colorScheme.primary,
+                                color: cs.primary,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -190,9 +148,7 @@ class NotificationsItemWidget extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontSize: 12.sp,
-                          color: isUnread
-                              ? theme.colorScheme.onSurface
-                              : theme.colorScheme.onSurfaceVariant,
+                          color: isUnread ? cs.onSurface : cs.onSurfaceVariant,
                           height: 1.4,
                         ),
                       ),
@@ -201,9 +157,7 @@ class NotificationsItemWidget extends StatelessWidget {
                         formattedTime,
                         style: theme.textTheme.bodySmall?.copyWith(
                           fontSize: 11.sp,
-                          color: theme.colorScheme.onSurfaceVariant.withValues(
-                            alpha: 0.7,
-                          ),
+                          color: cs.onSurfaceVariant.withValues(alpha: 0.7),
                         ),
                       ),
                     ],

@@ -1,28 +1,47 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:reservation_chat_univercity_project/core/constants/app_setting.dart';
+import 'package:reservation_chat_univercity_project/core/utils/api_provider.dart';
+import 'package:reservation_chat_univercity_project/core/utils/app_error.dart';
+import 'package:reservation_chat_univercity_project/features/auth/service/models/user_model.dart';
+import 'package:reservation_chat_univercity_project/features/profile/service/model/profile_models.dart';
 
-import 'package:reservation_chat_univercity_project/features/profile/model/notification_model.dart';
-
-import '../../../core/constants/app_setting.dart';
-import '../../../core/utils/api_provider.dart';
-import '../../../core/utils/app_error.dart';
-import '../../auth/service/models/user_model.dart';
-
+/// لایه سرویس حساب کاربری، ثبت توکن FCM و مدیریت اعلان‌ها
 class ProfileService {
-  Future<UserModel> editProfile({required UserModel user}) async {
+  final Dio _dio;
+
+  ProfileService({Dio? dio}) : _dio = dio ?? apiProvider;
+
+  Future<T> _request<T>(
+    Future<Response<dynamic>> Function() call,
+    T Function(dynamic data) parser,
+  ) async {
     try {
-      final response = await apiProvider.patch('auth/me/', data: user.toJson());
-      return UserModel.fromJson(response.data);
+      final response = await call();
+      return parser(response.data);
     } on DioException catch (e) {
-      if (e.error is AppException) throw e.error as AppException;
+      if (e.error is AppException) {
+        throw e.error as AppException;
+      }
       throw AppException(AppErrorCode.unknown, serverMessage: e.message);
     }
   }
 
+  /// ویرایش مشخصات کاربر جاری: PATCH /api/v1/auth/me/
+  Future<UserModel> editProfile({required UserModel user}) {
+    return _request(
+      () => _dio.patch('auth/me/', data: user.toJson()),
+      (data) => UserModel.fromJson(Map<String, dynamic>.from(data as Map)),
+    );
+  }
+
+  /// دریافت اطلاعات کاربر جاری: GET /api/v1/auth/me/
   Future<UserModel> getCurrentUser() async {
     try {
-      final response = await apiProvider.get('auth/me/');
-      return UserModel.fromJson(response.data);
+      final response = await _dio.get('auth/me/');
+      return UserModel.fromJson(
+        Map<String, dynamic>.from(response.data as Map),
+      );
     } on DioException catch (e) {
       if (e.error is AppException) {
         final appEx = e.error as AppException;
@@ -41,84 +60,62 @@ class ProfileService {
     }
   }
 
+  /// ثبت توکن دستگاه در FCM: POST /api/v1/notifications/devices/register/
   Future<void> updateFirebaseToken({
     required String? firebaseToken,
     String? deviceType,
-  }) async {
-    try {
-      await apiProvider.post(
+  }) {
+    return _request(
+      () => _dio.post(
         'notifications/devices/register/',
         data: {
           'registration_id': firebaseToken,
           if (deviceType != null) 'device_type': deviceType,
         },
-      );
-    } on DioException catch (e) {
-      if (e.error is AppException) throw e.error as AppException;
-      throw AppException(AppErrorCode.unknown, serverMessage: e.message);
-    }
+      ),
+      (_) {},
+    );
   }
 
-  Future<NotificationModel> getNotificationData({int? page, int? limit}) async {
-    try {
-      final p = page ?? 1;
-      final l = limit ?? 20;
-      final response = await apiProvider.get(
+  /// دریافت لیست صفحه‌بندی‌شده اعلان‌ها: GET /api/v1/notifications/
+  Future<NotificationModel> getNotificationData({int? page, int? limit}) {
+    final p = page ?? 1;
+    final l = limit ?? 20;
+    return _request(
+      () => _dio.get(
         'notifications/',
         queryParameters: {'page': p, 'page_size': l},
-      );
-
-      return NotificationModel.fromJson(
-        response.data,
-        currentPage: p,
-        limit: l,
-      );
-    } on DioException catch (e) {
-      if (e.error is AppException) throw e.error as AppException;
-      throw AppException(AppErrorCode.unknown, serverMessage: e.message);
-    } catch (e) {
-      throw AppException(AppErrorCode.unknown, serverMessage: e.toString());
-    }
+      ),
+      (data) => NotificationModel.fromJson(data, currentPage: p, limit: l),
+    );
   }
 
-  Future<NotificationDoc> getNotificationDetail(String id) async {
-    try {
-      final response = await apiProvider.get('notifications/$id/');
-      return NotificationDoc.fromJson(response.data);
-    } on DioException catch (e) {
-      if (e.error is AppException) throw e.error as AppException;
-      throw AppException(AppErrorCode.unknown, serverMessage: e.message);
-    } catch (e) {
-      throw AppException(AppErrorCode.unknown, serverMessage: e.toString());
-    }
+  /// دریافت جزئیات یک اعلان: GET /api/v1/notifications/<id>/
+  Future<NotificationDoc> getNotificationDetail(String id) {
+    return _request(
+      () => _dio.get('notifications/$id/'),
+      (data) =>
+          NotificationDoc.fromJson(Map<String, dynamic>.from(data as Map)),
+    );
   }
 
-  Future<NotificationDoc> markNotificationAsRead(String id) async {
-    try {
-      final response = await apiProvider.post('notifications/$id/mark-read/');
-      return NotificationDoc.fromJson(response.data);
-    } on DioException catch (e) {
-      if (e.error is AppException) throw e.error as AppException;
-      throw AppException(AppErrorCode.unknown, serverMessage: e.message);
-    } catch (e) {
-      throw AppException(AppErrorCode.unknown, serverMessage: e.toString());
-    }
+  /// علامت‌گذاری یک اعلان به عنوان خوانده‌شده: POST /api/v1/notifications/<id>/mark-read/
+  Future<NotificationDoc> markNotificationAsRead(String id) {
+    return _request(
+      () => _dio.post('notifications/$id/mark-read/'),
+      (data) =>
+          NotificationDoc.fromJson(Map<String, dynamic>.from(data as Map)),
+    );
   }
 
-  Future<int> markAllNotificationsAsRead() async {
-    try {
-      final response = await apiProvider.post('notifications/mark-all-read/');
-      final count = (response.data['marked_as_read'] as num?)?.toInt() ?? 0;
-      return count;
-    } on DioException catch (e) {
-      if (e.error is AppException) throw e.error as AppException;
-      throw AppException(AppErrorCode.unknown, serverMessage: e.message);
-    } catch (e) {
-      throw AppException(AppErrorCode.unknown, serverMessage: e.toString());
-    }
+  /// علامت‌گذاری تمام اعلان‌ها به عنوان خوانده‌شده: POST /api/v1/notifications/mark-all-read/
+  Future<int> markAllNotificationsAsRead() {
+    return _request(
+      () => _dio.post('notifications/mark-all-read/'),
+      (data) =>
+          data is Map ? ((data['marked_as_read'] as num?)?.toInt() ?? 0) : 0,
+    );
   }
 
-  Future<dynamic> seenNotification() async {
-    return markAllNotificationsAsRead();
-  }
+  Future<int> seenNotification() => markAllNotificationsAsRead();
 }
