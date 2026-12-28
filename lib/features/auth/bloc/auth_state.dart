@@ -1,116 +1,133 @@
 part of 'auth_bloc.dart';
 
 @immutable
-abstract class AuthState {}
+sealed class AuthState {
+  const AuthState();
+}
 
-class AuthInitial extends AuthState {}
+final class AuthInitial extends AuthState {
+  const AuthInitial();
+}
 
 /// -------------------- Register --------------------
-class RegisterLoading extends AuthState {}
+class RegisterLoading extends AuthState {
+  const RegisterLoading();
+}
 
 class RegisterSuccess extends AuthState {
   final String message;
 
-  RegisterSuccess(this.message);
+  const RegisterSuccess(this.message);
 }
 
 class RegisterError extends AuthState {
   final String message;
   final Map<String, dynamic>? fieldErrors;
 
-  RegisterError(this.message, {this.fieldErrors});
+  const RegisterError(this.message, {this.fieldErrors});
 }
 
 /// -------------------- Login --------------------
-class LoginLoading extends AuthState {}
+class LoginLoading extends AuthState {
+  const LoginLoading();
+}
 
 class LoginSuccess extends AuthState {
   final UserModel user;
 
-  LoginSuccess(this.user);
+  const LoginSuccess(this.user);
 }
 
 class LoginError extends AuthState {
   final String message;
   final Map<String, dynamic>? fieldErrors;
 
-  LoginError(this.message, {this.fieldErrors});
+  const LoginError(this.message, {this.fieldErrors});
 }
 
 /// -------------------- Logout --------------------
-class LogoutLoading extends AuthState {}
+class LogoutLoading extends AuthState {
+  const LogoutLoading();
+}
 
-class LogoutSuccess extends AuthState {}
+class LogoutSuccess extends AuthState {
+  const LogoutSuccess();
+}
 
 class LogoutError extends AuthState {
   final String message;
 
-  LogoutError(this.message);
+  const LogoutError(this.message);
 }
 
-
 /// -------------------- Forget Password Request --------------------
-class ForgetPasswordRequestLoading extends AuthState {}
+class ForgetPasswordRequestLoading extends AuthState {
+  const ForgetPasswordRequestLoading();
+}
 
 class ForgetPasswordRequestSuccess extends AuthState {
   final String message;
 
-  ForgetPasswordRequestSuccess(this.message);
+  const ForgetPasswordRequestSuccess(this.message);
 }
 
 class ForgetPasswordRequestError extends AuthState {
   final String message;
   final Map<String, dynamic>? fieldErrors;
 
-  ForgetPasswordRequestError(this.message, {this.fieldErrors});
+  const ForgetPasswordRequestError(this.message, {this.fieldErrors});
 }
 
 /// -------------------- Forget Password Verify --------------------
-class ForgetPasswordVerifyLoading extends AuthState {}
+class ForgetPasswordVerifyLoading extends AuthState {
+  const ForgetPasswordVerifyLoading();
+}
 
 class ForgetPasswordVerifySuccess extends AuthState {
   final String message;
 
-  ForgetPasswordVerifySuccess(this.message);
+  const ForgetPasswordVerifySuccess(this.message);
 }
 
 class ForgetPasswordVerifyError extends AuthState {
   final String message;
   final Map<String, dynamic>? fieldErrors;
 
-  ForgetPasswordVerifyError(this.message, {this.fieldErrors});
+  const ForgetPasswordVerifyError(this.message, {this.fieldErrors});
 }
 
-
 /// -------------------- Change Password Request --------------------
-class ChangePasswordRequestLoading extends AuthState {}
+class ChangePasswordRequestLoading extends AuthState {
+  const ChangePasswordRequestLoading();
+}
 
 class ChangePasswordRequestSuccess extends AuthState {
   final String message;
 
-  ChangePasswordRequestSuccess(this.message);
+  const ChangePasswordRequestSuccess(this.message);
 }
 
 class ChangePasswordRequestError extends AuthState {
   final String message;
   final Map<String, dynamic>? fieldErrors;
 
-  ChangePasswordRequestError(this.message, {this.fieldErrors});
+  const ChangePasswordRequestError(this.message, {this.fieldErrors});
 }
 
-
 /// -------------------- Change Password --------------------
-class ChangePasswordLoading extends AuthState {}
+class ChangePasswordLoading extends AuthState {
+  const ChangePasswordLoading();
+}
 
 class ChangePasswordSuccess extends AuthState {
   final String message;
 
-  ChangePasswordSuccess(this.message);
+  const ChangePasswordSuccess(this.message);
 }
 
 class ChangePasswordError extends AuthState {
   final String message;
   final Map<String, dynamic>? fieldErrors;
 
-  ChangePasswordError(this.message, {this.fieldErrors});
+  const ChangePasswordError(this.message, {this.fieldErrors});
 }

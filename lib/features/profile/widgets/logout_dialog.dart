@@ -6,7 +6,7 @@ import 'package:flutter_svg/svg.dart';
 import '../../../core/constants/app_setting.dart';
 import '../../../core/utils/navigator.dart';
 import '../../../core/widgets/main_button.dart';
-import '../../auth/models/user_model.dart';
+import '../../auth/service/models/user_model.dart';
 
 import 'package:reservation_chat_univercity_project/core/widgets/reminders_appbar_widget.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

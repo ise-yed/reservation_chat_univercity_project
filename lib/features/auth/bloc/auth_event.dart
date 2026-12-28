@@ -1,7 +1,9 @@
 part of 'auth_bloc.dart';
 
 @immutable
-sealed class AuthEvent {}
+sealed class AuthEvent {
+  const AuthEvent();
+}
 
 /// -------------------- Register --------------------
 class RegisterEvent extends AuthEvent {
@@ -12,7 +14,7 @@ class RegisterEvent extends AuthEvent {
   final String password;
   final String passwordConfirm;
 
-  RegisterEvent({
+  const RegisterEvent({
     required this.email,
     required this.firstName,
     required this.lastName,
@@ -27,17 +29,19 @@ class LoginEvent extends AuthEvent {
   final String email;
   final String password;
 
-  LoginEvent({required this.email, required this.password});
+  const LoginEvent({required this.email, required this.password});
 }
 
 /// -------------------- Logout --------------------
-class LogoutEvent extends AuthEvent {}
+class LogoutEvent extends AuthEvent {
+  const LogoutEvent();
+}
 
 /// -------------------- Forget Password Request --------------------
 class ForgetPasswordRequestEvent extends AuthEvent {
   final String email;
 
-  ForgetPasswordRequestEvent({required this.email});
+  const ForgetPasswordRequestEvent({required this.email});
 }
 
 /// -------------------- Forget Password Verify --------------------
@@ -47,7 +51,7 @@ class ForgetPasswordVerifyEvent extends AuthEvent {
   final String newPassword;
   final String newPasswordConfirm;
 
-  ForgetPasswordVerifyEvent({
+  const ForgetPasswordVerifyEvent({
     required this.email,
     required this.code,
     required this.newPassword,
@@ -56,7 +60,9 @@ class ForgetPasswordVerifyEvent extends AuthEvent {
 }
 
 /// -------------------- Change Password Request --------------------
-class ChangePasswordRequestEvent extends AuthEvent {}
+class ChangePasswordRequestEvent extends AuthEvent {
+  const ChangePasswordRequestEvent();
+}
 
 /// -------------------- Change Password --------------------
 class ChangePasswordEvent extends AuthEvent {
@@ -65,7 +71,7 @@ class ChangePasswordEvent extends AuthEvent {
   final String newPassword;
   final String newPasswordConfirm;
 
-  ChangePasswordEvent({
+  const ChangePasswordEvent({
     required this.currentPassword,
     required this.code,
     required this.newPassword,

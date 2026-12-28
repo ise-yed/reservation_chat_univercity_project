@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:reservation_chat_univercity_project/features/profile/model/app_const_setting_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../features/auth/models/user_model.dart';
+import '../../features/auth/service/models/user_model.dart';
 import '../utils/unfocus_on_route_change.dart';
 import 'app_constants.dart';
 

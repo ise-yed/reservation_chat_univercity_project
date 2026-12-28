@@ -1,17 +1,18 @@
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
-import '../../../core/utils/app_error.dart';
-import '../models/user_model.dart';
-import '../service/auth_service.dart';
+import 'package:reservation_chat_univercity_project/core/utils/app_error.dart';
+import 'package:reservation_chat_univercity_project/features/auth/service/auth_service.dart';
+import 'package:reservation_chat_univercity_project/features/auth/service/models/user_model.dart';
 
 part 'auth_event.dart';
-
 part 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthServices authServices;
 
-  AuthBloc(this.authServices) : super(AuthInitial()) {
+  AuthBloc([AuthServices? authServices])
+    : authServices = authServices ?? AuthServices(),
+      super(const AuthInitial()) {
     on<RegisterEvent>(_onRegister);
     on<LoginEvent>(_onLogin);
     on<LogoutEvent>(_onLogout);
@@ -21,9 +22,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<ChangePasswordEvent>(_onChangePassword);
   }
 
-  /// -------------------- Register --------------------
   Future<void> _onRegister(RegisterEvent event, Emitter<AuthState> emit) async {
-    emit(RegisterLoading());
+    emit(const RegisterLoading());
     try {
       final message = await authServices.register(
         email: event.email,
@@ -35,17 +35,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
       emit(RegisterSuccess(message));
     } catch (e) {
-      Map<String, dynamic>? errors;
-      if (e is AppException) {
-        errors = e.errors;
-      }
-      emit(RegisterError(_errMsg(e, includeFieldErrors: false), fieldErrors: errors));
+      emit(
+        RegisterError(
+          _errorMessage(e, includeFieldErrors: false),
+          fieldErrors: _fieldErrors(e),
+        ),
+      );
     }
   }
 
-  /// -------------------- Login --------------------
   Future<void> _onLogin(LoginEvent event, Emitter<AuthState> emit) async {
-    emit(LoginLoading());
+    emit(const LoginLoading());
     try {
       final user = await authServices.login(
         email: event.email,
@@ -53,51 +53,50 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
       emit(LoginSuccess(user));
     } catch (e) {
-      Map<String, dynamic>? errors;
-      if (e is AppException) {
-        errors = e.errors;
-      }
-      emit(LoginError(_errMsg(e, includeFieldErrors: false), fieldErrors: errors));
+      emit(
+        LoginError(
+          _errorMessage(e, includeFieldErrors: false),
+          fieldErrors: _fieldErrors(e),
+        ),
+      );
     }
   }
 
-  /// -------------------- Logout --------------------
   Future<void> _onLogout(LogoutEvent event, Emitter<AuthState> emit) async {
-    emit(LogoutLoading());
+    emit(const LogoutLoading());
     try {
       await authServices.logout();
-      emit(LogoutSuccess());
+      emit(const LogoutSuccess());
     } catch (e) {
-      emit(LogoutError(_errMsg(e)));
+      emit(LogoutError(_errorMessage(e)));
     }
   }
 
-  /// -------------------- Forget Password Request --------------------
   Future<void> _onForgetPasswordRequest(
     ForgetPasswordRequestEvent event,
     Emitter<AuthState> emit,
   ) async {
-    emit(ForgetPasswordRequestLoading());
+    emit(const ForgetPasswordRequestLoading());
     try {
       final message = await authServices.forgetPasswordRequest(
         email: event.email,
       );
       emit(ForgetPasswordRequestSuccess(message));
     } catch (e) {
-      Map<String, dynamic>? errors;
-      if (e is AppException) {
-        errors = e.errors;
-      }
-      emit(ForgetPasswordRequestError(_errMsg(e, includeFieldErrors: false), fieldErrors: errors));
+      emit(
+        ForgetPasswordRequestError(
+          _errorMessage(e, includeFieldErrors: false),
+          fieldErrors: _fieldErrors(e),
+        ),
+      );
     }
   }
 
-  /// -------------------- Forget Password Verify --------------------
   Future<void> _onForgetPasswordVerify(
     ForgetPasswordVerifyEvent event,
     Emitter<AuthState> emit,
   ) async {
-    emit(ForgetPasswordVerifyLoading());
+    emit(const ForgetPasswordVerifyLoading());
     try {
       final message = await authServices.forgetPasswordVerify(
         email: event.email,
@@ -107,38 +106,38 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
       emit(ForgetPasswordVerifySuccess(message));
     } catch (e) {
-      Map<String, dynamic>? errors;
-      if (e is AppException) {
-        errors = e.errors;
-      }
-      emit(ForgetPasswordVerifyError(_errMsg(e, includeFieldErrors: false), fieldErrors: errors));
+      emit(
+        ForgetPasswordVerifyError(
+          _errorMessage(e, includeFieldErrors: false),
+          fieldErrors: _fieldErrors(e),
+        ),
+      );
     }
   }
-  
-  /// -------------------- Change Password Request --------------------
+
   Future<void> _onChangePasswordRequest(
     ChangePasswordRequestEvent event,
     Emitter<AuthState> emit,
   ) async {
-    emit(ChangePasswordRequestLoading());
+    emit(const ChangePasswordRequestLoading());
     try {
       final message = await authServices.changePasswordRequest();
       emit(ChangePasswordRequestSuccess(message));
     } catch (e) {
-      Map<String, dynamic>? errors;
-      if (e is AppException) {
-        errors = e.errors;
-      }
-      emit(ChangePasswordRequestError(_errMsg(e, includeFieldErrors: false), fieldErrors: errors));
+      emit(
+        ChangePasswordRequestError(
+          _errorMessage(e, includeFieldErrors: false),
+          fieldErrors: _fieldErrors(e),
+        ),
+      );
     }
   }
 
-  /// -------------------- Change Password --------------------
   Future<void> _onChangePassword(
     ChangePasswordEvent event,
     Emitter<AuthState> emit,
   ) async {
-    emit(ChangePasswordLoading());
+    emit(const ChangePasswordLoading());
     try {
       final message = await authServices.changePassword(
         currentPassword: event.currentPassword,
@@ -148,16 +147,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
       emit(ChangePasswordSuccess(message));
     } catch (e) {
-      Map<String, dynamic>? errors;
-      if (e is AppException) {
-        errors = e.errors;
-      }
-      emit(ChangePasswordError(_errMsg(e, includeFieldErrors: false), fieldErrors: errors));
+      emit(
+        ChangePasswordError(
+          _errorMessage(e, includeFieldErrors: false),
+          fieldErrors: _fieldErrors(e),
+        ),
+      );
     }
   }
 
-  String _errMsg(Object e, {bool includeFieldErrors = true}) {
-    return getAppErrorMessage(e, includeFieldErrors: includeFieldErrors);
-  }
-}
+  Map<String, dynamic>? _fieldErrors(Object e) =>
+      e is AppException ? e.errors : null;
 
+  String _errorMessage(Object e, {bool includeFieldErrors = true}) =>
+      getAppErrorMessage(e, includeFieldErrors: includeFieldErrors);
+}

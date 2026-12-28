@@ -4,7 +4,7 @@ import 'package:reservation_chat_univercity_project/features/profile/model/notif
 
 import '../../../core/constants/app_setting.dart';
 import '../../../core/utils/app_error.dart';
-import '../../auth/models/user_model.dart';
+import '../../auth/service/models/user_model.dart';
 import '../service/profile_service.dart';
 
 part 'profile_event.dart';

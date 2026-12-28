@@ -1,17 +1,18 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:flutter/widgets.dart' as ui;
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class AuthBackButton extends StatelessWidget {
-  const AuthBackButton({super.key, required this.onPressed});
+  final VoidCallback? onPressed;
 
-  final void Function()? onPressed;
+  const AuthBackButton({super.key, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
     final bool isRTL = Directionality.of(context) == ui.TextDirection.rtl;
+
     return TextButton(
       style: ButtonStyle(
         minimumSize: WidgetStateProperty.all(Size.zero),
@@ -30,11 +31,11 @@ class AuthBackButton extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 7.h),
               child: RotatedBox(
                 quarterTurns: isRTL ? 0 : 2,
-                child: SvgPicture.asset("assets/icons/Vector 175.svg"),
+                child: SvgPicture.asset('assets/icons/Vector 175.svg'),
               ),
             ),
           ),
-          Text("back".tr(), style: Theme.of(context).textTheme.bodyMedium),
+          Text('back'.tr(), style: Theme.of(context).textTheme.bodyMedium),
         ],
       ),
     );

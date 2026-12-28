@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-import '../../features/auth/models/user_model.dart';
+import '../../features/auth/service/models/user_model.dart';
 import '../../features/auth/screens/login.dart';
 import '../constants/app_constants.dart';
 import '../constants/app_setting.dart';

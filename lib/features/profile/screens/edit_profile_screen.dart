@@ -11,7 +11,7 @@ import 'package:toastification/toastification.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_setting.dart';
 import '../../../core/utils/snakbar.dart';
-import '../../auth/models/user_model.dart';
+import '../../auth/service/models/user_model.dart';
 import '../../auth/widgets/back_button.dart';
 import '../../../core/utils/navigator.dart';
 import '../../root/root_screen.dart';

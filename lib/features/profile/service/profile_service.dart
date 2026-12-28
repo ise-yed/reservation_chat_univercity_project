@@ -6,7 +6,7 @@ import 'package:reservation_chat_univercity_project/features/profile/model/notif
 import '../../../core/constants/app_setting.dart';
 import '../../../core/utils/api_provider.dart';
 import '../../../core/utils/app_error.dart';
-import '../../auth/models/user_model.dart';
+import '../../auth/service/models/user_model.dart';
 
 class ProfileService {
   Future<UserModel> editProfile({required UserModel user}) async {
