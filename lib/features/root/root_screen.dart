@@ -15,6 +15,7 @@ import 'package:reservation_chat_univercity_project/features/messaging/bloc/chat
 import 'package:reservation_chat_univercity_project/features/messaging/screens/messaging_home_screen.dart';
 import 'package:reservation_chat_univercity_project/features/profile/screens/profile_screen.dart';
 import 'package:reservation_chat_univercity_project/features/provider_services/screens/my_services_screen.dart';
+import 'package:reservation_chat_univercity_project/features/update/update_checker.dart';
 
 const _kRoleProvider = 'provider';
 
@@ -83,6 +84,7 @@ class _RootScreenState extends State<RootScreen> {
       context.read<ChatBloc>().add(
         const LoadConversationsEvent(page: 1, refresh: true),
       );
+      checkAndShowUpdateDialog(context);
     });
   }
 

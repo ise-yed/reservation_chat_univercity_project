@@ -13,6 +13,8 @@ import 'package:reservation_chat_univercity_project/features/profile/screens/not
 import 'package:reservation_chat_univercity_project/features/profile/screens/update_screen.dart';
 import 'package:reservation_chat_univercity_project/features/profile/widgets/profile_home_item_widget.dart';
 import 'package:flutter/widgets.dart' as ui;
+import 'package:reservation_chat_univercity_project/features/update/models/app_version_info.dart';
+import 'package:reservation_chat_univercity_project/features/update/services/update_service.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_setting.dart';
@@ -46,9 +48,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bool hasUpdate =
-        (int.tryParse(appBuildVersion) ?? 0) <
-        (appConstSetting.currentVersion ?? 0);
     final bool isRTL = Directionality.of(context) == ui.TextDirection.rtl;
     final List<FilterModel> languageOptions = [
       FilterModel(name: 'language_fa'.tr(), code: AppLanguages.codeFa),
@@ -432,17 +431,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ],
                           ),
 
-                          ProfileHomeItem(
-                            showRedDot: hasUpdate,
-                            iconPath: "assets/icons/reload.svg",
-                            title: "update".tr(),
-                            onTap: () {
-                              goScreen(
-                                context: context,
-                                screen: UpdateScreen(
-                                  hasUpdate: hasUpdate,
-                                  showBack: true,
-                                ),
+                          ValueListenableBuilder<AppVersionInfo?>(
+                            valueListenable: UpdateService.availableUpdate,
+                            builder: (context, updateInfo, _) {
+                              return ProfileHomeItem(
+                                showRedDot: updateInfo != null,
+                                iconPath: "assets/icons/reload.svg",
+                                title: "update".tr(),
+                                onTap: () {
+                                  goScreen(
+                                    context: context,
+                                    screen: const UpdateScreen(showBack: true),
+                                  );
+                                },
                               );
                             },
                           ),

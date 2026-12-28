@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:reservation_chat_univercity_project/features/update/models/app_version_info.dart';
+import 'package:reservation_chat_univercity_project/features/update/services/update_service.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -136,25 +138,6 @@ class _SplashScreenState extends State<SplashScreen> {
     }
   }
 
-  Future<bool> _checkForForcedUpdate() async {
-    _forceUpdateChecked = true;
-    try {
-      final minVer = appConstSetting.minVersion;
-      if (minVer == null) {
-        return false;
-      }
-      if ((int.tryParse(appBuildVersion) ?? 0) <
-          (appConstSetting.minVersion ?? 0)) {
-        if (!mounted) return true;
-        _goForceUpdate();
-        return true;
-      }
-      return false;
-    } catch (e) {
-      return false;
-    }
-  }
-
   void _goLogin() {
     if (_navigated || !mounted) return;
     _navigated = true;
@@ -182,10 +165,26 @@ class _SplashScreenState extends State<SplashScreen> {
     );
   }
 
-  void _goForceUpdate() {
+  Future<bool> _checkForForcedUpdate() async {
+    _forceUpdateChecked = true;
+    try {
+      final update = await UpdateService().checkForUpdate();
+      if (update != null && update.isForceUpdate) {
+        if (!mounted) return true;
+        _goForceUpdate(update);
+        return true;
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _goForceUpdate(AppVersionInfo versionInfo) {
+    _navigated = true;
     goScreen(
       context: context,
-      screen: UpdateScreen(hasUpdate: true, showBack: false),
+      screen: UpdateScreen(showBack: false, initialVersionInfo: versionInfo),
       closeAllScreen: true,
     );
   }
@@ -230,7 +229,8 @@ class _SplashScreenState extends State<SplashScreen> {
                 _goLogin();
               } else {
                 setState(() {
-                  _retryTextKey = (state.errorCode == AppErrorCode.noInternet ||
+                  _retryTextKey =
+                      (state.errorCode == AppErrorCode.noInternet ||
                           state.errorCode == AppErrorCode.timeout ||
                           state.errorCode == AppErrorCode.dnsError ||
                           state.errorCode == AppErrorCode.gatewayError)
