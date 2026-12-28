@@ -3,13 +3,13 @@ import 'package:reservation_chat_univercity_project/features/appointments/servic
 import 'package:reservation_chat_univercity_project/features/home/services/model/home_models.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 
-/// Shared DRF list/paginated JSON parser.
+/// پارسر مشترک برای لیست‌ها و پاسخ‌های صفحه‌بندی‌شده DRF
 List<T> parsePaginatedOrList<T>(
   dynamic json,
   T Function(Map<String, dynamic>) fromJson,
 ) {
   final List rawList;
-  if (json is Map<String, dynamic> && json['results'] is List) {
+  if (json is Map && json['results'] is List) {
     rawList = json['results'] as List;
   } else if (json is List) {
     rawList = json;
@@ -18,12 +18,12 @@ List<T> parsePaginatedOrList<T>(
   }
 
   return rawList
-      .whereType<Map>()
+      .whereType()
       .map((item) => fromJson(Map<String, dynamic>.from(item)))
       .toList();
 }
 
-/// Flattens hierarchical [CategoryModel] trees into a unique ordered list.
+/// تبدیل درخت تخصص‌ها ([CategoryModel]) به لیست یکتای تخت
 List<CategoryModel> flattenCategories(List<CategoryModel> roots) {
   final result = <CategoryModel>[];
   final seen = <String>{};
@@ -43,7 +43,7 @@ List<CategoryModel> flattenCategories(List<CategoryModel> roots) {
   return result;
 }
 
-/// Minimal organization model returned by `GET organizations/my/`.
+/// مدل خلاصه سازمان برگشتی از `GET organizations/my/`
 class MyOrganizationModel {
   final String id;
   final String name;
@@ -67,7 +67,7 @@ class MyOrganizationModel {
   }
 }
 
-/// Offering entity returned by `offerings/providers/<id>/` and `offerings/`.
+/// مدل خدمت ارائه‌شده توسط پزشک (`offerings/providers/<id>/` و `offerings/`)
 class ProviderOfferingModel {
   final String id;
   final String organizationId;
@@ -137,8 +137,7 @@ class ProviderOfferingModel {
       durationMinutes: (json['duration_minutes'] as num?)?.toInt() ?? 30,
       bufferBeforeMinutes:
           (json['buffer_before_minutes'] as num?)?.toInt() ?? 0,
-      bufferAfterMinutes:
-          (json['buffer_after_minutes'] as num?)?.toInt() ?? 0,
+      bufferAfterMinutes: (json['buffer_after_minutes'] as num?)?.toInt() ?? 0,
       priceValue: double.tryParse(json['price']?.toString() ?? '0') ?? 0,
       priceFormatted: formatTomanPrice(json['price']),
       requiresApproval: json['requires_approval'] as bool? ?? false,
@@ -174,7 +173,7 @@ class ProviderOfferingModel {
   }
 }
 
-/// Form payload for creating or updating an offering.
+/// پی‌لود فرم ساخت یا ویرایش خدمت
 class OfferingFormPayload {
   final String title;
   final String description;
@@ -231,8 +230,7 @@ class OfferingFormPayload {
   }
 }
 
-/// Ordered Persian weekdays matching backend `Weekday` integer choices
-/// (`0 = Monday ... 5 = Saturday, 6 = Sunday`).
+/// روزهای هفته فارسی منطبق با enum بک‌اند (`0 = Monday ... 5 = Saturday, 6 = Sunday`)
 class PersianWeekdays {
   PersianWeekdays._();
 
@@ -256,7 +254,7 @@ class PersianWeekdays {
   }
 }
 
-/// Working hour shift model returned by `availability/providers/<id>/working-hours/`.
+/// مدل شیفت ساعت کاری هفتگی (`availability/providers/<id>/working-hours/`)
 class WorkingHourModel {
   final String id;
   final String providerId;
@@ -302,8 +300,7 @@ class WorkingHourModel {
 
   String get persianWeekdayName => PersianWeekdays.nameOf(weekday);
 
-  String get timeRangeLabel =>
-      toPersianDigits('$startTime الی $endTime');
+  String get timeRangeLabel => toPersianDigits('$startTime الی $endTime');
 
   String get durationLabel {
     final hours = durationMinutes ~/ 60;
@@ -329,10 +326,7 @@ class WorkingHourModel {
     final parts = raw.trim().split(':');
     final hour = parts.isNotEmpty ? (int.tryParse(parts[0]) ?? 9) : 9;
     final minute = parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0;
-    return TimeOfDay(
-      hour: hour.clamp(0, 23),
-      minute: minute.clamp(0, 59),
-    );
+    return TimeOfDay(hour: hour.clamp(0, 23), minute: minute.clamp(0, 59));
   }
 
   static String formatTimeOfDayApi(TimeOfDay time) {
@@ -346,7 +340,7 @@ class WorkingHourModel {
 
   static int timeOfDayToMinutes(TimeOfDay time) => time.hour * 60 + time.minute;
 
-  /// Checks whether a candidate time window overlaps any existing active shift.
+  /// بررسی تداخل زمانی با شیفت‌های فعال موجود در همان روز
   bool overlapsWith({
     required int candidateWeekday,
     required int candidateStartMinutes,
@@ -356,10 +350,11 @@ class WorkingHourModel {
     if (!isActive) return false;
     if (excludingId != null && excludingId == id) return false;
     if (weekday != candidateWeekday) return false;
-    return startMinutes < candidateEndMinutes && endMinutes > candidateStartMinutes;
+    return startMinutes < candidateEndMinutes &&
+        endMinutes > candidateStartMinutes;
   }
 
-  /// Sorts shifts in Saturday..Friday order, then by start time ascending.
+  /// مرتب‌سازی از شنبه تا جمعه و سپس بر اساس ساعت شروع
   static int compareForSchedule(WorkingHourModel a, WorkingHourModel b) {
     final dayCmp = PersianWeekdays.orderIndex(a.weekday)
         .compareTo(PersianWeekdays.orderIndex(b.weekday));
@@ -368,7 +363,7 @@ class WorkingHourModel {
   }
 }
 
-/// Time-off block returned by `availability/providers/<id>/time-offs/`.
+/// مدل بازه مرخصی / عدم حضور (`availability/providers/<id>/time-offs/`)
 class TimeOffModel {
   final String id;
   final String providerId;
@@ -451,4 +446,3 @@ class TimeOffModel {
   static String formatJalaliDateTime(DateTime dt) =>
       '${formatJalaliDate(dt)} • ${formatClock(dt)}';
 }
-

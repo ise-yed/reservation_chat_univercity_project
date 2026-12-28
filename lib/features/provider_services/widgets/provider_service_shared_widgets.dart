@@ -1,11 +1,12 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart';
 import 'package:reservation_chat_univercity_project/features/appointments/service/model/appointment_models.dart';
 import 'package:reservation_chat_univercity_project/features/home/services/model/home_models.dart';
 
-/// Compact rounded pill used across offering, working-hour, and time-off cards.
+/// برچسب وضعیت کوچک و گرد مشترک در کارت‌های خدمات، ساعات کاری و مرخصی‌ها
 class ProviderStatusChip extends StatelessWidget {
   final String label;
   final Color fgColor;
@@ -50,7 +51,199 @@ class ProviderStatusChip extends StatelessWidget {
   }
 }
 
-/// Section header with title, localized item count, and optional action button.
+/// نوار تب‌بندی سه‌گانه صفحه «خدمات من» (خدمات، ساعات کاری، مرخصی‌ها)
+class ProviderServicesSegmentedTabs extends StatelessWidget {
+  final int selectedIndex;
+  final int offeringsCount;
+  final int workingHoursCount;
+  final int timeOffsCount;
+  final ValueChanged<int> onSelect;
+
+  const ProviderServicesSegmentedTabs({
+    super.key,
+    required this.selectedIndex,
+    required this.offeringsCount,
+    required this.workingHoursCount,
+    required this.timeOffsCount,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [
+      ('provider_services.offerings_title'.tr(), offeringsCount),
+      ('provider_services.tab_working_hours'.tr(), workingHoursCount),
+      ('provider_services.tab_time_offs'.tr(), timeOffsCount),
+    ];
+    final cs = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final bool isFa = context.locale.languageCode == 'fa';
+
+    return Container(
+      padding: EdgeInsets.all(4.r),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: cs.outlineVariant),
+      ),
+      child: Row(
+        children: List.generate(items.length, (index) {
+          final selected = index == selectedIndex;
+          final (label, count) = items[index];
+          final countText = isFa
+              ? toPersianDigits(count.toString())
+              : count.toString();
+
+          return Expanded(
+            child: GestureDetector(
+              onTap: () {
+                if (selected) return;
+                HapticFeedback.selectionClick();
+                onSelect(index);
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 4.w),
+                decoration: BoxDecoration(
+                  color: selected ? AppColors.primary500 : Colors.transparent,
+                  borderRadius: BorderRadius.circular(10.r),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: textTheme.labelMedium?.copyWith(
+                        color: selected ? Colors.white : cs.onSurfaceVariant,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 11.sp,
+                      ),
+                    ),
+                    SizedBox(height: 2.h),
+                    Text(
+                      '($countText)',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: selected
+                            ? Colors.white.withValues(alpha: 0.9)
+                            : cs.onSurfaceVariant,
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+/// پیام اطلاع‌رسانی حالت فقط-خواندنی خدمات برای پزشکان زیرمجموعه کلینیک
+class ProviderReadOnlyOfferingsNotice extends StatelessWidget {
+  const ProviderReadOnlyOfferingsNotice({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+      decoration: BoxDecoration(
+        color: AppColors.primary50,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: AppColors.primary200),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.info_outline_rounded,
+            size: 18.r,
+            color: AppColors.primary500,
+          ),
+          SizedBox(width: 8.w),
+          Expanded(
+            child: Text(
+              'provider_services.readonly_offerings_notice'.tr(),
+              style: textTheme.bodySmall?.copyWith(
+                color: AppColors.primary700,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// نمای خالی زمانی که کاربر پزشک هنوز پروفایل پزشکی ثبت‌شده ندارد
+class EmptyProviderProfileView extends StatelessWidget {
+  final VoidCallback onRetry;
+
+  const EmptyProviderProfileView({super.key, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(24.r),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64.r,
+              height: 64.r,
+              decoration: const BoxDecoration(
+                color: AppColors.primary50,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.badge_outlined,
+                size: 32.r,
+                color: AppColors.primary500,
+              ),
+            ),
+            SizedBox(height: 14.h),
+            Text(
+              'provider_services.empty_profile_title'.tr(),
+              textAlign: TextAlign.center,
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            SizedBox(height: 8.h),
+            Text(
+              'provider_services.empty_profile_desc'.tr(),
+              textAlign: TextAlign.center,
+              style: textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+            ),
+            SizedBox(height: 16.h),
+            FilledButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text('provider_services.recheck_btn'.tr()),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary500,
+                foregroundColor: Colors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// هدر هر بخش همراه با تعداد آیتم‌ها و دکمه افزودن اختیاری
 class ProviderSectionHeaderRow extends StatelessWidget {
   final String title;
   final int count;
@@ -110,7 +303,7 @@ class ProviderSectionHeaderRow extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primary500,
               foregroundColor: Colors.white,
-              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 0.h),
+              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 0),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12.r),
               ),
@@ -126,7 +319,7 @@ class ProviderSectionHeaderRow extends StatelessWidget {
   }
 }
 
-/// Empty-state card displayed when a tab currently has no items.
+/// کارت حالت خالی برای هر تب
 class ProviderSectionEmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -154,7 +347,7 @@ class ProviderSectionEmptyState extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.text200Light),
+        border: Border.all(color: cs.outlineVariant),
       ),
       child: Column(
         children: [
@@ -200,7 +393,7 @@ class ProviderSectionEmptyState extends StatelessWidget {
   }
 }
 
-/// Top clinic summary card with quick access to edit base scheduling settings.
+/// کارت خلاصه کلینیک و دسترسی سریع به تنظیمات پایه زمان‌بندی
 class ProviderProfileHeaderCard extends StatelessWidget {
   final ProviderProfileModel profile;
   final bool canManageOfferings;
@@ -227,10 +420,10 @@ class ProviderProfileHeaderCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.text200Light),
+        border: Border.all(color: cs.outlineVariant),
         boxShadow: [
           BoxShadow(
-            color: AppColors.text700Light.withValues(alpha: 0.04),
+            color: cs.shadow.withValues(alpha: 0.04),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -282,7 +475,7 @@ class ProviderProfileHeaderCard extends StatelessWidget {
                 tooltip: 'provider_services.base_schedule_settings'.tr(),
                 icon: Icon(
                   Icons.tune_rounded,
-                  color: Theme.of(context).canvasColor,
+                  color: AppColors.primary500,
                   size: 22.r,
                 ),
                 style: IconButton.styleFrom(
@@ -329,7 +522,7 @@ class ProviderProfileHeaderCard extends StatelessWidget {
   }
 }
 
-/// Clinic selector strip shown when a provider belongs to multiple centers.
+/// نوار انتخاب کلینیک زمانی که پزشک عضو بیش از یک مرکز باشد
 class ProviderProfileSwitcherBar extends StatelessWidget {
   final List<ProviderProfileModel> profiles;
   final String selectedProfileId;
@@ -351,8 +544,9 @@ class ProviderProfileSwitcherBar extends StatelessWidget {
       height: 40.h,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
         itemCount: profiles.length,
-        separatorBuilder: (_, _) => SizedBox(width: 8.w),
+        separatorBuilder: (_, __) => SizedBox(width: 8.w),
         itemBuilder: (context, index) {
           final item = profiles[index];
           final selected = item.id == selectedProfileId;
@@ -367,7 +561,7 @@ class ProviderProfileSwitcherBar extends StatelessWidget {
             selectedColor: AppColors.primary500,
             backgroundColor: cs.surfaceContainerLowest,
             side: BorderSide(
-              color: selected ? AppColors.primary500 : AppColors.text200Light,
+              color: selected ? AppColors.primary500 : cs.outlineVariant,
             ),
             showCheckmark: false,
             shape: RoundedRectangleBorder(
@@ -380,7 +574,7 @@ class ProviderProfileSwitcherBar extends StatelessWidget {
   }
 }
 
-/// Standard modal bottom sheet header matching the app's design system.
+/// هدر استاندارد باتم‌شیت‌های فرم
 class ProviderSheetHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -400,7 +594,7 @@ class ProviderSheetHeader extends StatelessWidget {
             width: 40.w,
             height: 4.h,
             decoration: BoxDecoration(
-              color: AppColors.outlineVariant,
+              color: cs.outlineVariant,
               borderRadius: BorderRadius.circular(4.r),
             ),
           ),
@@ -440,7 +634,7 @@ class ProviderSheetHeader extends StatelessWidget {
   }
 }
 
-/// Inline error callout rendered inside modal bottom sheets on failed submits.
+/// بنر خطای درون‌فرمی برای نمایش خطاهای سرور داخل باتم‌شیت‌ها
 class ProviderSheetErrorBanner extends StatelessWidget {
   final String message;
 
@@ -482,7 +676,7 @@ class ProviderSheetErrorBanner extends StatelessWidget {
   }
 }
 
-/// Primary submit button with built-in loading spinner state.
+/// دکمه اصلی ارسال فرم همراه با وضعیت لودینگ
 class ProviderPrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -521,7 +715,7 @@ class ProviderPrimaryButton extends StatelessWidget {
   }
 }
 
-/// Shows the app-consistent modal bottom sheet wrapper.
+/// نمایش باتم‌شیت استاندارد هماهنگ با طراحی اپلیکیشن
 Future<T?> showProviderModalSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,

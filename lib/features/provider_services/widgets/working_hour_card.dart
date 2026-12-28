@@ -5,7 +5,7 @@ import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart'
 import 'package:reservation_chat_univercity_project/features/provider_services/service/model/provider_services_models.dart';
 import 'package:reservation_chat_univercity_project/features/provider_services/widgets/provider_service_shared_widgets.dart';
 
-/// Compact 7-day coverage indicator ordered Saturday..Friday.
+/// نوار پوشش ۷ روز هفته از شنبه تا جمعه
 class WorkingWeekSummaryStrip extends StatelessWidget {
   final List<WorkingHourModel> workingHours;
 
@@ -14,18 +14,18 @@ class WorkingWeekSummaryStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
     final activeDays = workingHours
         .where((w) => w.isActive)
         .map((w) => w.weekday)
         .toSet();
-    final cs = Theme.of(context).colorScheme;
 
     return Container(
       padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
         color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.text200Light),
+        border: Border.all(color: cs.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -65,7 +65,7 @@ class WorkingWeekSummaryStrip extends StatelessWidget {
   }
 }
 
-/// Card displaying a single weekly working-hour shift.
+/// کارت نمایش یک شیفت ساعت کاری هفتگی
 class WorkingHourCard extends StatelessWidget {
   final WorkingHourModel workingHour;
   final bool isBusy;
@@ -83,17 +83,15 @@ class WorkingHourCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final active = workingHour.isActive;
     final cs = Theme.of(context).colorScheme;
+    final active = workingHour.isActive;
 
     return Container(
       padding: EdgeInsets.all(14.r),
       decoration: BoxDecoration(
         color: active ? cs.surfaceContainerLowest : cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: active ? AppColors.text200Light : AppColors.outlineVariant,
-        ),
+        border: Border.all(color: active ? cs.outlineVariant : cs.outline),
       ),
       child: Row(
         children: [

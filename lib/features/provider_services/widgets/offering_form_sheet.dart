@@ -10,7 +10,7 @@ import 'package:reservation_chat_univercity_project/features/provider_services/b
 import 'package:reservation_chat_univercity_project/features/provider_services/service/model/provider_services_models.dart';
 import 'package:reservation_chat_univercity_project/features/provider_services/widgets/provider_service_shared_widgets.dart';
 
-/// Modal bottom sheet for creating or editing a provider offering.
+/// باتم‌شیت ساخت یا ویرایش خدمت پزشک
 class OfferingFormSheet extends StatefulWidget {
   final ProviderServicesBloc bloc;
   final List<CategoryModel> categories;
@@ -122,7 +122,9 @@ class _OfferingFormSheetState extends State<OfferingFormSheet> {
       child: BlocConsumer<ProviderServicesBloc, ProviderServicesState>(
         listener: (context, state) {
           if (state is ProviderServiceActionSuccess) {
-            Navigator.of(context).pop();
+            if (ModalRoute.of(context)?.isCurrent == true) {
+              Navigator.of(context).pop();
+            }
           } else if (state is ProviderServiceActionError) {
             setState(() => _errorMessage = state.message);
           }

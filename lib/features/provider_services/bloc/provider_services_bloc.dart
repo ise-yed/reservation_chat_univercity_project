@@ -437,7 +437,9 @@ class ProviderServicesBloc
     String Function(T) idOf,
   ) {
     final targetId = idOf(updated);
-    return items.map((item) => idOf(item) == targetId ? updated : item).toList();
+    return items
+        .map((item) => idOf(item) == targetId ? updated : item)
+        .toList();
   }
 
   static List<ProviderOfferingModel> _sortOfferings(

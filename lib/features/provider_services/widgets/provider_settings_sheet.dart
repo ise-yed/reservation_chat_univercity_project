@@ -7,7 +7,7 @@ import 'package:reservation_chat_univercity_project/features/home/services/model
 import 'package:reservation_chat_univercity_project/features/provider_services/bloc/provider_services_bloc.dart';
 import 'package:reservation_chat_univercity_project/features/provider_services/widgets/provider_service_shared_widgets.dart';
 
-/// Modal bottom sheet allowing a provider to update their title, bio, and base slot length.
+/// باتم‌شیت ویرایش عنوان تخصصی، بیوگرافی و مدت اسلات پیش‌فرض پزشک
 class ProviderSettingsSheet extends StatefulWidget {
   final ProviderServicesBloc bloc;
   final ProviderProfileModel profile;
@@ -66,7 +66,9 @@ class _ProviderSettingsSheetState extends State<ProviderSettingsSheet> {
       child: BlocConsumer<ProviderServicesBloc, ProviderServicesState>(
         listener: (context, state) {
           if (state is ProviderServiceActionSuccess) {
-            Navigator.of(context).pop();
+            if (ModalRoute.of(context)?.isCurrent == true) {
+              Navigator.of(context).pop();
+            }
           } else if (state is ProviderServiceActionError) {
             setState(() => _errorMessage = state.message);
           }

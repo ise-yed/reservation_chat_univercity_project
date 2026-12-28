@@ -1,6 +1,6 @@
 part of 'provider_services_bloc.dart';
 
-/// Immutable snapshot of the active provider workspace for "خدمات من".
+/// اسنپ‌شات تغییرناپذیر فضای کاری پزشک در بخش «خدمات من»
 class ProviderServicesData {
   final List<ProviderProfileModel> profiles;
   final ProviderProfileModel selectedProfile;
@@ -86,10 +86,7 @@ final class ProviderServiceActionLoading extends ProviderServicesState {
   final ProviderServicesData data;
   final String? targetId;
 
-  const ProviderServiceActionLoading({
-    required this.data,
-    this.targetId,
-  });
+  const ProviderServiceActionLoading({required this.data, this.targetId});
 }
 
 final class ProviderServiceActionSuccess extends ProviderServicesState {
@@ -106,9 +103,5 @@ final class ProviderServiceActionError extends ProviderServicesState {
   final ProviderServicesData data;
   final String message;
 
-  const ProviderServiceActionError({
-    required this.data,
-    required this.message,
-  });
+  const ProviderServiceActionError({required this.data, required this.message});
 }
-

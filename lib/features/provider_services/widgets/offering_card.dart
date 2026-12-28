@@ -5,7 +5,7 @@ import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart'
 import 'package:reservation_chat_univercity_project/features/provider_services/service/model/provider_services_models.dart';
 import 'package:reservation_chat_univercity_project/features/provider_services/widgets/provider_service_shared_widgets.dart';
 
-/// Card displaying a single provider offering (consultation/visit service).
+/// کارت نمایش یک خدمت پزشک
 class OfferingCard extends StatelessWidget {
   final ProviderOfferingModel offering;
   final bool canManage;
@@ -25,9 +25,9 @@ class OfferingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
     final bool active = offering.isActive;
     final bool isOnline = offering.isOnline;
-    final cs = Theme.of(context).colorScheme;
 
     return Container(
       padding: EdgeInsets.all(16.r),

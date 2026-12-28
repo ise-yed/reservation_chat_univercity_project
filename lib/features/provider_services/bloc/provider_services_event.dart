@@ -1,13 +1,15 @@
 part of 'provider_services_bloc.dart';
 
 @immutable
-sealed class ProviderServicesEvent {}
+sealed class ProviderServicesEvent {
+  const ProviderServicesEvent();
+}
 
 class LoadProviderServicesEvent extends ProviderServicesEvent {
   final String? selectedProviderId;
   final bool silent;
 
-  LoadProviderServicesEvent({
+  const LoadProviderServicesEvent({
     this.selectedProviderId,
     this.silent = false,
   });
@@ -16,30 +18,27 @@ class LoadProviderServicesEvent extends ProviderServicesEvent {
 class SelectProviderProfileEvent extends ProviderServicesEvent {
   final String providerId;
 
-  SelectProviderProfileEvent({required this.providerId});
+  const SelectProviderProfileEvent({required this.providerId});
 }
 
 class CreateOfferingEvent extends ProviderServicesEvent {
   final OfferingFormPayload payload;
 
-  CreateOfferingEvent({required this.payload});
+  const CreateOfferingEvent({required this.payload});
 }
 
 class UpdateOfferingEvent extends ProviderServicesEvent {
   final String offeringId;
   final OfferingFormPayload payload;
 
-  UpdateOfferingEvent({
-    required this.offeringId,
-    required this.payload,
-  });
+  const UpdateOfferingEvent({required this.offeringId, required this.payload});
 }
 
 class ToggleOfferingStatusEvent extends ProviderServicesEvent {
   final ProviderOfferingModel offering;
   final bool isActive;
 
-  ToggleOfferingStatusEvent({
+  const ToggleOfferingStatusEvent({
     required this.offering,
     required this.isActive,
   });
@@ -51,7 +50,7 @@ class CreateWorkingHourEvent extends ProviderServicesEvent {
   final String endTime;
   final bool isActive;
 
-  CreateWorkingHourEvent({
+  const CreateWorkingHourEvent({
     required this.weekday,
     required this.startTime,
     required this.endTime,
@@ -66,7 +65,7 @@ class UpdateWorkingHourEvent extends ProviderServicesEvent {
   final String endTime;
   final bool isActive;
 
-  UpdateWorkingHourEvent({
+  const UpdateWorkingHourEvent({
     required this.workingHourId,
     required this.weekday,
     required this.startTime,
@@ -79,7 +78,7 @@ class ToggleWorkingHourStatusEvent extends ProviderServicesEvent {
   final WorkingHourModel workingHour;
   final bool isActive;
 
-  ToggleWorkingHourStatusEvent({
+  const ToggleWorkingHourStatusEvent({
     required this.workingHour,
     required this.isActive,
   });
@@ -91,7 +90,7 @@ class CreateTimeOffEvent extends ProviderServicesEvent {
   final String reason;
   final bool isActive;
 
-  CreateTimeOffEvent({
+  const CreateTimeOffEvent({
     required this.startAt,
     required this.endAt,
     this.reason = '',
@@ -106,7 +105,7 @@ class UpdateTimeOffEvent extends ProviderServicesEvent {
   final String reason;
   final bool isActive;
 
-  UpdateTimeOffEvent({
+  const UpdateTimeOffEvent({
     required this.timeOffId,
     required this.startAt,
     required this.endAt,
@@ -119,7 +118,7 @@ class ToggleTimeOffStatusEvent extends ProviderServicesEvent {
   final TimeOffModel timeOff;
   final bool isActive;
 
-  ToggleTimeOffStatusEvent({
+  const ToggleTimeOffStatusEvent({
     required this.timeOff,
     required this.isActive,
   });
@@ -130,10 +129,9 @@ class UpdateProviderScheduleSettingsEvent extends ProviderServicesEvent {
   final String bio;
   final int defaultSlotDurationMinutes;
 
-  UpdateProviderScheduleSettingsEvent({
+  const UpdateProviderScheduleSettingsEvent({
     required this.title,
     required this.bio,
     required this.defaultSlotDurationMinutes,
   });
 }
-

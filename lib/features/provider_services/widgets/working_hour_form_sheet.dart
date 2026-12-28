@@ -7,7 +7,7 @@ import 'package:reservation_chat_univercity_project/features/provider_services/b
 import 'package:reservation_chat_univercity_project/features/provider_services/service/model/provider_services_models.dart';
 import 'package:reservation_chat_univercity_project/features/provider_services/widgets/provider_service_shared_widgets.dart';
 
-/// Modal bottom sheet for creating or editing a weekly working hour shift.
+/// باتم‌شیت افزودن یا ویرایش شیفت ساعت کاری هفتگی
 class WorkingHourFormSheet extends StatefulWidget {
   final ProviderServicesBloc bloc;
   final List<WorkingHourModel> existingWorkingHours;
@@ -37,7 +37,7 @@ class _WorkingHourFormSheetState extends State<WorkingHourFormSheet> {
   void initState() {
     super.initState();
     final item = widget.existing;
-    _weekday = item?.weekday ?? 5; // Default to Saturday.
+    _weekday = item?.weekday ?? 5; // پیش‌فرض شنبه
     _startTime = item?.startTimeOfDay ?? const TimeOfDay(hour: 9, minute: 0);
     _endTime = item?.endTimeOfDay ?? const TimeOfDay(hour: 13, minute: 0);
     _isActive = item?.isActive ?? true;
@@ -60,7 +60,7 @@ class _WorkingHourFormSheetState extends State<WorkingHourFormSheet> {
         );
       },
     );
-    if (picked == null) return;
+    if (!mounted || picked == null) return;
     setState(() {
       _errorMessage = null;
       if (isStart) {
@@ -138,7 +138,9 @@ class _WorkingHourFormSheetState extends State<WorkingHourFormSheet> {
       child: BlocConsumer<ProviderServicesBloc, ProviderServicesState>(
         listener: (context, state) {
           if (state is ProviderServiceActionSuccess) {
-            Navigator.of(context).pop();
+            if (ModalRoute.of(context)?.isCurrent == true) {
+              Navigator.of(context).pop();
+            }
           } else if (state is ProviderServiceActionError) {
             setState(() => _errorMessage = state.message);
           }
@@ -277,7 +279,7 @@ class _TimePickerBox extends StatelessWidget {
         decoration: BoxDecoration(
           color: cs.surface,
           borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: AppColors.text200Light),
+          border: Border.all(color: cs.outlineVariant),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

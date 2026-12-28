@@ -2,12 +2,12 @@ import 'package:dio/dio.dart';
 import 'package:reservation_chat_univercity_project/core/utils/api_provider.dart';
 import 'package:reservation_chat_univercity_project/core/utils/app_error.dart';
 import 'package:reservation_chat_univercity_project/features/appointments/service/appointment_service.dart';
+
 import 'package:reservation_chat_univercity_project/features/home/services/home_service.dart';
 import 'package:reservation_chat_univercity_project/features/home/services/model/home_models.dart';
 import 'package:reservation_chat_univercity_project/features/provider_services/service/model/provider_services_models.dart';
 
-/// Service layer for managing a provider's offerings, working hours, time-offs,
-/// and basic scheduling profile settings.
+/// لایه سرویس مدیریت خدمات پزشک، ساعات کاری هفتگی، مرخصی‌ها و تنظیمات زمان‌بندی
 class ProviderServicesService {
   final Dio _dio;
   final AppointmentServices _appointmentServices;
@@ -32,8 +32,18 @@ class ProviderServicesService {
       if (e.error is AppException) {
         throw e.error as AppException;
       }
-      rethrow;
+      throw AppException(AppErrorCode.unknown, serverMessage: e.message);
     }
+  }
+
+  Map<String, dynamic> _asMap(dynamic data) {
+    if (data is Map) {
+      return Map<String, dynamic>.from(data);
+    }
+    throw AppException(
+      AppErrorCode.unknown,
+      serverMessage: 'پاسخ نامعتبر از سرور دریافت شد.',
+    );
   }
 
   Future<List<ProviderProfileModel>> getMyProviderProfiles() {
@@ -46,10 +56,7 @@ class ProviderServicesService {
 
   Future<List<MyOrganizationModel>> getMyOrganizations() {
     return _request(
-      () => _dio.get(
-        'organizations/my/',
-        queryParameters: {'page_size': 100},
-      ),
+      () => _dio.get('organizations/my/', queryParameters: {'page_size': 100}),
       (data) => parsePaginatedOrList(data, MyOrganizationModel.fromJson),
     );
   }
@@ -77,8 +84,7 @@ class ProviderServicesService {
           providerId: providerId,
         ),
       ),
-      (data) =>
-          ProviderOfferingModel.fromJson(Map<String, dynamic>.from(data as Map)),
+      (data) => ProviderOfferingModel.fromJson(_asMap(data)),
     );
   }
 
@@ -88,9 +94,7 @@ class ProviderServicesService {
   }) {
     return _request(
       () => _dio.patch('offerings/$offeringId/', data: data),
-      (resData) => ProviderOfferingModel.fromJson(
-        Map<String, dynamic>.from(resData as Map),
-      ),
+      (resData) => ProviderOfferingModel.fromJson(_asMap(resData)),
     );
   }
 
@@ -126,7 +130,7 @@ class ProviderServicesService {
           'is_active': isActive,
         },
       ),
-      (data) => WorkingHourModel.fromJson(Map<String, dynamic>.from(data as Map)),
+      (data) => WorkingHourModel.fromJson(_asMap(data)),
     );
   }
 
@@ -135,12 +139,9 @@ class ProviderServicesService {
     required Map<String, dynamic> data,
   }) {
     return _request(
-      () => _dio.patch(
-        'availability/working-hours/$workingHourId/',
-        data: data,
-      ),
-      (resData) =>
-          WorkingHourModel.fromJson(Map<String, dynamic>.from(resData as Map)),
+      () =>
+          _dio.patch('availability/working-hours/$workingHourId/', data: data),
+      (resData) => WorkingHourModel.fromJson(_asMap(resData)),
     );
   }
 
@@ -172,7 +173,7 @@ class ProviderServicesService {
           'is_active': isActive,
         },
       ),
-      (data) => TimeOffModel.fromJson(Map<String, dynamic>.from(data as Map)),
+      (data) => TimeOffModel.fromJson(_asMap(data)),
     );
   }
 
@@ -181,12 +182,8 @@ class ProviderServicesService {
     required Map<String, dynamic> data,
   }) {
     return _request(
-      () => _dio.patch(
-        'availability/time-offs/$timeOffId/',
-        data: data,
-      ),
-      (resData) =>
-          TimeOffModel.fromJson(Map<String, dynamic>.from(resData as Map)),
+      () => _dio.patch('availability/time-offs/$timeOffId/', data: data),
+      (resData) => TimeOffModel.fromJson(_asMap(resData)),
     );
   }
 
@@ -207,10 +204,7 @@ class ProviderServicesService {
 
     return _request(
       () => _dio.patch('providers/$providerId/', data: payload),
-      (resData) => ProviderProfileModel.fromJson(
-        Map<String, dynamic>.from(resData as Map),
-      ),
+      (resData) => ProviderProfileModel.fromJson(_asMap(resData)),
     );
   }
 }
-

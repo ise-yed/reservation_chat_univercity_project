@@ -8,7 +8,7 @@ import 'package:reservation_chat_univercity_project/features/provider_services/b
 import 'package:reservation_chat_univercity_project/features/provider_services/service/model/provider_services_models.dart';
 import 'package:reservation_chat_univercity_project/features/provider_services/widgets/provider_service_shared_widgets.dart';
 
-/// Modal bottom sheet for creating or editing a provider time-off range.
+/// باتم‌شیت ثبت یا ویرایش بازه مرخصی
 class TimeOffFormSheet extends StatefulWidget {
   final ProviderServicesBloc bloc;
   final TimeOffModel? existing;
@@ -91,7 +91,7 @@ class _TimeOffFormSheetState extends State<TimeOffFormSheet> {
         );
       },
     );
-    if (picked == null) return;
+    if (!mounted || picked == null) return;
     setState(() {
       _errorMessage = null;
       if (isStart) {
@@ -121,7 +121,7 @@ class _TimeOffFormSheetState extends State<TimeOffFormSheet> {
         );
       },
     );
-    if (picked == null) return;
+    if (!mounted || picked == null) return;
     setState(() {
       _errorMessage = null;
       if (isStart) {
@@ -177,7 +177,9 @@ class _TimeOffFormSheetState extends State<TimeOffFormSheet> {
       child: BlocConsumer<ProviderServicesBloc, ProviderServicesState>(
         listener: (context, state) {
           if (state is ProviderServiceActionSuccess) {
-            Navigator.of(context).pop();
+            if (ModalRoute.of(context)?.isCurrent == true) {
+              Navigator.of(context).pop();
+            }
           } else if (state is ProviderServiceActionError) {
             setState(() => _errorMessage = state.message);
           }
@@ -335,7 +337,7 @@ class _PickerTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: cs.surface,
           borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: AppColors.text200Light),
+          border: Border.all(color: cs.outlineVariant),
         ),
         child: Row(
           children: [

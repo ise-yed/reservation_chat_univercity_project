@@ -5,7 +5,7 @@ import 'package:reservation_chat_univercity_project/core/themes/app_colors.dart'
 import 'package:reservation_chat_univercity_project/features/provider_services/service/model/provider_services_models.dart';
 import 'package:reservation_chat_univercity_project/features/provider_services/widgets/provider_service_shared_widgets.dart';
 
-/// Card displaying a single provider time-off window.
+/// کارت نمایش یک بازه مرخصی / عدم حضور پزشک
 class TimeOffCard extends StatelessWidget {
   final TimeOffModel timeOff;
   final bool isBusy;
@@ -23,9 +23,9 @@ class TimeOffCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final active = timeOff.isActive;
-    final (statusLabel, fgColor, bgColor) = _resolveStatusBadge(context);
     final cs = Theme.of(context).colorScheme;
+    final active = timeOff.isActive;
+    final (statusLabel, fgColor, bgColor) = _resolveStatusBadge(cs);
 
     return Container(
       padding: EdgeInsets.all(14.r),
@@ -35,7 +35,7 @@ class TimeOffCard extends StatelessWidget {
         border: Border.all(
           color: timeOff.isOngoing
               ? AppColors.primary300
-              : (active ? AppColors.text200Light : AppColors.outlineVariant),
+              : (active ? cs.outlineVariant : cs.outline),
         ),
       ),
       child: Column(
@@ -142,9 +142,7 @@ class TimeOffCard extends StatelessWidget {
     );
   }
 
-  (String, Color, Color) _resolveStatusBadge(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
+  (String, Color, Color) _resolveStatusBadge(ColorScheme cs) {
     if (!timeOff.isActive) {
       return (
         'appointments.tab_cancelled'.tr(),
