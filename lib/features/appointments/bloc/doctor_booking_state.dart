@@ -1,11 +1,17 @@
 part of 'doctor_booking_bloc.dart';
 
 @immutable
-sealed class DoctorBookingState {}
+sealed class DoctorBookingState {
+  const DoctorBookingState();
+}
 
-final class DoctorBookingInitial extends DoctorBookingState {}
+final class DoctorBookingInitial extends DoctorBookingState {
+  const DoctorBookingInitial();
+}
 
-class DoctorBookingLoadingState extends DoctorBookingState {}
+class DoctorBookingLoadingState extends DoctorBookingState {
+  const DoctorBookingLoadingState();
+}
 
 class DoctorBookingLoadedState extends DoctorBookingState {
   final ProviderProfileModel provider;
@@ -16,7 +22,7 @@ class DoctorBookingLoadedState extends DoctorBookingState {
   final List<AvailableSlotModel> slots;
   final String? slotsError;
 
-  DoctorBookingLoadedState({
+  const DoctorBookingLoadedState({
     required this.provider,
     required this.offerings,
     required this.selectedOffering,
@@ -27,21 +33,17 @@ class DoctorBookingLoadedState extends DoctorBookingState {
   });
 
   OfferingModel? get inPersonOffering {
-    try {
-      return offerings.firstWhere((o) => o.visitMode == VisitModeType.inPerson);
-    } catch (_) {
-      return null;
+    for (final offering in offerings) {
+      if (offering.visitMode == VisitModeType.inPerson) return offering;
     }
+    return null;
   }
 
   OfferingModel? get onlineChatOffering {
-    try {
-      return offerings.firstWhere(
-        (o) => o.visitMode == VisitModeType.onlineChat,
-      );
-    } catch (_) {
-      return null;
+    for (final offering in offerings) {
+      if (offering.visitMode == VisitModeType.onlineChat) return offering;
     }
+    return null;
   }
 
   bool get hasBothVisitModes =>
@@ -72,5 +74,5 @@ class DoctorBookingLoadedState extends DoctorBookingState {
 class DoctorBookingFailedState extends DoctorBookingState {
   final String message;
 
-  DoctorBookingFailedState({required this.message});
+  const DoctorBookingFailedState({required this.message});
 }

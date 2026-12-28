@@ -544,9 +544,7 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                       SizedBox(width: 3.w),
                       Icon(
-                        isRTL
-                            ? Icons.chevron_left_rounded
-                            : Icons.chevron_right_rounded,
+                        Icons.chevron_right_rounded,
                         size: 18.r,
                         color: AppColors.primary500,
                       ),
@@ -789,9 +787,8 @@ class _HomeScreenState extends State<HomeScreen>
                         ),
                         SizedBox(width: 4.w),
                         Icon(
-                          isRTL
-                              ? Icons.chevron_left_rounded
-                              : Icons.chevron_right_rounded,
+                          Icons.chevron_right_rounded,
+
                           size: 18.r,
                           color: AppColors.text700Dark,
                         ),

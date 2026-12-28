@@ -117,7 +117,7 @@ class OfferingModel {
   final bool requiresApproval;
   final bool isActive;
 
-  OfferingModel({
+  const OfferingModel({
     required this.id,
     required this.title,
     required this.description,
@@ -179,7 +179,7 @@ class AvailableSlotModel {
   final double priceValue;
   final String priceFormatted;
 
-  AvailableSlotModel({
+  const AvailableSlotModel({
     required this.providerId,
     required this.offeringId,
     required this.rawStartAt,
@@ -225,7 +225,7 @@ class AvailableSlotsResponse {
   final int count;
   final List<AvailableSlotModel> results;
 
-  AvailableSlotsResponse({
+  const AvailableSlotsResponse({
     required this.date,
     required this.count,
     required this.results,
@@ -259,7 +259,7 @@ class PaymentModel {
   final String? createdAt;
   final String? payUrl;
 
-  PaymentModel({
+  const PaymentModel({
     required this.id,
     required this.appointmentId,
     required this.amount,
@@ -308,7 +308,7 @@ class AppointmentModel {
   final String? payUrl;
   final String? conversationId;
 
-  AppointmentModel({
+  const AppointmentModel({
     required this.id,
     required this.organization,
     this.branch,
@@ -389,9 +389,10 @@ class AppointmentModel {
     return id.substring(0, 8).toUpperCase();
   }
 
-  bool get hasStarted =>
-      DateTime.now().isAfter(startAt) ||
-      DateTime.now().isAtSameMomentAs(startAt);
+  bool get hasStarted {
+    final now = DateTime.now();
+    return now.isAfter(startAt) || now.isAtSameMomentAs(startAt);
+  }
 
   bool get isCurrentlyInProgress {
     final now = DateTime.now();
@@ -437,7 +438,7 @@ class PaginatedAppointmentsResponse {
   final List<AppointmentModel> results;
   final int page;
 
-  PaginatedAppointmentsResponse({
+  const PaginatedAppointmentsResponse({
     required this.count,
     this.next,
     this.previous,
@@ -485,5 +486,50 @@ class PaginatedAppointmentsResponse {
       results: const [],
       page: currentPage,
     );
+  }
+}
+
+/// مدل کمکی روزهای تقویم شمسی برای صفحه رزرو نوبت
+class BookingJalaliDay {
+  final int dayOffset;
+  final String monthName;
+  final String dayNumber;
+  final String weekDayName;
+  final String fullDisplayTitle;
+  final String monthYearTitle;
+  final String gregorianDate;
+
+  const BookingJalaliDay({
+    required this.dayOffset,
+    required this.monthName,
+    required this.dayNumber,
+    required this.weekDayName,
+    required this.fullDisplayTitle,
+    required this.monthYearTitle,
+    required this.gregorianDate,
+  });
+
+  static List<BookingJalaliDay> generateUpcoming(int count) {
+    final now = DateTime.now();
+    return List.generate(count, (index) {
+      final date = now.add(Duration(days: index));
+      final jalali = Jalali.fromDateTime(date);
+      final formatter = jalali.formatter;
+
+      final gregorianIso =
+          '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+      return BookingJalaliDay(
+        dayOffset: index,
+        monthName: formatter.mN,
+        dayNumber: toPersianDigits(jalali.day.toString()),
+        weekDayName: formatter.wN,
+        fullDisplayTitle:
+            '${formatter.wN} ${toPersianDigits(jalali.day.toString())} ${formatter.mN}',
+        monthYearTitle:
+            '${formatter.mN} ${toPersianDigits(jalali.year.toString())}',
+        gregorianDate: gregorianIso,
+      );
+    });
   }
 }

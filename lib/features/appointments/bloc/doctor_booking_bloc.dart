@@ -3,7 +3,6 @@ import 'package:meta/meta.dart';
 import 'package:reservation_chat_univercity_project/core/utils/app_error.dart';
 import 'package:reservation_chat_univercity_project/features/appointments/service/appointment_service.dart';
 import 'package:reservation_chat_univercity_project/features/appointments/service/model/appointment_models.dart';
-
 import 'package:reservation_chat_univercity_project/features/home/services/model/home_models.dart';
 
 part 'doctor_booking_event.dart';
@@ -14,7 +13,7 @@ class DoctorBookingBloc extends Bloc<DoctorBookingEvent, DoctorBookingState> {
 
   DoctorBookingBloc([AppointmentServices? services])
     : appointmentServices = services ?? AppointmentServices(),
-      super(DoctorBookingInitial()) {
+      super(const DoctorBookingInitial()) {
     on<LoadProviderAndOfferingsEvent>(_onLoadProviderAndOfferings);
     on<SelectVisitModeOfferingEvent>(_onSelectVisitModeOffering);
     on<SelectBookingDateEvent>(_onSelectBookingDate);
@@ -24,7 +23,7 @@ class DoctorBookingBloc extends Bloc<DoctorBookingEvent, DoctorBookingState> {
     LoadProviderAndOfferingsEvent event,
     Emitter<DoctorBookingState> emit,
   ) async {
-    emit(DoctorBookingLoadingState());
+    emit(const DoctorBookingLoadingState());
 
     try {
       final results = await Future.wait([
@@ -37,13 +36,10 @@ class DoctorBookingBloc extends Bloc<DoctorBookingEvent, DoctorBookingState> {
 
       OfferingModel? initialOffering;
       if (offerings.isNotEmpty) {
-        try {
-          initialOffering = offerings.firstWhere(
-            (o) => o.visitMode == VisitModeType.inPerson,
-          );
-        } catch (_) {
-          initialOffering = offerings.first;
-        }
+        initialOffering = offerings.firstWhere(
+          (o) => o.visitMode == VisitModeType.inPerson,
+          orElse: () => offerings.first,
+        );
       }
 
       if (initialOffering == null) {
@@ -79,7 +75,7 @@ class DoctorBookingBloc extends Bloc<DoctorBookingEvent, DoctorBookingState> {
         date: event.initialDate,
       );
     } catch (e) {
-      emit(DoctorBookingFailedState(message: _errMsg(e)));
+      emit(DoctorBookingFailedState(message: getAppErrorMessage(e)));
     }
   }
 
@@ -170,11 +166,9 @@ class DoctorBookingBloc extends Bloc<DoctorBookingEvent, DoctorBookingState> {
           selectedDate: date,
           isSlotsLoading: false,
           slots: const [],
-          slotsError: _errMsg(e),
+          slotsError: getAppErrorMessage(e),
         ),
       );
     }
   }
-
-  String _errMsg(Object e) => getAppErrorMessage(e);
 }

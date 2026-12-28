@@ -1,18 +1,24 @@
 part of 'appointments_bloc.dart';
 
 @immutable
-sealed class AppointmentsState {}
+sealed class AppointmentsState {
+  const AppointmentsState();
+}
 
-final class AppointmentsInitial extends AppointmentsState {}
+final class AppointmentsInitial extends AppointmentsState {
+  const AppointmentsInitial();
+}
 
 // --- لیست نوبت‌ها ---
-class AppointmentsListLoadingState extends AppointmentsState {}
+class AppointmentsListLoadingState extends AppointmentsState {
+  const AppointmentsListLoadingState();
+}
 
 class AppointmentsListSuccessState extends AppointmentsState {
   final List<AppointmentModel> appointments;
   final String? activeProviderId;
 
-  AppointmentsListSuccessState({
+  const AppointmentsListSuccessState({
     required this.appointments,
     this.activeProviderId,
   });
@@ -21,29 +27,31 @@ class AppointmentsListSuccessState extends AppointmentsState {
 class AppointmentsListFailedState extends AppointmentsState {
   final String message;
 
-  AppointmentsListFailedState({required this.message});
+  const AppointmentsListFailedState({required this.message});
 }
 
 // --- ثبت نوبت جدید ---
-class CreateAppointmentLoadingState extends AppointmentsState {}
+class CreateAppointmentLoadingState extends AppointmentsState {
+  const CreateAppointmentLoadingState();
+}
 
 class CreateAppointmentSuccessState extends AppointmentsState {
   final AppointmentModel appointment;
 
-  CreateAppointmentSuccessState({required this.appointment});
+  const CreateAppointmentSuccessState({required this.appointment});
 }
 
 class CreateAppointmentFailedState extends AppointmentsState {
   final String message;
 
-  CreateAppointmentFailedState({required this.message});
+  const CreateAppointmentFailedState({required this.message});
 }
 
 // --- عملیات روی کارت نوبت (لغو، تایید، تکمیل، پرداخت) ---
 class AppointmentActionLoadingState extends AppointmentsState {
   final String targetId;
 
-  AppointmentActionLoadingState({required this.targetId});
+  const AppointmentActionLoadingState({required this.targetId});
 }
 
 class AppointmentActionSuccessState extends AppointmentsState {
@@ -51,7 +59,7 @@ class AppointmentActionSuccessState extends AppointmentsState {
   final String? payUrl;
   final String? paymentId;
 
-  AppointmentActionSuccessState({
+  const AppointmentActionSuccessState({
     required this.message,
     this.payUrl,
     this.paymentId,
@@ -61,5 +69,5 @@ class AppointmentActionSuccessState extends AppointmentsState {
 class AppointmentActionFailedState extends AppointmentsState {
   final String message;
 
-  AppointmentActionFailedState({required this.message});
+  const AppointmentActionFailedState({required this.message});
 }

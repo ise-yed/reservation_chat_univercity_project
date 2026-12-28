@@ -371,9 +371,7 @@ class _DoctorCard extends StatelessWidget {
                           ),
                         ),
                         Icon(
-                          isRTL
-                              ? Icons.chevron_left_rounded
-                              : Icons.chevron_right_rounded,
+                          Icons.chevron_right_rounded,
                           size: 18.r,
                           color: AppColors.primary500,
                         ),

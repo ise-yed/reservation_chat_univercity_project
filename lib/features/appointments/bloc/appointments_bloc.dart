@@ -13,7 +13,7 @@ class AppointmentsBloc extends Bloc<AppointmentsEvent, AppointmentsState> {
 
   AppointmentsBloc([AppointmentServices? services])
     : appointmentServices = services ?? AppointmentServices(),
-      super(AppointmentsInitial()) {
+      super(const AppointmentsInitial()) {
     on<FetchAppointmentsListEvent>(_onFetchAppointmentsList);
     on<CreateAppointmentBookingEvent>(_onCreateAppointmentBooking);
     on<CancelAppointmentEvent>(_onCancelAppointment);
@@ -27,7 +27,9 @@ class AppointmentsBloc extends Bloc<AppointmentsEvent, AppointmentsState> {
     FetchAppointmentsListEvent event,
     Emitter<AppointmentsState> emit,
   ) async {
-    emit(AppointmentsListLoadingState());
+    if (!event.silent) {
+      emit(const AppointmentsListLoadingState());
+    }
 
     try {
       if (event.isProviderRole) {
@@ -35,8 +37,8 @@ class AppointmentsBloc extends Bloc<AppointmentsEvent, AppointmentsState> {
           final myProfiles = await appointmentServices.getMyProviderProfiles();
           if (myProfiles.isEmpty) {
             emit(
-              AppointmentsListSuccessState(
-                appointments: const [],
+              const AppointmentsListSuccessState(
+                appointments: [],
                 activeProviderId: null,
               ),
             );
@@ -66,7 +68,7 @@ class AppointmentsBloc extends Bloc<AppointmentsEvent, AppointmentsState> {
         emit(AppointmentsListSuccessState(appointments: response.results));
       }
     } catch (e) {
-      emit(AppointmentsListFailedState(message: _errMsg(e)));
+      emit(AppointmentsListFailedState(message: getAppErrorMessage(e)));
     }
   }
 
@@ -74,7 +76,7 @@ class AppointmentsBloc extends Bloc<AppointmentsEvent, AppointmentsState> {
     CreateAppointmentBookingEvent event,
     Emitter<AppointmentsState> emit,
   ) async {
-    emit(CreateAppointmentLoadingState());
+    emit(const CreateAppointmentLoadingState());
 
     try {
       final created = await appointmentServices.createAppointment(
@@ -87,96 +89,69 @@ class AppointmentsBloc extends Bloc<AppointmentsEvent, AppointmentsState> {
 
       emit(CreateAppointmentSuccessState(appointment: created));
     } catch (e) {
-      emit(CreateAppointmentFailedState(message: _errMsg(e)));
+      emit(CreateAppointmentFailedState(message: getAppErrorMessage(e)));
     }
   }
 
   Future<void> _onCancelAppointment(
     CancelAppointmentEvent event,
     Emitter<AppointmentsState> emit,
-  ) async {
-    emit(AppointmentActionLoadingState(targetId: event.appointmentId));
-
-    try {
-      await appointmentServices.cancelAppointment(
+  ) {
+    return _runAction(
+      emit,
+      targetId: event.appointmentId,
+      isProviderRole: event.isProviderRole,
+      successMessage: 'نوبت با موفقیت لغو شد.',
+      action: () => appointmentServices.cancelAppointment(
         appointmentId: event.appointmentId,
         cancelReason: event.cancelReason,
-      );
-
-      emit(AppointmentActionSuccessState(message: 'نوبت با موفقیت لغو شد.'));
-      add(FetchAppointmentsListEvent(isProviderRole: event.isProviderRole));
-    } catch (e) {
-      emit(AppointmentActionFailedState(message: _errMsg(e)));
-      add(FetchAppointmentsListEvent(isProviderRole: event.isProviderRole));
-    }
+      ),
+    );
   }
 
   Future<void> _onConfirmAppointmentByDoctor(
     ConfirmAppointmentByDoctorEvent event,
     Emitter<AppointmentsState> emit,
-  ) async {
-    emit(AppointmentActionLoadingState(targetId: event.appointmentId));
-
-    try {
-      await appointmentServices.updateAppointmentStatus(
+  ) {
+    return _runAction(
+      emit,
+      targetId: event.appointmentId,
+      isProviderRole: true,
+      successMessage: 'نوبت بیمار با موفقیت تأیید شد.',
+      action: () => appointmentServices.updateAppointmentStatus(
         appointmentId: event.appointmentId,
         status: 'confirmed',
-      );
-
-      emit(
-        AppointmentActionSuccessState(
-          message: 'نوبت بیمار با موفقیت تأیید شد.',
-        ),
-      );
-      add(FetchAppointmentsListEvent(isProviderRole: true));
-    } catch (e) {
-      emit(AppointmentActionFailedState(message: _errMsg(e)));
-      add(FetchAppointmentsListEvent(isProviderRole: true));
-    }
+      ),
+    );
   }
 
   Future<void> _onCompleteOnlineVisitByDoctor(
     CompleteOnlineVisitByDoctorEvent event,
     Emitter<AppointmentsState> emit,
-  ) async {
-    emit(AppointmentActionLoadingState(targetId: event.appointmentId));
-
-    try {
-      await appointmentServices.completeOnlineVisit(
+  ) {
+    return _runAction(
+      emit,
+      targetId: event.appointmentId,
+      isProviderRole: true,
+      successMessage: 'ویزیت آنلاین با موفقیت خاتمه یافت.',
+      action: () => appointmentServices.completeOnlineVisit(
         appointmentId: event.appointmentId,
-      );
-
-      emit(
-        AppointmentActionSuccessState(
-          message: 'ویزیت آنلاین با موفقیت خاتمه یافت.',
-        ),
-      );
-      add(FetchAppointmentsListEvent(isProviderRole: true));
-    } catch (e) {
-      emit(AppointmentActionFailedState(message: _errMsg(e)));
-      add(FetchAppointmentsListEvent(isProviderRole: true));
-    }
+      ),
+    );
   }
 
   Future<void> _onMarkInPersonPaymentPaid(
     MarkInPersonPaymentPaidEvent event,
     Emitter<AppointmentsState> emit,
-  ) async {
-    emit(AppointmentActionLoadingState(targetId: event.paymentId));
-
-    try {
-      await appointmentServices.markPaidInPerson(paymentId: event.paymentId);
-
-      emit(
-        AppointmentActionSuccessState(
-          message: 'پرداخت حضوری بیمار در مطب ثبت شد.',
-        ),
-      );
-      add(FetchAppointmentsListEvent(isProviderRole: true));
-    } catch (e) {
-      emit(AppointmentActionFailedState(message: _errMsg(e)));
-      add(FetchAppointmentsListEvent(isProviderRole: true));
-    }
+  ) {
+    return _runAction(
+      emit,
+      targetId: event.paymentId,
+      isProviderRole: true,
+      successMessage: 'پرداخت حضوری بیمار در مطب ثبت شد.',
+      action: () =>
+          appointmentServices.markPaidInPerson(paymentId: event.paymentId),
+    );
   }
 
   Future<void> _onRetryOnlinePayment(
@@ -197,12 +172,43 @@ class AppointmentsBloc extends Bloc<AppointmentsEvent, AppointmentsState> {
           paymentId: payment.id,
         ),
       );
-      add(FetchAppointmentsListEvent(isProviderRole: false));
+      add(
+        const FetchAppointmentsListEvent(isProviderRole: false, silent: true),
+      );
     } catch (e) {
-      emit(AppointmentActionFailedState(message: _errMsg(e)));
-      add(FetchAppointmentsListEvent(isProviderRole: false));
+      emit(AppointmentActionFailedState(message: getAppErrorMessage(e)));
+      add(
+        const FetchAppointmentsListEvent(isProviderRole: false, silent: true),
+      );
     }
   }
 
-  String _errMsg(Object e) => getAppErrorMessage(e);
+  Future<void> _runAction(
+    Emitter<AppointmentsState> emit, {
+    required String targetId,
+    required bool isProviderRole,
+    required String successMessage,
+    required Future<void> Function() action,
+  }) async {
+    emit(AppointmentActionLoadingState(targetId: targetId));
+
+    try {
+      await action();
+      emit(AppointmentActionSuccessState(message: successMessage));
+      add(
+        FetchAppointmentsListEvent(
+          isProviderRole: isProviderRole,
+          silent: true,
+        ),
+      );
+    } catch (e) {
+      emit(AppointmentActionFailedState(message: getAppErrorMessage(e)));
+      add(
+        FetchAppointmentsListEvent(
+          isProviderRole: isProviderRole,
+          silent: true,
+        ),
+      );
+    }
+  }
 }
