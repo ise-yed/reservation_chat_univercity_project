@@ -31,8 +31,8 @@ class BlogResponse {
       final uri = Uri.tryParse(nextVal);
       parsedNextPage =
           int.tryParse(uri?.queryParameters['page'] ?? '') ?? (currentPage + 1);
-    } else if (json['nextPage'] is int) {
-      parsedNextPage = json['nextPage'] as int;
+    } else if (json['nextPage'] is num) {
+      parsedNextPage = (json['nextPage'] as num).toInt();
     }
 
     int? parsedPrevPage;
@@ -41,16 +41,19 @@ class BlogResponse {
       parsedPrevPage =
           int.tryParse(uri?.queryParameters['page'] ?? '') ??
           (currentPage > 1 ? currentPage - 1 : null);
-    } else if (json['prevPage'] is int) {
-      parsedPrevPage = json['prevPage'] as int;
+    } else if (json['prevPage'] is num) {
+      parsedPrevPage = (json['prevPage'] as num).toInt();
     }
+
+    final rawCount = json['count'] ?? json['totalDocs'];
+    final parsedCount = rawCount is num ? rawCount.toInt() : rawList.length;
 
     return BlogResponse(
       results: rawList
-          .whereType<Map<String, dynamic>>()
-          .map(Blog.fromJson)
+          .whereType()
+          .map((e) => Blog.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
-      count: (json['count'] ?? json['totalDocs'] ?? rawList.length) as int,
+      count: parsedCount,
       page: currentPage,
       nextPage: parsedNextPage,
       prevPage: parsedPrevPage,
@@ -144,10 +147,10 @@ class Blog {
       content: (json['content'] ?? '').toString(),
       image: json['image']?.toString(),
       tags: tagsList,
-      author: rawAuthor is Map<String, dynamic>
-          ? BlogAuthor.fromJson(rawAuthor)
+      author: rawAuthor is Map
+          ? BlogAuthor.fromJson(Map<String, dynamic>.from(rawAuthor))
           : null,
-      isPublished: json['is_published'] ?? true,
+      isPublished: json['is_published'] as bool? ?? true,
       readingTimeMinutes: (json['reading_time_minutes'] as num?)?.toInt() ?? 1,
       publishedAt: json['published_at']?.toString(),
       createdAt: (json['created_at'] ?? json['createdAt'])?.toString(),

@@ -1,7 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+/// نوار افقی فیلتر برچسب‌های بلاگ
 class BlogTagsFilter extends StatelessWidget {
   final List<String> tags;
   final String? selectedTag;
@@ -19,7 +21,7 @@ class BlogTagsFilter extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    // Index 0 represents "All" (null tag)
+    // اندیس ۰ معادل «همه» (تگ null) است
     final totalCount = tags.length + 1;
 
     return SizedBox(
@@ -27,9 +29,10 @@ class BlogTagsFilter extends StatelessWidget {
       width: double.infinity,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
         padding: EdgeInsets.symmetric(horizontal: 20.w),
         itemCount: totalCount,
-        separatorBuilder: (_, _) => SizedBox(width: 8.w),
+        separatorBuilder: (_, __) => SizedBox(width: 8.w),
         itemBuilder: (context, index) {
           final String? tagValue = index == 0 ? null : tags[index - 1];
           final String label = index == 0 ? 'all'.tr() : tags[index - 1];
@@ -37,7 +40,11 @@ class BlogTagsFilter extends StatelessWidget {
 
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: () => onTagSelected(tagValue),
+            onTap: () {
+              if (isSelected) return;
+              HapticFeedback.selectionClick();
+              onTagSelected(tagValue);
+            },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               alignment: Alignment.center,

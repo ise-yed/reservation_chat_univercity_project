@@ -10,7 +10,9 @@ part 'blog_state.dart';
 class BlogBloc extends Bloc<BlogEvent, BlogState> {
   final BlogServices blogServices;
 
-  BlogBloc(this.blogServices) : super(BlogInitial()) {
+  BlogBloc([BlogServices? blogServices])
+    : blogServices = blogServices ?? BlogServices(),
+      super(const BlogInitial()) {
     on<GetBlogHomeListEvent>(_onBlogHomeData);
   }
 
@@ -18,10 +20,15 @@ class BlogBloc extends Bloc<BlogEvent, BlogState> {
     GetBlogHomeListEvent event,
     Emitter<BlogState> emit,
   ) async {
-    if (event.page == 1) {
-      emit(BlogHomeLoadingState());
+    if (event.page == 1 && !event.silent) {
+      emit(const BlogHomeLoadingState());
     }
+
     try {
+      final Future<List<String>>? tagsFuture = event.getTags
+          ? blogServices.getTagsList().catchError((_) => const <String>[])
+          : null;
+
       final dataList = await blogServices.getBlogHomeData(
         limit: event.limit,
         page: event.page,
@@ -29,14 +36,7 @@ class BlogBloc extends Bloc<BlogEvent, BlogState> {
         search: event.search,
       );
 
-      List<String>? tags;
-      if (event.getTags) {
-        try {
-          tags = await blogServices.getTagsList();
-        } catch (_) {
-          tags = const [];
-        }
-      }
+      final List<String>? tags = tagsFuture != null ? await tagsFuture : null;
 
       emit(
         BlogHomeSuccessState(
