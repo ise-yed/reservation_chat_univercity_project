@@ -11,7 +11,7 @@ class CategoryModel {
   final List<CategoryModel> children;
   final bool isActive;
 
-  CategoryModel({
+  const CategoryModel({
     required this.id,
     required this.name,
     required this.slug,
@@ -33,11 +33,12 @@ class CategoryModel {
       color: json['color']?.toString(),
       parent: json['parent']?.toString(),
       children: json['children'] is List
-          ? List<CategoryModel>.from(
-              (json['children'] as List).map(
-                (x) => CategoryModel.fromJson(Map<String, dynamic>.from(x)),
-              ),
-            )
+          ? (json['children'] as List)
+                .whereType()
+                .map(
+                  (x) => CategoryModel.fromJson(Map<String, dynamic>.from(x)),
+                )
+                .toList()
           : const [],
       isActive: json['is_active'] as bool? ?? true,
     );
@@ -93,7 +94,7 @@ class ProviderUserInlineModel {
   final bool isVerified;
   final String role;
 
-  ProviderUserInlineModel({
+  const ProviderUserInlineModel({
     required this.id,
     required this.email,
     required this.firstName,
@@ -132,7 +133,7 @@ class ProviderOrganizationInlineModel {
   final String name;
   final String slug;
 
-  ProviderOrganizationInlineModel({
+  const ProviderOrganizationInlineModel({
     required this.id,
     required this.name,
     required this.slug,
@@ -153,7 +154,7 @@ class ProviderBranchInlineModel {
   final String address;
   final String phoneNumber;
 
-  ProviderBranchInlineModel({
+  const ProviderBranchInlineModel({
     required this.id,
     required this.name,
     required this.address,
@@ -175,7 +176,7 @@ class ProviderSpecialtyInlineModel {
   final String name;
   final String slug;
 
-  ProviderSpecialtyInlineModel({
+  const ProviderSpecialtyInlineModel({
     required this.id,
     required this.name,
     required this.slug,
@@ -203,7 +204,7 @@ class ProviderProfileModel {
   final String? createdAt;
   final String? updatedAt;
 
-  ProviderProfileModel({
+  const ProviderProfileModel({
     required this.id,
     required this.user,
     required this.organization,
@@ -237,13 +238,14 @@ class ProviderProfileModel {
           : null,
       title: json['title']?.toString() ?? '',
       specialties: json['specialties'] is List
-          ? List<ProviderSpecialtyInlineModel>.from(
-              (json['specialties'] as List).map(
-                (x) => ProviderSpecialtyInlineModel.fromJson(
-                  Map<String, dynamic>.from(x),
-                ),
-              ),
-            )
+          ? (json['specialties'] as List)
+                .whereType()
+                .map(
+                  (x) => ProviderSpecialtyInlineModel.fromJson(
+                    Map<String, dynamic>.from(x),
+                  ),
+                )
+                .toList()
           : const [],
       bio: json['bio']?.toString() ?? '',
       defaultSlotDurationMinutes:
@@ -294,7 +296,7 @@ class PaginatedProvidersResponse {
   final List<ProviderProfileModel> results;
   final int page;
 
-  PaginatedProvidersResponse({
+  const PaginatedProvidersResponse({
     required this.count,
     this.next,
     this.previous,
@@ -309,33 +311,35 @@ class PaginatedProvidersResponse {
     dynamic json, {
     required int currentPage,
   }) {
-    if (json is Map<String, dynamic>) {
-      final list = json['results'] is List
-          ? List<ProviderProfileModel>.from(
-              (json['results'] as List).map(
-                (x) =>
-                    ProviderProfileModel.fromJson(Map<String, dynamic>.from(x)),
-              ),
-            )
+    if (json is Map) {
+      final map = Map<String, dynamic>.from(json);
+      final list = map['results'] is List
+          ? (map['results'] as List)
+                .whereType()
+                .map(
+                  (x) => ProviderProfileModel.fromJson(
+                    Map<String, dynamic>.from(x),
+                  ),
+                )
+                .toList()
           : <ProviderProfileModel>[];
       return PaginatedProvidersResponse(
-        count: (json['count'] as num?)?.toInt() ?? list.length,
-        next: json['next']?.toString(),
-        previous: json['previous']?.toString(),
+        count: (map['count'] as num?)?.toInt() ?? list.length,
+        next: map['next']?.toString(),
+        previous: map['previous']?.toString(),
         results: list,
         page: currentPage,
       );
     }
     if (json is List) {
-      final list = List<ProviderProfileModel>.from(
-        json.map(
-          (x) => ProviderProfileModel.fromJson(Map<String, dynamic>.from(x)),
-        ),
-      );
+      final list = json
+          .whereType()
+          .map(
+            (x) => ProviderProfileModel.fromJson(Map<String, dynamic>.from(x)),
+          )
+          .toList();
       return PaginatedProvidersResponse(
         count: list.length,
-        next: null,
-        previous: null,
         results: list,
         page: currentPage,
       );

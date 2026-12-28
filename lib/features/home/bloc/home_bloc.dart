@@ -12,7 +12,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
   HomeBloc([HomeServices? services])
     : homeServices = services ?? HomeServices(),
-      super(HomeInitial()) {
+      super(const HomeInitial()) {
     on<GetHomeDataEvent>(_onGetHomeData);
     on<GetSpecialtyDoctorsEvent>(_onGetSpecialtyDoctors);
   }
@@ -21,7 +21,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     GetHomeDataEvent event,
     Emitter<HomeState> emit,
   ) async {
-    emit(HomeDataLoadingState());
+    if (!event.silent) {
+      emit(const HomeDataLoadingState());
+    }
+
     try {
       final results = await Future.wait([
         homeServices.getCategories(),
@@ -38,7 +41,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         ),
       );
     } catch (e) {
-      emit(HomeDataFailedState(message: _errMsg(e)));
+      emit(HomeDataFailedState(message: getAppErrorMessage(e)));
     }
   }
 
@@ -46,8 +49,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     GetSpecialtyDoctorsEvent event,
     Emitter<HomeState> emit,
   ) async {
-    if (event.page == 1) {
-      emit(SpecialtyDoctorsLoadingState());
+    if (event.page == 1 && !event.silent) {
+      emit(const SpecialtyDoctorsLoadingState());
     }
 
     try {
@@ -59,9 +62,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       );
       emit(SpecialtyDoctorsSuccessState(providersResponse: response));
     } catch (e) {
-      emit(SpecialtyDoctorsFailedState(message: _errMsg(e)));
+      emit(SpecialtyDoctorsFailedState(message: getAppErrorMessage(e)));
     }
   }
-
-  String _errMsg(Object e) => getAppErrorMessage(e);
 }

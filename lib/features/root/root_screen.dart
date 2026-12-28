@@ -10,7 +10,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:reservation_chat_univercity_project/core/constants/app_setting.dart';
 import 'package:reservation_chat_univercity_project/features/appointments/screens/appointments_screen.dart';
 import 'package:reservation_chat_univercity_project/features/blog/screens/home_blogs_screen.dart';
-import 'package:reservation_chat_univercity_project/features/home/home.dart';
+import 'package:reservation_chat_univercity_project/features/home/screens/home.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/bloc/chat_bloc.dart';
 import 'package:reservation_chat_univercity_project/features/messaging/screens/messaging_home_screen.dart';
 import 'package:reservation_chat_univercity_project/features/profile/screens/profile_screen.dart';
