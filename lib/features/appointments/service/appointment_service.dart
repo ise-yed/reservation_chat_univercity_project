@@ -227,4 +227,16 @@ class AppointmentServices {
       (data) => PaymentModel.fromJson(Map<String, dynamic>.from(data)),
     );
   }
+
+  Future<PaymentModel> getPaymentDetail({required String paymentId}) async {
+    try {
+      final response = await apiProvider.get('payments/$paymentId/');
+      return PaymentModel.fromJson(
+        Map<String, dynamic>.from(response.data as Map),
+      );
+    } on DioException catch (e) {
+      if (e.error is AppException) throw e.error as AppException;
+      throw AppException(AppErrorCode.unknown, serverMessage: e.message);
+    }
+  }
 }

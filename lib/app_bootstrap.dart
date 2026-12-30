@@ -97,11 +97,12 @@ Future<void> bootstrap() async {
     ),
   );
 
-  if (isFirebaseInitialized) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    ZarinpalCallbackHandler.instance.init();
+    if (isFirebaseInitialized) {
       MessagingService.instance.initialize();
-    });
-  } else {
-    debugPrint('⚠️ فایربیس راه‌اندازی نشد؛ سرویس نوتیفیکیشن غیرفعال ماند.');
-  }
+    } else {
+      debugPrint('⚠️ فایربیس راه‌اندازی نشد؛ سرویس نوتیفیکیشن غیرفعال ماند.');
+    }
+  });
 }

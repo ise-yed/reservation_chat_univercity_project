@@ -1,50 +1,63 @@
 import 'dart:async';
-
 import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:reservation_chat_univercity_project/core/constants/app_setting.dart';
 import 'package:reservation_chat_univercity_project/core/payments/zarinpal_pending_store.dart';
-import 'package:reservation_chat_univercity_project/core/utils/navigator.dart';
-import 'package:reservation_chat_univercity_project/features/splash/screens/splash_screen.dart';
 import 'package:reservation_chat_univercity_project/core/utils/snakbar.dart';
 import 'package:toastification/toastification.dart';
 
-import '../constants/app_setting.dart';
+class PaymentCallbackResult {
+  final String? paymentId;
+  final String? appointmentId;
+  final String status; // 'paid' | 'failed'
+  final String? refId;
+
+  const PaymentCallbackResult({
+    this.paymentId,
+    this.appointmentId,
+    required this.status,
+    this.refId,
+  });
+
+  bool get isPaid => status == 'paid';
+}
 
 class ZarinpalCallbackHandler {
   ZarinpalCallbackHandler._();
-
   static final ZarinpalCallbackHandler instance = ZarinpalCallbackHandler._();
+
+  final StreamController<PaymentCallbackResult> _resultController =
+      StreamController<PaymentCallbackResult>.broadcast();
+
+  Stream<PaymentCallbackResult> get onPaymentResult => _resultController.stream;
 
   StreamSubscription<Uri>? _sub;
   bool _initialized = false;
-
   static const MethodChannel _channel = MethodChannel('deep_link');
 
-  /// Call this once at app start
   Future<void> init() async {
     if (_initialized) return;
     _initialized = true;
 
-    // Listen to Android onNewIntent
     if (!kIsWeb) {
       _channel.setMethodCallHandler((call) async {
-        if (call.method == 'onNewIntent') {
-          final uri = Uri.parse(call.arguments as String);
-          await handleUri(uri);
+        if (call.method == 'onNewIntent' && call.arguments is String) {
+          final uri = Uri.tryParse(call.arguments as String);
+          if (uri != null) {
+            await handleUri(uri);
+          }
         }
       });
     }
 
-    // ---- WEB: handle current URL ----
     if (kIsWeb) {
       await handleUri(Uri.base);
     }
 
     final appLinks = AppLinks();
 
-    // ---- Cold start ----
     try {
       final initial = await appLinks.getInitialLink();
       if (initial != null) {
@@ -52,7 +65,6 @@ class ZarinpalCallbackHandler {
       }
     } catch (_) {}
 
-    // ---- Runtime deep links ----
     _sub = appLinks.uriLinkStream.listen(
       (uri) async => await handleUri(uri),
       onError: (_) {},
@@ -65,58 +77,65 @@ class ZarinpalCallbackHandler {
     _initialized = false;
   }
 
-  /// Public handler to call from Android onNewIntent
   Future<void> handleUri(Uri uri) async {
     final bool isPayment =
-        (uri.scheme == 'reservation_chat_univercity_project' &&
+        ((uri.scheme == 'reservationchat' ||
+                uri.scheme == 'reservation_chat_univercity_project') &&
             uri.host == 'payment') ||
-        (uri.path == '/payment');
+        uri.path == '/payment';
 
     if (!isPayment) return;
 
-    // normalize query parameter
-    String? status =
-        uri.queryParameters['status'] ?? uri.queryParameters['Status'];
-    final String? refId = uri.queryParameters['ref_id'];
+    final rawStatus =
+        (uri.queryParameters['status'] ?? uri.queryParameters['Status'] ?? '')
+            .toLowerCase()
+            .trim();
 
-    if (status == null || refId == null) return;
-    status = status.toLowerCase().trim();
+    final String? normalizedStatus = switch (rawStatus) {
+      'paid' || 'success' || 'ok' => 'paid',
+      'failed' || 'nok' || 'cancelled' => 'failed',
+      _ => null,
+    };
+    if (normalizedStatus == null) return;
 
-    if (status != 'success' && status != 'failed' && status != 'ok') return;
+    final paymentId = uri.queryParameters['payment_id']?.trim();
+    final appointmentId = uri.queryParameters['appointment_id']?.trim();
+    final refId = uri.queryParameters['ref_id']?.trim();
 
-    // check if this refId already handled
-    final lastHandledRef = await ZarinpalPendingStore.readLastHandledRefId();
-    if (lastHandledRef == refId) return; // already processed
+    final dedupKey = '${paymentId ?? ''}:$normalizedStatus:${refId ?? ''}';
+    final lastHandled = await ZarinpalPendingStore.readLastHandledRefId();
+    if (dedupKey != ':$normalizedStatus:' && lastHandled == dedupKey) {
+      return;
+    }
+    await ZarinpalPendingStore.saveLastHandledRefId(dedupKey);
 
-    // mark this refId as handled
-    await ZarinpalPendingStore.saveLastHandledRefId(refId);
+    final result = PaymentCallbackResult(
+      paymentId: paymentId,
+      appointmentId: appointmentId,
+      status: normalizedStatus,
+      refId: (refId != null && refId.isNotEmpty) ? refId : null,
+    );
 
-    // Wait until navigator is ready
-    final ctx = await _waitForNavigatorContext();
-    if (ctx == null) return;
-
-    // Clear pending
-    await ZarinpalPendingStore.clear();
-
-    // Handle success
-    if (status == 'success' || status == 'ok') {
-      goScreen(
-        context: ctx,
-        screen: const SplashScreen(),
-        closeAllScreen: true,
-      );
+    // اگر صفحه PaymentGatewayScreen باز است، نتیجه را مستقیم به آن تحویل بده
+    if (_resultController.hasListener) {
+      _resultController.add(result);
       return;
     }
 
-    // Handle failed
-    if (status == 'failed') {
-      showCustomSnackBar(
-        context: ctx,
-        title: 'پرداخت',
-        content: 'پرداخت ناموفق بود.',
-        status: ToastificationType.error,
-      );
-    }
+    // اگر کاربر صفحه پرداخت را بسته بود، حداقل پیام نتیجه را نمایش بده
+    final ctx = await _waitForNavigatorContext();
+    if (ctx == null || !ctx.mounted) return;
+
+    showCustomSnackBar(
+      context: ctx,
+      title: 'پرداخت',
+      content: result.isPaid
+          ? 'پرداخت شما با موفقیت تأیید شد.'
+          : 'پرداخت ناموفق بود.',
+      status: result.isPaid
+          ? ToastificationType.success
+          : ToastificationType.error,
+    );
   }
 
   Future<BuildContext?> _waitForNavigatorContext() async {

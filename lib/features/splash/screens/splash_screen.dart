@@ -194,7 +194,7 @@ class _SplashScreenState extends State<SplashScreen> {
     final width = MediaQuery.sizeOf(context).width;
 
     return Scaffold(
-      backgroundColor: AppColors.primary500,
+      // backgroundColor: AppColors.primary500,
       body: SafeArea(
         child: BlocListener<ProfileBloc, ProfileState>(
           listenWhen: (previous, current) =>
@@ -246,7 +246,7 @@ class _SplashScreenState extends State<SplashScreen> {
             width: width,
             child: Stack(
               children: [
-                Center(child: SvgPicture.asset('assets/logo/splash_logo.svg')),
+                Center(child: Image.asset('assets/logo/splash_logo.png')),
                 Positioned(
                   bottom: 20,
                   right: 16,

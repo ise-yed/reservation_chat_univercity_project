@@ -14,6 +14,7 @@ import 'package:reservation_chat_univercity_project/features/auth/screens/forgot
 import 'package:reservation_chat_univercity_project/features/auth/screens/register_screen.dart';
 import 'package:reservation_chat_univercity_project/features/auth/widgets/auth_form_shell.dart';
 import 'package:reservation_chat_univercity_project/features/auth/widgets/auth_shared_widgets.dart';
+import 'package:reservation_chat_univercity_project/features/profile/screens/premium_policy_screen.dart';
 import 'package:reservation_chat_univercity_project/features/root/root_screen.dart';
 import 'package:toastification/toastification.dart';
 
@@ -168,7 +169,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         text: 'login'.tr(),
                       ),
                       SizedBox(height: 12.h),
-                      const AuthRulesNotice(),
+                      AuthRulesNotice(
+                        onRulesTap: () => goScreen(
+                          context: context,
+                          screen: const PremiumPolicyScreen(),
+                        ),
+                      ),
                     ],
                   );
                 },

@@ -18,6 +18,11 @@
     "link": "Failed to open the link.",
     "username_already_exists": "This email is already registered. Please log in or reset your password."
   },
+  "zarinpal_notice": "Tap the button below to proceed to the secure ZarinPal payment page. You will be automatically returned to the app after payment.",
+  "go_to_zarinpal_btn": "Proceed to ZarinPal Gateway",
+  "check_status_btn": "Check Payment Status",
+  "ref_id_label": "Reference ID",
+  "open_browser_failed": "Could not open the browser to launch the payment gateway.",
   "required": {
     "first_name": "Please enter your first name",
     "last_name": "Please enter your last name",

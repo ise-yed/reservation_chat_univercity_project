@@ -35,12 +35,10 @@ class AuthBrandLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: SvgPicture.asset(
-        !isThemeLight.value
-            ? 'assets/logo/logo_dark.svg'
-            : 'assets/logo/logo_light.svg',
-        height: 103.h,
-        width: 98.71.w,
+      child: Image.asset(
+        'assets/logo/logo_light.png',
+        height: 150.h,
+        width: 150.w,
       ),
     );
   }
